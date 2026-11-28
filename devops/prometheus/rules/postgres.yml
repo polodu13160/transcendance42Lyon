@@ -18,7 +18,7 @@ groups:
           summary: "Connection Postgres at {{ $value }}%"
 
       - alert: PostgresIdleInTransaction
-        expr: sum(pg_stat_activity_count{datname="postgre_db", state=~"idle in transaction.*"}) > 0
+        expr: sum(pg_stat_activity_count{datname="principal_db", state=~"idle in transaction.*"}) > 0
         for: 2m
         labels:
           severity: warning

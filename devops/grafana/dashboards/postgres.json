@@ -280,7 +280,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "pg_database_size_bytes{datname=\"postgre_db\"}",
+          "expr": "pg_database_size_bytes{datname=\"principal_db\"}",
           "legendFormat": "{{datname}}",
           "range": true,
           "refId": "A"
@@ -363,7 +363,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "sum(rate(pg_stat_database_blks_hit{datname=\"postgre_db\"}[5m]))\r\n/ (sum(rate(pg_stat_database_blks_hit{datname=\"postgre_db\"}[5m]))\r\n + sum(rate(pg_stat_database_blks_read{datname=\"postgre_db\"}[5m]))) * 100",
+          "expr": "sum(rate(pg_stat_database_blks_hit{datname=\"principal_db\"}[5m]))\r\n/ (sum(rate(pg_stat_database_blks_hit{datname=\"principal_db\"}[5m]))\r\n + sum(rate(pg_stat_database_blks_read{datname=\"principal_db\"}[5m]))) * 100",
           "legendFormat": "__auto",
           "range": true,
           "refId": "A"
@@ -460,7 +460,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "sum(pg_stat_activity_count{datname=\"postgre_db\", state=~\"idle in transaction.*\"})",
+          "expr": "sum(pg_stat_activity_count{datname=\"principal_db\", state=~\"idle in transaction.*\"})",
           "legendFormat": "__auto",
           "range": true,
           "refId": "A"
