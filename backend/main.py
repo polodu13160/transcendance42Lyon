@@ -15,7 +15,7 @@ from app.routes.utils import routerUtils
 from app.models import Cards
 from sqlalchemy import select
 from app.schemas.colors import Colors
-
+from app.routes.collections import routerCollection
 
 list_cards: list[Cards]
 list_gold: list[Cards]
@@ -36,11 +36,6 @@ async def lifespan(app: FastAPI):
             print("Bdd data cards created with success")
             # if (ENVIRONMENT != 'PROD'):
             #     createUsersFactory(10)
-        with SessionLocal() as session:
-            app.state.list_cards = list(session.scalars(select(Cards)).all())
-            app.state.list_gold = [card for card in app.state.list_cards  if card.colors == Colors.GOLD.value["id"]]
-            app.state.list_purple  = [card for card in app.state.list_cards  if card.colors == Colors.PURPLE.value["id"]]
-            app.state.list_blue = [card for card in app.state.list_cards  if card.colors == Colors.BLUE.value["id"]]
         yield
     except Exception as e:
         print(e)
@@ -55,7 +50,7 @@ prefix = '/api/v1'
 app.include_router(router=routerAuth, prefix=prefix, tags=["auth"])
 app.include_router(router=routerPack, prefix=prefix, tags=["pack"])
 app.include_router(router=routerUtils, prefix=prefix, tags=["utils"])
-# app.include_router(router=routerCollection, prefix=prefix, tags=["collection"])
+app.include_router(router=routerCollection, prefix=prefix, tags=["collection"])
 
 
 

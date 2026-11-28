@@ -10,7 +10,7 @@ from sqlalchemy.exc import IntegrityError
 from app.models.base import SessionLocal
 from app.schemas.Error import HttpErrorSchema
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
-from app.auth.sessions import get_user_from_token
+from app.auth.sessions import get_user_from_token, delete_session
 from sqlalchemy.orm import Session
 from app.models.base import get_db
 from argon2.exceptions import VerifyMismatchError
@@ -27,9 +27,10 @@ routerAuth = APIRouter(
 )
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login")
+oauth2_scheme_optional = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login", auto_error=False)
 
 
-async def get_current_user(token: Annotated[str, Depends(oauth2_scheme)], db: Annotated[Session, Depends(get_db)]):
+def get_current_user(token: Annotated[str, Depends(oauth2_scheme)], db: Annotated[Session, Depends(get_db)]):
 
     current_user = get_user_from_token(token, db)
     if not current_user:
@@ -40,7 +41,15 @@ async def get_current_user(token: Annotated[str, Depends(oauth2_scheme)], db: An
         )
     return current_user
 
-
+def check_auth(token: Annotated[str | None, Depends(oauth2_scheme_optional)], db: Annotated[Session, Depends(get_db)]):
+    if token is None:
+        return  # Pas de token = pas connecté = il a le droit de se login/register
+    current_user = get_user_from_token(token, db)
+    if current_user:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="already connected",
+        )
 
 
 
@@ -89,19 +98,32 @@ class UserRegister(BaseModel):
     password: Password
 
 
+@routerAuth.get(
+    "/verif-token",
+    summary="Verify authentication token",
+    description="""
+Validates the current Bearer token and returns the user's profile.
 
-@routerAuth.get('verif-token', description="""verif token is good
 **Header required:**
-`Authorization: Bearer <TOKENSHASH>`"""
+`Authorization: Bearer <TOKENSHASH>`
+""",
 )
-async def verif(current_user: Annotated[Users, Depends(get_current_user)]):
+def verif(current_user: Annotated[Users, Depends(get_current_user)]):
     return {"message": "user connected", "user": UserPost.model_validate(current_user)}
 
 
 
+@routerAuth.post(
+    "/login",
+    dependencies=[Depends(check_auth)],
+    summary="Authenticate user and get access token",
+    description="""
+Authenticates a user using either their email address or nickname alongside their password (`OAuth2` form data), and returns a Bearer access token and user profile.
 
-@routerAuth.post('/login')
-async def login(form_data: Annotated[OAuth2PasswordRequestForm, Depends()], db: Annotated[Session, Depends(get_db)]):
+* **Rejection**: Returns `401 Unauthorized` on invalid credentials, or `403 Forbidden` if a valid Bearer token is already provided in the request header.
+""",
+)
+def login(form_data: Annotated[OAuth2PasswordRequestForm, Depends()], db: Annotated[Session, Depends(get_db)]):
     try:
               Email_validator.validate_python(form_data.username)
               is_email = True
@@ -117,11 +139,17 @@ async def login(form_data: Annotated[OAuth2PasswordRequestForm, Depends()], db: 
         raise HTTPException(status_code=401, detail="nickname/mail or password error")
     return {"user": UserPost.model_validate(user), "access_token": token, "token_type": "bearer"}
 
-@routerAuth.post('/register', description="""
-> [WARNING]\n
-> ne pas mettre le meme nickname, mail ou id wallet,
-ps **je temmerde kais** """)
-async def register(body: UserRegister, db: Annotated[Session, Depends(get_db)] ):
+@routerAuth.post(
+    "/register",
+    dependencies=[Depends(check_auth)],
+    summary="Register a new user account",
+    description="""
+Creates a new user account and returns a Bearer access token and user profile.
+
+> **Warning:** `nick_name`, `user_email`, and `id_wallet` must be unique (returns `409 Conflict` if already taken). Returns `403 Forbidden` if already authenticated.
+""",
+)
+def register(body: UserRegister, db: Annotated[Session, Depends(get_db)] ):
    
     try:
         user, token = create_user(db, body.first_name, body.last_name, body.nick_name, body.user_email, body.password, body.id_wallet)
@@ -139,6 +167,25 @@ async def register(body: UserRegister, db: Annotated[Session, Depends(get_db)] )
             status_code=409,
             detail=msg)
     return {"user": UserPost.model_validate(user), "access_token": token, "token_type": "bearer"}
+
+
+
+@routerAuth.delete(
+    "/logout",
+    summary="Log out current user",
+    description="""
+Revokes the active session associated with the provided Bearer token.
+
+**Header required:**
+`Authorization: Bearer <TOKENSHASH>`
+""",
+)
+def logout(token: Annotated[str, Depends(oauth2_scheme)], current_user: Annotated[Users, Depends(get_current_user)], db: Annotated[Session, Depends(get_db)]): 
+    delete_session(token, db)
+    return {
+        "message ": "disconnected"
+    }
+    
 
 
         
