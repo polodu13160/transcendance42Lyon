@@ -59,8 +59,6 @@ def strtobool (val):
 
 
 class CollectionFilterParams(BaseModel):
-
-
     franchise: str | None = None
     name: str | None = None
     way: EnumWay = EnumWay.asc           
@@ -68,7 +66,7 @@ class CollectionFilterParams(BaseModel):
     is_dlc: bool | None = None
     genre: str | None = None
     colors: int | None = None       
-    limit: int = Annotated[int, Query(description="limit by page")]
+    limit: int = Field(default=20, description="limit by page")
     offset: int = 0
 
 def filter(sql, Filters: CollectionFilterParams):
@@ -220,8 +218,8 @@ def print_completed_franchise(
 
 
 
-def get_owned_card(id_card: int, current_user: Annotated[Users, Depends(get_current_user)], db: Annotated[Session, Depends(get_db)] ) -> Get_Exchanges:
-    card = db.scalar(select(Get_Exchanges).where(Get_Exchanges.id_user == current_user.id_user).where(Get_Exchanges.id_card == id_card))
+def get_owned_card(id_card_user: int, current_user: Annotated[Users, Depends(get_current_user)], db: Annotated[Session, Depends(get_db)] ) -> Get_Exchanges:
+    card = db.scalar(select(Get_Exchanges).where(Get_Exchanges.id_user == current_user.id_user).where(Get_Exchanges.id_getexchanges == id_card_user))
     if card is None:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
@@ -229,10 +227,17 @@ def get_owned_card(id_card: int, current_user: Annotated[Users, Depends(get_curr
         )
     return card
 
-
 @routerCollection.put(
-    "/add_or_remove_favorites/{id_card}",
+    "/add_or_remove_favorites/{id_card_user}",
+    summary="Toggle favorite status on an owned card",
     description="""
+Toggles the `is_favorite` flag (`true`/`false`) for a specific card instance in the authenticated user's collection.
+
+> **Important:** `id_card_user` refers to the user's card ownership record ID (`id_getexchanges` / `card_user.id_getexchanges`), **not** the generic catalog card ID (`id_card`).
+
+### Path Parameters
+* **id_card_user**: Unique ID of the owned card instance (`id_getexchanges`).
+
 **Header required:**
 `Authorization: Bearer <TOKENSHASH>`
 """,
@@ -244,6 +249,31 @@ def favorite(
     card_exchange.is_favorite = not card_exchange.is_favorite
     db.commit()
     return {"id_card": card_exchange.id_card, "is_favorite": card_exchange.is_favorite}
+
+
+@routerCollection.delete(
+    "/sell/{id_card_user}",
+    summary="Sell an owned card",
+    description="""
+Removes a specific card instance from the authenticated user's collection and returns its exchange value.
+
+> **Important:** `id_card_user` refers to the user's card ownership record ID (`id_getexchanges` / `card_user.id_getexchanges`), **not** the generic catalog card ID (`id_card`).
+
+### Path Parameters
+* **id_card_user**: Unique ID of the owned card instance (`id_getexchanges`).
+
+**Header required:**
+`Authorization: Bearer <TOKENSHASH>`
+""",
+)
+def sell_card(
+    card_exchange: Annotated[Get_Exchanges, Depends(get_owned_card)],
+    db: Annotated[Session, Depends(get_db)],
+):
+    #appel offre crypto sur value exchange
+    db.delete(card_exchange)
+    db.commit()
+    return {"id_card": card_exchange.id_card, "value_account_crypto": card_exchange.card.value_exchange}
     
 
 
