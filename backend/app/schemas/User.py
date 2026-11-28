@@ -1,12 +1,50 @@
-from pydantic import BaseModel, AwareDatetime
+from pydantic import BaseModel, AwareDatetime, ConfigDict
+from pydantic import BaseModel, EmailStr, Field, ConfigDict,TypeAdapter,PrivateAttr, ValidationError, model_validator
 from typing import Annotated
 from app.schemas import string_size100
 from pydantic import AfterValidator
-from datetime import timezone, datetime
+
+import datetime
 
 
 def setTimeTimezone0(value: AwareDatetime):
-    return value.astimezone(timezone.utc)
+    return value.astimezone(datetime.timezone.utc)
+
+
+
+
+Identifier= Annotated[str, Field(min_length=3, description="Email or nickname")]
+Password= Annotated[str ,Field(min_length=3, description="password")]
+no = Annotated[str, Field(pattern=r"^[^@]*$")]
+
+
+
+class UserPost(BaseModel):
+    id_user:int
+    last_name:str
+    first_name:str
+    nick_name: str
+    date_created:datetime.datetime
+    id_wallet: int | None  
+    date_free_pack: datetime.datetime
+    user_email: str
+    model_config = ConfigDict(from_attributes=True)
+
+class UserRegister(BaseModel):
+    last_name:str
+    first_name:str
+    nick_name: Annotated[str, Field(min_length=3, description="Email or nickname")]
+    user_email: EmailStr
+    password: Password
+
+
+class UserAuth(BaseModel):
+      user: UserPost
+      access_token: str | None = None
+      token_type: str = 'bearer'
+      model_config = ConfigDict(from_attributes=True)
+
+
     
 
 class User_schema(BaseModel):
@@ -17,6 +55,6 @@ class User_schema(BaseModel):
     date_created: Annotated[AwareDatetime, AfterValidator(setTimeTimezone0)]
     id_wallet: int
     amount_crypto: float
-    date_free_pack: datetime
+    date_free_pack: datetime.datetime
 
 

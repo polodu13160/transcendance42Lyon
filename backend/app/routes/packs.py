@@ -81,11 +81,22 @@ def unpack(user: Users, if_first_pack: bool, session: Session):
     return cards_user
 
 
+class PackStatus(BaseModel):
+    get_free_pack: bool
+    date_new_pack: str
+
+
+class PackOpenResponse(BaseModel):
+    pack: list[Card_user_schema]
+    get: PackStatus
+
+
 
     
 @routerPack.get(
     "/",
     summary="Check daily free pack availability",
+    response_model=PackStatus,
     description="""
 Checks whether the authenticated user is eligible to open their daily free pack and returns the next available timestamp.
 
@@ -97,12 +108,12 @@ Checks whether the authenticated user is eligible to open their daily free pack 
 """,
 )
 def check_free_pack(current_user: Annotated[Users, Depends(get_current_user)]):
-    if (current_user.date_free_pack == current_user.date_created):
-        return {"get": {"get_free_pack": True, "date_new_pack": current_user.date_free_pack.strftime("%d/%m/%Y, %H:%M:%S")}}        
+    if (current_user.date_free_pack == current_user.date_created): 
+        return PackStatus(get_free_pack=True, date_new_pack=current_user.date_free_pack.strftime("%d/%m/%Y, %H:%M:%S"))    
     elif (current_user.date_free_pack < datetime.datetime.now(timezone.utc)):
-        return {"get": {"get_free_pack": True, "date_new_pack": current_user.date_free_pack.strftime("%d/%m/%Y, %H:%M:%S")}} 
+        return PackStatus(get_free_pack=True, date_new_pack=current_user.date_free_pack.strftime("%d/%m/%Y, %H:%M:%S")) 
     else:
-        return {"get": {"get_free_pack": False, "date_new_pack": current_user.date_free_pack.strftime("%d/%m/%Y, %H:%M:%S")}}
+        return PackStatus(get_free_pack=True, date_new_pack=current_user.date_free_pack.strftime("%d/%m/%Y, %H:%M:%S")) 
     
 
 
@@ -113,6 +124,7 @@ def check_free_pack(current_user: Annotated[Users, Depends(get_current_user)]):
 @routerPack.post(
     "/free",
     summary="Open daily free pack",
+    response_model=PackOpenResponse,
     description="""
 Opens the authenticated user's daily free pack and grants 10 unique cards.
 
@@ -134,7 +146,7 @@ def free_pack(current_user: Annotated[Users, Depends(get_current_user)], db: Ann
         raise HTTPException(403, {'detail' :"user can not longer open free pack today", 
                                   'date_new_pack' : current_user.date_free_pack.strftime("%d/%m/%Y, %H:%M:%S")})  
     cards.sort(key=lambda x: x.card.colors)
-    return {"pack": cards, "get": {"get_free_pack": False, "date_new_pack": current_user.date_free_pack.strftime("%d/%m/%Y, %H:%M:%S")}}
+    return PackOpenResponse(pack=cards, get=PackStatus(get_free_pack=False, date_new_pack=current_user.date_free_pack.strftime("%d/%m/%Y, %H:%M:%S")))
 
     
 
@@ -145,6 +157,7 @@ def free_pack(current_user: Annotated[Users, Depends(get_current_user)], db: Ann
 
 @routerPack.post(
     "/buy",
+    response_model=list[Card_user_schema],
     summary="Purchase and open a card pack",
     description="""
 Opens a standard pack and grants 10 unique random cards sorted by rarity (`colors` from `0` to `4`), with a 1-in-20 chance per card to be shiny.
@@ -157,7 +170,7 @@ def buy_pack(current_user: Annotated[Users, Depends(get_current_user)],  db: Ann
     #api crypto
     cards = unpack(current_user, False, db)
     cards.sort(key=lambda x: x.card.colors)
-    return {"pack": cards, "get": {"get_free_pack": False, "date_new_pack": current_user.date_free_pack.strftime("%d/%m/%Y, %H:%M:%S")}}
+    return cards
 
 
 

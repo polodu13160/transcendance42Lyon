@@ -241,14 +241,7 @@ Toggles the `is_favorite` flag (`true`/`false`) for a specific card instance in 
 **Header required:**
 `Authorization: Bearer <TOKENSHASH>`
 """,
-)
-def favorite(
-    card_exchange: Annotated[Get_Exchanges, Depends(get_owned_card)],
-    db: Annotated[Session, Depends(get_db)],
-):
-    card_exchange.is_favorite = not card_exchange.is_favorite
-    db.commit()
-    return {"id_card": card_exchange.id_card, "is_favorite": card_exchange.is_favorite}
+) 
 
 
 @routerCollection.delete(
