@@ -54,7 +54,16 @@ def me_franchises(current_user: Annotated[Users, Depends(get_current_user)], ses
     return franchises
 
 
-@routerUtils.get("/all/genres")
+@routerUtils.get(
+    "/me/genres",
+    summary="List authenticated user's card genres",
+    description="""
+Returns a deduplicated list of all game genres present across the cards owned by the authenticated user.
+
+**Header required:**
+`Authorization: Bearer <TOKENSHASH>`
+""",
+)
 def genres(session: Annotated[Session, Depends(get_db)]):
    
     genres_cards = session.scalars(select(Cards.genre).group_by(Cards.genre)).all()
@@ -66,17 +75,48 @@ def genres(session: Annotated[Session, Depends(get_db)]):
                     genres.append(genre)
     return genres
   
-@routerUtils.get("/all/colors")
+@routerUtils.get(
+    "/me/colors",
+    summary="List authenticated user's card rarity colors",
+    description="""
+Returns the distinct rarity color IDs (`colors`) present across the cards owned by the authenticated user.
+
+**Header required:**
+`Authorization: Bearer <TOKENSHASH>`
+""",
+)
 def colors(session: Annotated[Session, Depends(get_db)]):
     colors = session.scalars(select(Cards.colors).group_by(Cards.colors)).all()
     return colors
 
-@routerUtils.get("/all/franchises")
+@routerUtils.get(
+    "/me/franchises",
+    summary="List authenticated user's card franchises",
+    description="""
+Returns the distinct franchise names (`name_franchise`) present across the cards owned by the authenticated user.
+
+**Header required:**
+`Authorization: Bearer <TOKENSHASH>`
+""",
+)
 def franchises(session: Annotated[Session, Depends(get_db)]):
     franchises = session.scalars(select(Cards.name_franchise).group_by(Cards.name_franchise)).all()
     return franchises
 
-@routerUtils.get("/search/me/{name_card}")
+
+@routerUtils.get(
+    "/search/me/{name_card}",
+    summary="Search authenticated user's cards by name",
+    description="""
+Searches the authenticated user's collection for cards whose name matches the given substring (case-insensitive).
+
+### Path Parameters
+* **name_card**: Substring to search for within card names.
+
+**Header required:**
+`Authorization: Bearer <TOKENSHASH>`
+""",
+)
 def search_my_cards(name_card: str, current_user: Annotated[Users, Depends(get_current_user)], session: Annotated[Session, Depends(get_db)]):
     stmt = (
         select(Cards)

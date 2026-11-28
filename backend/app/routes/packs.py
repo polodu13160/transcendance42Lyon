@@ -42,23 +42,26 @@ def range_no_duplicate_in_list(list_selected: list[Cards], list_no_duplicate: li
 
 
 
-def unpack(request : Request, user: Users, if_first_pack: bool, session: Session):
+def unpack(user: Users, if_first_pack: bool, session: Session):
         
     cards_user: list[Card_user_schema] = []
     cards_selected: list[Cards] = [] 
     card: Cards
-    card: Cards
+    list_cards = list(session.scalars(select(Cards)).all())
+    list_gold = [card for card in list_cards  if card.colors == Colors.GOLD.value["id"]]
+    list_purple  = [card for card in list_cards  if card.colors == Colors.PURPLE.value["id"]]
+    list_blue = [card for card in list_cards  if card.colors == Colors.BLUE.value["id"]]
     if if_first_pack: 
         #10 : 1 gold, 2 violet, 3 rare, 4 aleatoires 
         for i in range(10):
             if i == 0:
-                card = range_no_duplicate_in_list(request.app.state.list_gold, cards_selected)
+                card = range_no_duplicate_in_list(list_gold, cards_selected)
             elif i < 3:
-                card = range_no_duplicate_in_list(request.app.state.list_purple, cards_selected)
+                card = range_no_duplicate_in_list(list_purple, cards_selected)
             elif i < 6:
-                card = range_no_duplicate_in_list(request.app.state.list_blue, cards_selected)
+                card = range_no_duplicate_in_list(list_blue, cards_selected)
             else:
-                card = range_no_duplicate_in_list(request.app.state.list_cards, cards_selected)    
+                card = range_no_duplicate_in_list(list_cards, cards_selected)    
             card_get_exchange = Get_Exchanges(id_card = card.id_card, id_user = user.id_user, is_shiny = (random.randrange(20) == 5) , auction_bet = card.value_exchange, time_acquisition = datetime.datetime.now(timezone.utc), is_auction = False, is_favorite = False)
             session.add(card_get_exchange)
             cards_user.append(Card_user_schema(card=card, card_user=card_get_exchange))
@@ -67,7 +70,7 @@ def unpack(request : Request, user: Users, if_first_pack: bool, session: Session
     else:
       
         for i in range(10):
-            card = range_no_duplicate_in_list(request.app.state.list_cards, cards_selected)       
+            card = range_no_duplicate_in_list(list_cards, cards_selected)       
             card_get_exchange = Get_Exchanges(id_card = card.id_card, id_user = user.id_user, is_shiny = (random.randrange(20) == 5) , auction_bet = card.value_exchange, time_acquisition = datetime.datetime.now(timezone.utc), is_auction = False, is_favorite = False)
             session.add(card_get_exchange)
             cards_user.append(Card_user_schema(card=card, card_user=card_get_exchange))
@@ -80,12 +83,20 @@ def unpack(request : Request, user: Users, if_first_pack: bool, session: Session
 
 
     
+@routerPack.get(
+    "/",
+    summary="Check daily free pack availability",
+    description="""
+Checks whether the authenticated user is eligible to open their daily free pack and returns the next available timestamp.
 
-@routerPack.get("/", description="""if is good time for open pack
+* **get_free_pack**: `true` if a free pack can currently be claimed.
+* **date_new_pack**: Formatted UTC timestamp (`DD/MM/YYYY, HH:MM:SS`) indicating when the next free pack becomes available.
+
 **Header required:**
-`Authorization: Bearer <TOKENSHASH>`"""
+`Authorization: Bearer <TOKENSHASH>`
+""",
 )
-async def check_free_pack(current_user: Annotated[Users, Depends(get_current_user)]):
+def check_free_pack(current_user: Annotated[Users, Depends(get_current_user)]):
     if (current_user.date_free_pack == current_user.date_created):
         return {"get": {"get_free_pack": True, "date_new_pack": current_user.date_free_pack.strftime("%d/%m/%Y, %H:%M:%S")}}        
     elif (current_user.date_free_pack < datetime.datetime.now(timezone.utc)):
@@ -99,20 +110,26 @@ async def check_free_pack(current_user: Annotated[Users, Depends(get_current_use
 
 
 
-
 @routerPack.post(
     "/free",
-    description="""Give 10 cards in sorted of 0 to 4, one pack per day per account.
+    summary="Open daily free pack",
+    description="""
+Opens the authenticated user's daily free pack and grants 10 unique cards.
+
+* **First pack bonus**: Guaranteed `1` Gold, `2` Purple, `3` Blue, and `4` random cards.
+* **Subsequent packs**: `10` random unique cards.
+* **Cooldown**: Returns `403 Forbidden` if the daily free pack has already been claimed.
 
 **Header required:**
-`Authorization: Bearer <TOKENSHASH>`"""
+`Authorization: Bearer <TOKENSHASH>`
+""",
 )
-async def free_pack(request: Request, current_user: Annotated[Users, Depends(get_current_user)], db: Annotated[Session, Depends(get_db)]):
+def free_pack(current_user: Annotated[Users, Depends(get_current_user)], db: Annotated[Session, Depends(get_db)]):
     cards = None
     if (current_user.date_free_pack == current_user.date_created):
-        cards = unpack(request, current_user, True, db)
+        cards = unpack(current_user, True, db)
     elif (current_user.date_free_pack < datetime.datetime.now(timezone.utc)):
-        cards = unpack(request, current_user, False, db)
+        cards = unpack(current_user, False, db)
     else:
         raise HTTPException(403, {'detail' :"user can not longer open free pack today", 
                                   'date_new_pack' : current_user.date_free_pack.strftime("%d/%m/%Y, %H:%M:%S")})  
@@ -126,17 +143,19 @@ async def free_pack(request: Request, current_user: Annotated[Users, Depends(get
 
 
 
-
 @routerPack.post(
     "/buy",
-    description="""Give 10 cards in sorted of 0 to 4. no required money
+    summary="Purchase and open a card pack",
+    description="""
+Opens a standard pack and grants 10 unique random cards sorted by rarity (`colors` from `0` to `4`), with a 1-in-20 chance per card to be shiny.
 
 **Header required:**
-`Authorization: Bearer <TOKENSHASH>`"""
+`Authorization: Bearer <TOKENSHASH>`
+""",
 )
-async def buy_pack(request:Request, current_user: Annotated[Users, Depends(get_current_user)],  db: Annotated[Session, Depends(get_db)]):
+def buy_pack(current_user: Annotated[Users, Depends(get_current_user)],  db: Annotated[Session, Depends(get_db)]):
     #api crypto
-    cards = unpack(request, current_user, False, db)
+    cards = unpack(current_user, False, db)
     cards.sort(key=lambda x: x.card.colors)
     return {"pack": cards, "get": {"get_free_pack": False, "date_new_pack": current_user.date_free_pack.strftime("%d/%m/%Y, %H:%M:%S")}}
 
