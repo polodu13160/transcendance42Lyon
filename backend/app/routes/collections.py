@@ -220,6 +220,33 @@ def print_completed_franchise(
 
 
 
+def get_owned_card(id_card: int, current_user: Annotated[Users, Depends(get_current_user)], db: Annotated[Session, Depends(get_db)] ) -> Get_Exchanges:
+    card = db.scalar(select(Get_Exchanges).where(Get_Exchanges.id_user == current_user.id_user).where(Get_Exchanges.id_card == id_card))
+    if card is None:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You do not own this card",
+        )
+    return card
+
+
+@routerCollection.put(
+    "/add_or_remove_favorites/{id_card}",
+    description="""
+**Header required:**
+`Authorization: Bearer <TOKENSHASH>`
+""",
+)
+def favorite(
+    card_exchange: Annotated[Get_Exchanges, Depends(get_owned_card)],
+    db: Annotated[Session, Depends(get_db)],
+):
+    card_exchange.is_favorite = not card_exchange.is_favorite
+    db.commit()
+    return {"id_card": card_exchange.id_card, "is_favorite": card_exchange.is_favorite}
+    
+
+
     
 
 #     # https://pydantic.dev/docs/validation/dev/concepts/validators/
