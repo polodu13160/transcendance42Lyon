@@ -1,6 +1,6 @@
 use crate::config::Config;
-use crate::types::BlockchainEvent;
-use crate::types::TournamentScore;
+use crate::structs::BlockchainEvent;
+use crate::structs::TournamentScore;
 use alloy::providers::{Provider, ProviderBuilder};
 use alloy::rpc::{client::WsConnect, types::eth::Filter};
 use alloy::sol;

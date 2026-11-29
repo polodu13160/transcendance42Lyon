@@ -1,9 +1,10 @@
 mod config;
-mod types;
+mod structs;
 mod listener;
 mod server;
-mod tx_senders;
+mod leaderboard;
 mod token;
+mod wallet;
 use crate::listener::listener;
 use config::Config;
 use std::sync::Arc;
@@ -20,7 +21,7 @@ async fn main() -> anyhow::Result<()> {
 	println!("token contract addr : {}", config.token_contract_address);
 	println!("server port : {}", config.server_port);
 	let (transmitter, _receiver) = broadcast::channel(100);
-	let initial_scores = tx_senders::get_initial_scores(&config, 1).await.unwrap_or_else(|e| {eprintln!("Warning: failed to get initial scores: {e}"); Vec::new()});
+	let initial_scores = leaderboard::get_initial_scores(&config, 1).await.unwrap_or_else(|e| {eprintln!("Warning: failed to get initial scores: {e}"); Vec::new()});
 	let scores = Arc::new(RwLock::new(initial_scores));
 	let listener_config = config.clone();
 	let listener_transmit = transmitter.clone();

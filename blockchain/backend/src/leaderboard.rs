@@ -1,5 +1,5 @@
 use crate::config::Config;
-use crate::types::TournamentScore;
+use crate::structs::TournamentScore;
 use anyhow::{Context, Result};
 use alloy::primitives::{Address, B256, U256};
 use alloy::signers::local::PrivateKeySigner;

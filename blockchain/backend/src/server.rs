@@ -1,6 +1,6 @@
 use crate::config::Config;
-use crate::types::{TournamentScore, BlockchainEvent, RecordScoreRequest, MintRequest, BurnRequest, TransferRequest};
-use crate::tx_senders::{send_record_score, get_initial_scores};
+use crate::structs::{TournamentScore, BlockchainEvent, RecordScoreRequest, MintRequest, BurnRequest, TransferRequest};
+use crate::leaderboard::{send_record_score, get_initial_scores};
 use crate::token::{get_token_balance, send_mint, check_burn_transaction, send_transfer};
 use alloy::primitives::Address;
 use axum::http::StatusCode;
@@ -164,6 +164,7 @@ pub async fn start_server(config: &Config, scores: SharedScores) -> anyhow::Resu
 	.route("/api/token/mint", post(mint_handler))
 	.route("/api/token/burn", post(burn_handler))
 	.route("/api/token/transfer", post(transfer_handler))
+
 	.layer(CorsLayer::permissive())
 	.with_state(scores);
 	let addr = format!("0.0.0.0:{}", config.server_port);

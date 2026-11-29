@@ -1,0 +1,21 @@
+use crate::config::Config;
+use alloy::rpc::types::TransactionRequest;
+use alloy::primitives::{B256, U256, Address};
+use alloy::signers::local::PrivateKeySigner;
+use alloy::network::EthereumWallet;
+use alloy::providers::{ProviderBuilder, Provider};
+use anyhow::{Context, Result};
+
+pub async fn generate_wallet(config: &Config) -> Result<(Address, String, B256)> {
+	let new_account = PrivateKeySigner::random();
+	let address = new_account.address();
+	let private_key = format!("{:#x}", new_account.to_bytes());
+	let signer = config.backend_private_key.parse::<PrivateKeySigner>().context("Invalid backend private key")?;
+	let wallet = EthereumWallet::new(signer);
+	let rpc_url = config.rpc_http_url.parse().context("Wrong http url format")?;
+	let provider = ProviderBuilder::new().wallet(wallet).connect_http(rpc_url);
+	let transaction = TransactionRequest::default().to(address).value(U256::from(5_000_000_000_000_000u64));
+	let pending_transac = provider.send_transaction(transaction).await?;
+	let receipt = pending_transac.get_receipt().await?;
+	Ok((address, private_key, receipt.transaction_hash))
+}
