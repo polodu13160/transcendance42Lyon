@@ -12,7 +12,12 @@ sol! {
 		function balanceOf(address account) external view returns (uint256);
 		function mint(address to, uint256 amount) external;
 		event Transfer(address indexed from, address indexed to, uint256 value);
+		function Transfer(address to, uint256 amount) external returns (bool);
 	}
+}
+
+pub async fn send_transfer(config: &Config, from_key: Option<String>, to: Address, amount: U256) -> Result<B256> {
+
 }
 
 pub async fn check_burn_transaction(config: &Config, tx_hash: B256,player: Address, amount: U256) -> Result<bool> {
