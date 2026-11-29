@@ -14,11 +14,13 @@ from app.routes.utils import routerUtils
 from app.models import Cards
 from sqlalchemy import select
 from app.schemas.colors import Colors
+from events import check_market
 
 list_cards: list[Cards]
 list_gold: list[Cards]
 list_purple: list[Cards]
 list_blue: list[Cards]
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -34,9 +36,11 @@ async def lifespan(app: FastAPI):
             print("Bdd data cards created with success")
             # if (ENVIRONMENT != 'PROD'):
             #     createUsersFactory(10)
+        await check_market()
         yield
     except Exception as e:
         print(e)
+        raise
     finally:
         pass
 

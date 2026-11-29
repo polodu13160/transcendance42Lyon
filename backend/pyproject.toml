@@ -25,6 +25,7 @@ dependencies = [
     "pytest",
     "sqlalchemy-utils>=0.43.0",
     "httpx>=0.28.1",
+    "fastapi-utilities>=0.3.1",
 ]
 
 [tool.fastapi]

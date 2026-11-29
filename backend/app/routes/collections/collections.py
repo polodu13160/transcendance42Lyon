@@ -126,30 +126,3 @@ def get_owned_card(id_getexchange: int, current_user: Annotated[Users, Depends(g
 
 
 #     # https://pydantic.dev/docs/validation/dev/concepts/validators/
-
-
-
-
-# @routerCollection.get(
-#     "",
-#     description="""
-
-# **Header required:**
-# `Authorization: Bearer <TOKENSHASH>`"""
-# )
-# async def print_collection(request:Request, current_user: Annotated[Users, Depends(get_current_user)]):
-#     with SessionLocal as session:
-#         query = select(Get_Exchanges).join(Cards, Get_Exchanges.id_card == Cards.id_card).filter(Get_Exchanges.id_user == current_user.id_user)
-#         for sort in sort_by:
-#             if (sort.keys() == ModelSort.franchise):
-#                 query.filter(Cards.name_franchise == sort)
-#             elif (sort.keys() == ModelSort.is_shiny):
-#                 value:bool = strtobool(sort)
-#                 query.filter(Get_Exchanges.is_shiny == value)
-#             elif (sort.keys() == ModelSort.colors):
-#                 query.filter(Cards.colors == sort)
-#         get_exchanges_cards = session.scalars(query)
-#         print(get_exchanges_cards) 
-
-        
-
