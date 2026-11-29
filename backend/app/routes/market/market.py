@@ -7,14 +7,14 @@ from app.models.base import get_db
 from app.routes.collections.collections import filter, CollectionFilterParams
 from fastapi import APIRouter
 
-routerMarket = APIRouter(
+routerMarkets = APIRouter(
     prefix="/market",
     responses={404: {"page": "Not found"}},
 )
 
 
 def select_cards(Filters: CollectionFilterParams, current_user: Users):
-    sql = (select(Get_Exchanges, Cards).join(Cards, Cards.id_card == Get_Exchanges.id_card)).where(Get_Exchanges.id_user != current_user.id_user)
+    sql = (select(Get_Exchanges, Cards).join(Cards, Cards.id_card == Get_Exchanges.id_card)).where(Get_Exchanges.id_user != current_user.id_user).where(Get_Exchanges.is_auction == True)
     sql = filter(sql, Filters)
     return sql
 

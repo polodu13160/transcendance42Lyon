@@ -7,12 +7,12 @@ from app.models import Users
 from app.models.base import get_db
 from app.routes.auth.auth import get_current_user
 from app.schemas.Cards import Card_user_schema
-from app.routes.collections.collections import (routerCollection,
+from app.routes.collections.collections import (routerCollections,
                                                 select_cards_user_with_filters,
                                                 CollectionFilterParams)
 
 
-@routerCollection.get(
+@routerCollections.get(
     "/filter/me",
     response_model=list[Card_user_schema],
     summary="Filter user's collection",

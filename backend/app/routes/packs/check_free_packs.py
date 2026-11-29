@@ -5,15 +5,11 @@ from app.routes.auth.auth import get_current_user
 import datetime
 from datetime import timezone
 from app.routes.packs.packs import PackStatus
+from app.routes.packs.packs import routerPacks
 
 
-routerPack = APIRouter(
-    prefix="/packs",
-    responses={404: {"page": "Not found"}},
-)
 
-
-@routerPack.get(
+@routerPacks.get(
     "/",
     summary="Check daily free pack availability",
     response_model=PackStatus,

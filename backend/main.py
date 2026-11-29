@@ -8,9 +8,9 @@ from sqlalchemy_utils import create_database, database_exists
 from app.scripts.recover_igdb import run
 from app.models.base import engine, SessionLocal
 from prometheus_fastapi_instrumentator import Instrumentator
-from app.routes import routerAuth, routerCollection, routerMarket
+from app.routes import routerAuth, routerCollections, routerMarkets, routerPacks
 from app.routes.utils import routerUtils
-# from app.routes.collections import routerCollection
+# from app.routes.collections import routerCollections
 from app.models import Cards
 from sqlalchemy import select
 from app.schemas.colors import Colors
@@ -50,10 +50,10 @@ Instrumentator().instrument(app).expose(app)
 prefix = '/api/v1'
 
 app.include_router(router=routerAuth, prefix=prefix, tags=["auth"])
-# app.include_router(router=routerPack, prefix=prefix, tags=["pack"])
+app.include_router(router=routerPacks, prefix=prefix, tags=["pack"])
 app.include_router(router=routerUtils, prefix=prefix, tags=["utils"])
-app.include_router(router=routerCollection, prefix=prefix, tags=["collection"])
-app.include_router(router=routerMarket, prefix=prefix ,tags=["market"])
+app.include_router(router=routerCollections, prefix=prefix, tags=["collection"])
+app.include_router(router=routerMarkets, prefix=prefix ,tags=["market"])
 
 
 

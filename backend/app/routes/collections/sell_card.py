@@ -5,9 +5,9 @@ from sqlalchemy.orm import Session
 
 from app.models import Get_Exchanges
 from app.models.base import get_db
-from app.routes.collections.collections import routerCollection, get_owned_card
+from app.routes.collections.collections import routerCollections, get_owned_card
 
-@routerCollection.delete(
+@routerCollections.delete(
     "/sell/{id_getexchange}",
     summary="Sell an owned card",
     description="""

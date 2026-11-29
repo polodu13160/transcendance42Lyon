@@ -7,7 +7,7 @@ from app.models import Users
 from app.models.base import get_db
 from app.routes.auth.auth import get_current_user
 from app.routes.collections.collections import (
-    routerCollection,
+    routerCollections,
     Completed_Franchises,
     count_cards_by_franchise, 
     count_cards_by_franchise_user)
@@ -15,7 +15,7 @@ from app.routes.collections.collections import (
 
 
 
-@routerCollection.get(
+@routerCollections.get(
     "/completed_franchises",
     response_model=list[Completed_Franchises],
     summary="Franchise completion progress",

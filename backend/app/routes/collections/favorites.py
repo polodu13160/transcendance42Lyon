@@ -9,8 +9,8 @@ from sqlalchemy.orm import Session
 from app.models import Cards, Get_Exchanges, Users
 from app.models.base import get_db
 from app.routes.auth.auth import get_current_user
-from app.routes.collections.collections import routerCollection
-@routerCollection.put(
+from app.routes.collections.collections import routerCollections
+@routerCollections.put(
     "/add_or_remove_favorites/{id_getexchange}",
     summary="Toggle favorite status on an owned card",
     description="""

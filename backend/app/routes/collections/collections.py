@@ -23,7 +23,7 @@ class EnumWay(StrEnum):
 
 # POST /api/v1/auth/login
 
-routerCollection = APIRouter(
+routerCollections = APIRouter(
     prefix="/collection",
     responses={404: {"page": "Not found"}},
 )

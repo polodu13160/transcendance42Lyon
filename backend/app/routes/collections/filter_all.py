@@ -8,13 +8,13 @@ from app.models.base import get_db
 from app.routes.auth.auth import get_current_user
 from app.routes.collections.collections import (
     CollectionFilterParams,
-    routerCollection,
+    routerCollections,
     select_cards_with_filters,
 )
 from app.schemas.Cards import Card_schema
 
 
-@routerCollection.get(
+@routerCollections.get(
     "/filter/all",
     response_model=list[Card_schema],
     summary="Filter all catalog cards",

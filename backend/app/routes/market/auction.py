@@ -6,16 +6,16 @@ from sqlalchemy.orm import Session
 
 from app.models import Get_Exchanges, Users
 from app.models.base import get_db
-from app.routes.market.market import routerMarket
+from app.routes.market.market import routerMarkets
 from app.routes.market.market import get_existed_card
 from app.routes.auth.auth import get_current_user
 from app.schemas.Cards import Card_user_schema
 
 
-@routerMarket.put(
+@routerMarkets.put(
     "/auction",
     summary="Check cards auctionning",
-    response_model=Card_user_schema,
+    response_model=dict,
     description="""
 bet card if min money
 
@@ -31,8 +31,7 @@ def auctionning_card(value_bet: int,
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="no bet your proper card",
             )
-
-    if card_get_exch.time_limit_auction < datetime.datetime.now(timezone.utc()):
+    if card_get_exch.time_limit_auction < datetime.datetime.now(datetime.timezone.utc):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="limit time exceed",
@@ -47,7 +46,9 @@ def auctionning_card(value_bet: int,
         else:
             # crypto envoyer un retrait et si pas possible error 403
             card_get_exch.auction_bet = value_bet
-            card_get_exch.id_user_auction = current_user.id_user         
+            card_get_exch.id_user_auction = current_user.id_user
+            db.add(card_get_exch)
+            db.commit()        
     return {"name_card": card_get_exch.card.name, "value_account_crypto": card_get_exch.auction_bet}  
 
 

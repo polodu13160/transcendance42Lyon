@@ -7,15 +7,10 @@ from app.routes.auth.auth import get_current_user
 import datetime
 from datetime import timezone
 from app.routes.packs.packs import unpack, PackStatus, PackOpenResponse
+from app.routes.packs.packs import routerPacks
 
 
-routerPack = APIRouter(
-    prefix="/packs",
-    responses={404: {"page": "Not found"}},
-)
-
-
-@routerPack.post(
+@routerPacks.post(
     "/free",
     summary="Open daily free pack",
     response_model=PackOpenResponse,
