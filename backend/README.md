@@ -108,3 +108,13 @@ ENVIRONMENT=DEV
 uv run fastapi dev
 ```
 > 
+
+
+
+
+
+
+
+
+
+https://medium.com/@priyanshu009ch/schedule-cron-jobs-in-fastapi-de2a342620f9

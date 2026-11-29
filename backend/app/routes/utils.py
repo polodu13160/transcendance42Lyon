@@ -10,7 +10,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from app.models.base import get_db
 from sqlalchemy.orm import Session
-from app.routes.auth import get_current_user
+from app.routes.auth.auth import get_current_user
 import enum
 from app.models import Get_Exchanges
 from app.models.base import SessionLocal, get_db

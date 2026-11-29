@@ -1,0 +1,47 @@
+from app.routes.auth.auth import routerAuth, check_auth
+from app.schemas.User import UserAuth, UserRegister
+from typing import Annotated
+from app.models.base import get_db
+from fastapi import Depends
+from sqlalchemy.orm import Session
+from sqlalchemy import select
+from fastapi import HTTPException
+from app.models import Users
+from sqlalchemy.exc import IntegrityError
+from app.auth.auth import create_user
+
+
+
+@routerAuth.post(
+    "/register",
+    dependencies=[Depends(check_auth)],
+    summary="Register a new user account",
+    description="""
+Creates a new user account and returns a Bearer access token and user profile.
+
+> **Warning:** `nick_name`, `user_email`, and `id_wallet` must be unique (returns `409 Conflict` if already taken). Returns `403 Forbidden` if already authenticated.
+""",
+)
+def register(body: UserRegister, db: Annotated[Session, Depends(get_db)]): 
+    try:
+        # recuperer id wallet crypto 
+        id_wallet = db.scalar(select(Users.id_wallet)
+                              .order_by(Users.id_wallet.desc())) + 1
+        user, token = create_user(db, body.first_name, body.last_name,
+                                  body.nick_name, body.user_email,
+                                  body.password, id_wallet)
+    except IntegrityError as i:
+        error_msg = str(i.orig).lower()
+        print("DEBUG INTEGRITY ERROR:", error_msg)
+        # pos = 
+        if (i.args[0].find('user_email') != -1):
+            msg = "Email error"
+        elif (i.args[0].find('nick_name') != -1):
+            msg = "Nickname error"
+        else:
+            msg = "Error"
+        raise HTTPException(
+            status_code=409,
+            detail=msg)
+    return UserAuth(user=user, access_token=token, token_type="bearer")
+
