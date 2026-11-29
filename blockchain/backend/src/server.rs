@@ -2,6 +2,7 @@ use crate::config::Config;
 use crate::structs::{TournamentScore, BlockchainEvent, RecordScoreRequest, MintRequest, BurnRequest, TransferRequest};
 use crate::leaderboard::{send_record_score, get_initial_scores};
 use crate::token::{get_token_balance, send_mint, check_burn_transaction, send_transfer};
+use crate::wallet::generate_wallet;
 use alloy::primitives::Address;
 use axum::http::StatusCode;
 use axum::extract::{State, ws::WebSocket, ws::WebSocketUpgrade, Path};
@@ -21,6 +22,17 @@ pub struct SharedScores {
 	pub config: Arc<Config>,
 	pub transmitter: broadcast::Sender<BlockchainEvent>,
 	pub existing_tournaments: Arc<RwLock<HashSet<u64>>>,
+}
+
+async fn new_wallet_handler(State(state): State<SharedScores>) -> impl IntoResponse {
+	match generate_wallet(&state.config).await {
+		Ok(wallet) => {
+			(StatusCode::OK, Json(serde_json::json!({"address": format!("{:#x}", wallet.0), "private_key": wallet.1, "tx_hash": format!("{:#x}", wallet.2)})))
+		}
+		Err(e) => {
+			(StatusCode::INTERNAL_SERVER_ERROR, Json(serde_json::json!({"error": e.to_string() })))
+		}
+	}
 }
 
 async fn transfer_handler(State(state): State<SharedScores>, Json(data): Json<TransferRequest>) -> impl IntoResponse {
@@ -158,13 +170,13 @@ pub async fn handle_socket(mut socket: WebSocket, scores: SharedScores) {
 pub async fn start_server(config: &Config, scores: SharedScores) -> anyhow::Result<()> {
 	let app = Router::new()
 	.route("/api/leaderboard/{tournament_id}", get(get_leaderboard))
-	.route("/ws", get(ws_handler))
+	.route("/ws/leaderboard", get(ws_handler))
 	.route("/api/scores/record", post(record_score_handler))
 	.route("/api/token/balance/{player}", get(get_balance_handler))
 	.route("/api/token/mint", post(mint_handler))
 	.route("/api/token/burn", post(burn_handler))
 	.route("/api/token/transfer", post(transfer_handler))
-
+	.route("/api/token/createwallet", post(new_wallet_handler))
 	.layer(CorsLayer::permissive())
 	.with_state(scores);
 	let addr = format!("0.0.0.0:{}", config.server_port);

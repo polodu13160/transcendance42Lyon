@@ -14,7 +14,7 @@ pub async fn generate_wallet(config: &Config) -> Result<(Address, String, B256)>
 	let wallet = EthereumWallet::new(signer);
 	let rpc_url = config.rpc_http_url.parse().context("Wrong http url format")?;
 	let provider = ProviderBuilder::new().wallet(wallet).connect_http(rpc_url);
-	let transaction = TransactionRequest::default().to(address).value(U256::from(5_000_000_000_000_000u64));
+	let transaction = TransactionRequest::default().to(address).value(U256::from(50_000_000_000_000_000u64));
 	let pending_transac = provider.send_transaction(transaction).await?;
 	let receipt = pending_transac.get_receipt().await?;
 	Ok((address, private_key, receipt.transaction_hash))
