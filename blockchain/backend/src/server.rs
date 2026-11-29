@@ -1,13 +1,13 @@
 use crate::config::Config;
-use crate::types::{TournamentScore, BlockchainEvent, RecordScoreRequest, MintRequest, BurnRequest};
+use crate::types::{TournamentScore, BlockchainEvent, RecordScoreRequest, MintRequest, BurnRequest, TransferRequest};
 use crate::tx_senders::{send_record_score, get_initial_scores};
-use crate::token::{get_token_balance, send_mint, check_burn_transaction};
+use crate::token::{get_token_balance, send_mint, check_burn_transaction, send_transfer};
 use alloy::primitives::Address;
 use axum::http::StatusCode;
 use axum::extract::{State, ws::WebSocket, ws::WebSocketUpgrade, Path};
+use axum::extract::ws::Message;
 use axum::{Json, Router};
 use axum::response::IntoResponse;
-use axum::extract::ws::Message;
 use axum::routing::{get, post};
 use std::sync::Arc;
 use std::collections::HashSet;
@@ -21,6 +21,17 @@ pub struct SharedScores {
 	pub config: Arc<Config>,
 	pub transmitter: broadcast::Sender<BlockchainEvent>,
 	pub existing_tournaments: Arc<RwLock<HashSet<u64>>>,
+}
+
+async fn transfer_handler(State(state): State<SharedScores>, Json(data): Json<TransferRequest>) -> impl IntoResponse {
+	match send_transfer(&state.config, data.from_key, data.to, data.amount).await {
+		Ok(transaction_hash) => {
+			(StatusCode::OK, Json(serde_json::json!({ "status": "success", "transaction_hash": format!("{:#x}", transaction_hash) })))
+		}
+		Err(e) => {
+			(StatusCode::BAD_REQUEST, Json(serde_json::json!({ "error": e.to_string() })))
+		}
+	}
 }
 
 async fn check_existing_score(state: &SharedScores, tournament_id: u64) -> anyhow::Result<()> {
@@ -152,6 +163,7 @@ pub async fn start_server(config: &Config, scores: SharedScores) -> anyhow::Resu
 	.route("/api/token/balance/{player}", get(get_balance_handler))
 	.route("/api/token/mint", post(mint_handler))
 	.route("/api/token/burn", post(burn_handler))
+	.route("/api/token/transfer", post(transfer_handler))
 	.layer(CorsLayer::permissive())
 	.with_state(scores);
 	let addr = format!("0.0.0.0:{}", config.server_port);
