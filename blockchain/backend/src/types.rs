@@ -33,3 +33,10 @@ pub struct BurnRequest {
 	pub player: Address,
 	pub amount: U256,
 }
+
+#[derive(Deserialize)]
+pub struct TransferRequest {
+	pub from_key: Option<String>,
+	pub to: Address,
+	pub amount: U256,
+}
