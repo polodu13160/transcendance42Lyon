@@ -15,10 +15,17 @@ dependencies = [
     "ollama>=0.6.3",
     "prometheus-fastapi-instrumentator>=8.1.0",
     "psycopg2-binary>=2.9.13",
+    "pydantic[email]>=2.14.3",
     "requests>=2.34.2",
     "sqlacodegen>=4.0.4",
     "sqlalchemy>=2.0.54",
+    "argon2-cffi>=25.1.0",
+    "zon>=3.0.1",
+    "psycopg[binary]",
+    "pytest",
     "sqlalchemy-utils>=0.43.0",
+    "httpx>=0.28.1",
+    "fastapi-utilities>=0.3.1",
 ]
 
 [tool.fastapi]

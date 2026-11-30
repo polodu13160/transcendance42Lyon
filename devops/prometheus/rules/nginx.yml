@@ -1,0 +1,10 @@
+groups:
+  - name: Nginx
+    rules:
+      - alert: NginxDown
+        expr: nginx_up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Nginx is unreachable"

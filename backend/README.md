@@ -33,7 +33,7 @@ pip install uv
 
 cd ./transcendance42Lyon/bdd/server
 #create a file in new folder :
-mkdir -r srcs/secrets/
+mkdir srcs/secrets/
 echo -n 'password' > srcs/secrets/secretsPostGres_Password 
 #in this file create add pasword of the user ROOT of BDD(no return line)
 #for modif the user PostGreSql check the transcendance42Lyon/bdd/server/makefile
@@ -72,6 +72,7 @@ cd ./transcendance42Lyon/backend/
 uv sync
 # userRoot is root, passwordRoot is the password, ip is localhost and port is 5432 and nameDB is the name of your new database 
 cat .env.exemple > .env
+uv sync
 #run the dev server 
 ```
 
@@ -107,3 +108,13 @@ ENVIRONMENT=DEV
 uv run fastapi dev
 ```
 > 
+
+
+
+
+
+
+
+
+
+https://medium.com/@priyanshu009ch/schedule-cron-jobs-in-fastapi-de2a342620f9

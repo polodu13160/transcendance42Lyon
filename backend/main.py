@@ -6,7 +6,20 @@ from contextlib import asynccontextmanager
 import subprocess
 from sqlalchemy_utils import create_database, database_exists
 from app.scripts.recover_igdb import run
-from app.models.base import engine
+from app.models.base import engine, SessionLocal
+from prometheus_fastapi_instrumentator import Instrumentator
+from app.routes import routerAuth, routerCollections, routerMarkets, routerPacks
+from app.routes.utils import routerUtils
+# from app.routes.collections import routerCollections
+from app.models import Cards
+from sqlalchemy import select
+from app.schemas.colors import Colors
+from events import check_market
+
+list_cards: list[Cards]
+list_gold: list[Cards]
+list_purple: list[Cards]
+list_blue: list[Cards]
 
 
 @asynccontextmanager
@@ -20,23 +33,37 @@ async def lifespan(app: FastAPI):
                            check=True)
             print("Bdd tables created")
             run()
-            print("Bdd data cards createds with success")
-            if (ENVIRONMENT != 'PROD'):
-                createUsersFactory(10)
+            print("Bdd data cards created with success")
+            # if (ENVIRONMENT != 'PROD'):
+            #     createUsersFactory(10)
+        await check_market()
         yield
     except Exception as e:
         print(e)
+        raise
     finally:
         pass
 
 app = FastAPI(title="Bdd", lifespan=lifespan)
+Instrumentator().instrument(app).expose(app)
 
-@app.get("/")
-def read_root():
-    return {"Bravo tu t'es connecté a l'api"}
+prefix = '/api/v1'
+
+app.include_router(router=routerAuth, prefix=prefix, tags=["auth"])
+app.include_router(router=routerPacks, prefix=prefix, tags=["pack"])
+app.include_router(router=routerUtils, prefix=prefix, tags=["utils"])
+app.include_router(router=routerCollections, prefix=prefix, tags=["collection"])
+app.include_router(router=routerMarkets, prefix=prefix ,tags=["market"])
 
 
-@app.get("/items/{item_id}")
-def read_item(item_id: int, q: str | None = None):
-    q = "kdfsjkdfjkdfjkjdf"
-    return {"item_id": item_id, "q": q}
+
+
+# @app.get("/")
+# def read_root():
+#     return {"Bravo tu t'es connecté a l'api"}
+
+
+# @app.get("/items/{item_id}")
+# def read_item(item_id: int, q: str | None = None):
+#     q = "kdfsjkdfjkdfjkjdf"
+#     return {"item_id": item_id, "q": q}

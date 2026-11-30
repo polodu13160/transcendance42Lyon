@@ -5,8 +5,7 @@ import statistics
 from app.models import Wrapper, Cards
 from app.models.base import SessionLocal
 from sqlalchemy import select, delete
-from pydantic import BaseModel
-import enum
+from app.schemas.colors import Colors
 from rich.progress import Progress
 from rich.console import Console
 
@@ -133,8 +132,8 @@ def fetch_and_add_in_wrapper(lastid: int, session):
                                    or None),
                         url=dlc.get("url"),
                         version_title=dlc.get("version_title"),
-                        franchise_name=((dlc.get("franchise") or {})
-                                        .get("name") or None),
+                        franchise_name=((jsonV.get("franchise") or
+                                 {}).get("name") or None),
                         dlcs_parent_game_id=dlc.get("parent_game"),
                          #Notation
                         aggregated_rating=(dlc.get("aggregated_rating") 
@@ -154,12 +153,11 @@ def fetch_and_add_in_wrapper(lastid: int, session):
                         summary=(dlc.get("summary") or None),
                         storyline=(dlc.get("storyline") or None),
                          #json
-                        genres_name=(dlc.get("genres") or None),
-                        themes_name=(dlc.get("themes") or None),
+                        genres_name=(jsonV.get("genres") or None),
+                        themes_name=(jsonV.get("themes") or None),
                         artworks_url=(dlc.get("artworks") or None),
                         websites_url=(dlc.get("websites") or None),
-                        collections_name=(dlc.get("franchises")
-                                          or dlc.get("collections")),
+                        collections_name=(jsonV.get("franchises") or jsonV.get("collections")),
                         involved_companies_company_name=(dlc
                                                          .get("involved_companies")
                                                          or None))
@@ -204,13 +202,6 @@ def select_min_name_by_id(value: Wrapper):
             name_min = v['name']
     return name_min
     
-
-class Colors(enum.Enum):
-    GREEN = {"id": 1, "min_bayesian": 70, "value": 400} 
-    BLUE = {"id": 2, "min_bayesian": 73, "value": 800} 
-    PURPLE = {"id" : 3, "min_bayesian": 76, "value": 1300}
-    GOLD = {"id" : 4, "min_bayesian": 81, "value": 2300} 
-    GREY = {"id" : 0, "min_bayesian": None, "value": 200} 
 
 def awarding_color_card(wrapper, card):
 
@@ -287,7 +278,7 @@ def run():
                                 id_card = value.id_igdb,
                                 atk = (1.5 if  value.game_type == 1 else int((value.rating or 50) * 100)),
                                 def_ = (1.5 if  value.game_type == 1 else int((value.aggregated_rating or 50) * 100)),
-                                company_game = ([d['company']['name'] for d in value.involved_companies_company_name ] if value.game_type != 1 and value.involved_companies_company_name is not None else None),
+                                company_game = ([d['company']['name'] for d in value.involved_companies_company_name ] if value.involved_companies_company_name is not None else None),
                                 covers_urls = create_urls_images(value),
                                 description = value.summary,
                                 parent_game_id = (value.dlcs_parent_game_id if value.game_type == 1 else None),
@@ -295,7 +286,7 @@ def run():
                                 urlIgdb = value.url,
                                 genre = transform_to_list(value.genres_name, 'name') or transform_to_list(value.themes_name, 'name'),
                                 name = value.name,
-                                name_franchise = (value.franchise_name or select_min_name_by_id(value)) if value.game_type != 1 else None,
+                                name_franchise = (value.franchise_name or select_min_name_by_id(value)),
                                 game_type = value.game_type,
                                 value_exchange = (Colors.GREY.value['value'] if value.game_type == 1 else 0),
                                 colors = (Colors.GREY.value['id'] if value.game_type == 1 else 0)                              
@@ -303,8 +294,7 @@ def run():
                             if (value.game_type != 1):
                                 awarding_color_card(value ,card)
                             session.add(card)
-                            session.delete(value)
-                            
+                        session.delete(value)          
                 session.commit()
                 progressBar.console.log("[bold green]✔Finish")
                 session.expunge_all()

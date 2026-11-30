@@ -1,0 +1,10 @@
+groups:
+  - name: cAdvisor
+    rules:
+      - alert: ContainerRestart
+        expr: sum by (name) (resets(container_cpu_usage_seconds_total{name!=""}[15m])) > 3
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Container {{ $labels.name }} restarted {{ $value }} times in less than 15min !"
