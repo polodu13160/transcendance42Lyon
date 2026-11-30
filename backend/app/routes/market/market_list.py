@@ -6,11 +6,11 @@ from app.models.base import get_db
 from app.routes.market.market import routerMarkets, select_cards
 from app.routes.auth.auth import check_auth
 from app.models import Users
-
+from fastapi import HTTPException, status
 from app.routes.collections.collections import CollectionFilterParams
 from app.schemas.Cards import Card_user_schema
 from fastapi.encoders import jsonable_encoder
-
+from app.auth.sessions import get_user_from_token
 
 
 class ConnectionManager:
@@ -43,6 +43,8 @@ class FiltersAndTokens(CollectionFilterParams):
 
 
 
+
+
 @routerMarkets.get(
     "/ws/list",
     summary="Check cards auctioning (WebSocket Documentation)",
@@ -68,14 +70,26 @@ def nothing(
 async def auctionning_card(Filters: Annotated[FiltersAndTokens, Query()],
                            websocket: WebSocket,
                            db: Annotated[Session, Depends(get_db)]):
-    
-    sql = select_cards(Filters, check_auth(token, db))
+    user =  get_user_from_token(Filters.token, db)
+    if user == None:
+        raise HTTPException(
+                    status_code=status.HTTP_401_UNAUTHORIZED,
+                    detail="Not authenticated",
+                    headers={"WWW-Authenticate": "Bearer"},
+                )
+    sql = select_cards(Filters, get_user_from_token(Filters.token, db))
     rows = db.execute(sql).all()
+    if not rows:
+        await websocket.accept()
+        await websocket.close(code=4000, reason="no data")
+        return
+
     cards_manager = {
         exchange.id_getexchanges: Card_user_schema(card=card,
                                                    card_user=exchange)
         for card, exchange in rows
     }
+
     await manager.connect(websocket, cards_manager)
     await websocket.send_json(jsonable_encoder(list(cards_manager.values())))
 
