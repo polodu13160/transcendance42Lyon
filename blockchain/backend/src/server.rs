@@ -66,7 +66,7 @@ async fn check_existing_score(state: &SharedScores, tournament_id: u64) -> anyho
 	let initial_scores = get_initial_scores(&state.config, tournament_id).await?;
 	let mut scores_vec = state.scores.write().await;
 	for i in initial_scores {
-		if let Some(existing_score) = scores_vec.iter_mut().find(|u| u.player == i.player) {
+		if let Some(existing_score) = scores_vec.iter_mut().find(|u| u.player == i.player && u.tournament_id == i.tournament_id) {
 			existing_score.card_count = i.card_count;
 			existing_score.timestamp = i.timestamp;
 		}
@@ -81,28 +81,35 @@ async fn check_existing_score(state: &SharedScores, tournament_id: u64) -> anyho
 }
 
 pub async fn record_score_handler(State(state): State<SharedScores>, Json(data): Json<RecordScoreRequest>) -> impl IntoResponse {
-	match check_existing_score(&state, data.tournament_id).await {
-		Ok(()) => {
-			let new_total = {
-				let read_guard = state.scores.read().await;
-				if let Some(existing_score) = read_guard.iter().find(|u| u.player == data.player && u.tournament_id == data.tournament_id) {
-					data.card_count + existing_score.card_count as u32
+	match get_real_tournament_id(data.tournament_type) {
+		Some(real_id) => {
+			match check_existing_score(&state, real_id).await {
+				Ok(()) => {
+					let new_total = {
+						let read_guard = state.scores.read().await;
+						if let Some(existing_score) = read_guard.iter().find(|u| u.player == data.player && u.tournament_id == real_id) {
+							data.card_count + existing_score.card_count as u32
+							}
+						else {
+							data.card_count
+							}
+					};
+					match send_record_score(&state.config, real_id, data.player, new_total).await {
+						Ok(transaction_hash) => {
+							(StatusCode::OK, Json(serde_json::json!({ "status": "success", "transaction_hash": format!("{:#x}", transaction_hash) })))
+						}
+						Err(e) => {
+							(StatusCode::INTERNAL_SERVER_ERROR, Json(serde_json::json!({ "error": e.to_string() })))
+						}
 					}
-				else {
-					data.card_count
-					}
-			};
-			match send_record_score(&state.config, data.tournament_id, data.player, new_total).await {
-				Ok(transaction_hash) => {
-					(StatusCode::OK, Json(serde_json::json!({ "status": "success", "transaction_hash": format!("{:#x}", transaction_hash) })))
 				}
 				Err(e) => {
-					(StatusCode::INTERNAL_SERVER_ERROR, Json(serde_json::json!({ "error": e.to_string() })))
+					(StatusCode::INTERNAL_SERVER_ERROR, Json(serde_json::json!({"error": e.to_string() })))
 				}
 			}
 		}
-		Err(e) => {
-			(StatusCode::INTERNAL_SERVER_ERROR, Json(serde_json::json!({"error": e.to_string() })))
+		None => {
+			(StatusCode::BAD_REQUEST, Json(serde_json::json!({ "error": "Bad tournament type" })))
 		}
 	}
 }
