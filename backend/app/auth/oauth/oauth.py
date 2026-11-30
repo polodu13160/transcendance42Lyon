@@ -1,9 +1,17 @@
 from authlib.integrations.starlette_client import OAuth
+from authlib.integrations.base_client.errors import OAuthError
 # from fastapi import FastAPI
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
+from fastapi.responses import JSONResponse
+
 from starlette.middleware.sessions import SessionMiddleware
 from starlette.requests import Request
+from starlette.concurrency import run_in_threadpool
+
 import os
+from app.auth.auth import oauth_login
+
+import traceback
 
 '''
 Étapes :
@@ -40,9 +48,32 @@ async def login_github(request: Request):
 
 @router.get('/auth/github')
 async def github_callback(request: Request):
-    token = await oauth.github.authorize_access_token(request)
+    try:
+        token = await oauth.github.authorize_access_token(request)
+    except OAuthError:
+        raise HTTPException(400, "OAuth failed")
+    
     resp = await oauth.github.get("user", token=token)
     resp.raise_for_status()
-    return resp.json()
-    # user = token['userinfo']
-    # return dict(user)
+    profile = resp.json()
+
+    resp = await oauth.github.get("user/emails", token=token)
+    resp.raise_for_status()
+    email = next((e["email"] for e in resp.json() if e["primary"] and e["verified"]), None)
+    if email is None:
+        raise HTTPException(400, "No verified primary email on this GitHub account")
+
+    try:
+        user, session_token = await run_in_threadpool(
+            oauth_login, email.lower(), profile["login"], profile.get("name")
+        )
+    except Exception:
+        traceback.print_exc()
+        raise
+
+    response = JSONResponse({"id_user": user.id_user, "email": user.user_email, "nick_name": user.nick_name})
+    response.set_cookie(
+        "session", session_token,
+        httponly=True, samesite="lax", secure=False, max_age=86400       # Passer en sercure=True quand on passe en https, False est pour http
+    )
+    return profile
