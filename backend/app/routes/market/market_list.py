@@ -38,6 +38,10 @@ class ConnectionManager:
 manager = ConnectionManager()
 
 
+class FiltersAndTokens(CollectionFilterParams):
+    token: str
+
+
 
 @routerMarkets.get(
     "/ws/list",
@@ -55,15 +59,13 @@ Available filters are identical to the collection endpoint (except `order by asc
 """,
 )
 def nothing(
-    Filters: Annotated[CollectionFilterParams, Query()],
-    token: Annotated[str, Query(description="token (no bearer include)")],
+    Filters: Annotated[FiltersAndTokens, Query()],
 ):
     return []
 
 @routerMarkets.websocket(
     "/ws/list")
-async def auctionning_card(Filters: Annotated[CollectionFilterParams, Query()],
-                           token: Annotated[str, Query()],
+async def auctionning_card(Filters: Annotated[FiltersAndTokens, Query()],
                            websocket: WebSocket,
                            db: Annotated[Session, Depends(get_db)]):
     
