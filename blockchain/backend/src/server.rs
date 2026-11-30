@@ -3,7 +3,7 @@ use crate::structs::{TournamentScore, BlockchainEvent, RecordScoreRequest, MintR
 use crate::leaderboard::{send_record_score, get_initial_scores};
 use crate::token::{get_token_balance, send_mint, check_burn_transaction, send_transfer};
 use crate::wallet::generate_wallet;
-use alloy::primitives::Address;
+use alloy::primitives::{Address, utils::format_ether};
 use axum::http::StatusCode;
 use axum::extract::{State, ws::WebSocket, ws::WebSocketUpgrade, Path};
 use axum::extract::ws::Message;
@@ -117,7 +117,9 @@ pub async fn get_leaderboard(State(state): State<SharedScores>, Path(tournament_
 pub async fn get_balance_handler(State(state): State<SharedScores>, Path(player): Path<Address>) -> impl IntoResponse {
 	match get_token_balance(&state.config, player).await {
 		Ok(balance) => {
-			(StatusCode::OK, Json(serde_json::json!({"player": format!("{:#x}", player), "balance": balance.to_string() })))
+			let tmp_balance = format_ether(balance);
+			let real_balance = tmp_balance.trim_end_matches('0').trim_end_matches('.');
+			(StatusCode::OK, Json(serde_json::json!({"player": format!("{:#x}", player), "balance": real_balance.to_string() })))
 		}
 		Err(e) => {
 			(StatusCode::INTERNAL_SERVER_ERROR, Json(serde_json::json!({"error": e.to_string() })))
