@@ -107,6 +107,32 @@ pub async fn record_score_handler(State(state): State<SharedScores>, Json(data):
 	}
 }
 
+pub async fn get_current_leaderboard(State(state): State<SharedScores>, Path(tournament_type): Path<u64>) -> impl IntoResponse{
+	match get_real_tournament_id(tournament_type) {
+		Some(real_id) => {
+			match check_existing_score(&state, real_id).await {
+				Ok(()) => {
+					let mut leaderboard: Vec<TournamentScore> = {
+						let read_guard = state.scores.read().await;
+						read_guard.iter().filter(|s| s.tournament_id == real_id).cloned().collect()
+					};
+					leaderboard.sort_by(|a, b| {
+						b.card_count.cmp(&a.card_count).then(a.timestamp.cmp(&b.timestamp))
+					});
+					(StatusCode::OK, Json(serde_json::json!(leaderboard)))
+				}
+				Err(e) => {
+					(StatusCode::INTERNAL_SERVER_ERROR, Json(serde_json::json!({"error": e.to_string() })))
+				}
+			}
+
+		}
+		None => {
+			(StatusCode::BAD_REQUEST, Json(serde_json::json!({ "error": "Bad tournament type id" })))
+		}
+	}
+}
+
 pub async fn get_leaderboard(State(state): State<SharedScores>, Path(tournament_id): Path<u64>) -> impl IntoResponse {
 	match check_existing_score(&state, tournament_id).await {
 		Ok(()) => {
@@ -183,6 +209,7 @@ pub async fn handle_socket(mut socket: WebSocket, scores: SharedScores) {
 pub async fn start_server(config: &Config, scores: SharedScores) -> anyhow::Result<()> {
 	let app = Router::new()
 	.route("/api/leaderboard/{tournament_id}", get(get_leaderboard))
+	.route("/api/leaderboard/current/{tournament_type}", get(get_current_leaderboard))
 	.route("/ws/leaderboard", get(ws_handler))
 	.route("/api/scores/record", post(record_score_handler))
 	.route("/api/token/balance/{player}", get(get_balance_handler))
