@@ -13,9 +13,31 @@ routerMarkets = APIRouter(
 )
 
 
+def filter_market(sql, Filters: CollectionFilterParams):
+    if Filters.franchise is not None:
+        sql = sql.where(Cards.name_franchise.ilike(f"{Filters.franchise}"))
+    if Filters.name is not None:
+        sql = sql.where(Cards.name.ilike(f"%{Filters.name}%"))
+    if Filters.is_shiny is not None:
+        sql = sql.where(Get_Exchanges.is_shiny == Filters.is_shiny)
+    if Filters.is_dlc is not None:
+        if (Filters.is_dlc is True):
+            sql = sql.where(Cards.game_type == 1)
+        else:
+            sql = sql.where(Cards.game_type != 1)
+    if Filters.genre is not None:
+        sql = sql.where(cast(Cards.genre, String).ilike(f"%{Filters.genre}%"))
+    if Filters.colors is not None:
+        sql = sql.where(Cards.colors == Filters.colors)
+
+    order_col = Get_Exchanges.time_limit_auction.desc() if Filters.way == "desc" else Get_Exchanges.time_limit_auction.desc()
+    sql = sql.order_by(order_col).limit(Filters.limit).offset(Filters.limit * Filters.offset)
+    return sql
+
+
 def select_cards(Filters: CollectionFilterParams, current_user: Users):
     sql = (select(Get_Exchanges, Cards).join(Cards, Cards.id_card == Get_Exchanges.id_card)).where(Get_Exchanges.id_user != current_user.id_user).where(Get_Exchanges.is_auction == True)
-    sql = filter(sql, Filters)
+    sql = filter_market(sql, Filters)
     return sql
 
 
