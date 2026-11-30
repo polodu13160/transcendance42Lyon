@@ -1,5 +1,6 @@
 from authlib.integrations.starlette_client import OAuth
-from fastapi import FastAPI
+# from fastapi import FastAPI
+from fastapi import APIRouter
 from starlette.middleware.sessions import SessionMiddleware
 from starlette.requests import Request
 import os
@@ -27,15 +28,17 @@ oauth.register( # Register the remote application
     client_kwargs={'scope': 'user:email'},
 )
 
-app = FastAPI()
-app.add_middleware(SessionMiddleware, secret_key=os.environ["SESSION_SECRET"], session_cookie="oauth_state")
+# app = FastAPI()
+# app.add_middleware(SessionMiddleware, secret_key=os.environ["SESSION_SECRET"], session_cookie="oauth_state")
 
-@app.get('/login/github') # Génère un State, le stock dans un cookie de session et repond par une redirection.
+router = APIRouter()
+
+@router.get('/login/github') # Génère un State, le stock dans un cookie de session et repond par une redirection.
 async def login_github(request: Request):
     redirect_uri = request.url_for('github_callback') 
     return await oauth.github.authorize_redirect(request, redirect_uri)
 
-@app.get('/auth/github')
+@router.get('/auth/github')
 async def github_callback(request: Request):
     token = await oauth.github.authorize_access_token(request)
     resp = await oauth.github.get("user", token=token)

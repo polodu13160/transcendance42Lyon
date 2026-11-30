@@ -10,6 +10,9 @@ from app.models.base import engine
 from prometheus_fastapi_instrumentator import Instrumentator
 from app.routes.auth import routerAuth
 
+from starlette.middleware.sessions import SessionMiddleware
+from app.auth.oauth.oauth import router as oauth_router
+import os
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -38,8 +41,12 @@ prefix = '/api/v1'
 
 app.include_router(router=routerAuth, prefix=prefix, tags=["auth"])
 
+@app.get("/health")
+def health():
+    return {"status": "ok"}
 
-
+app.add_middleware(SessionMiddleware, secret_key=os.environ["SESSION_SECRET"], session_cookie="oauth_state")
+app.include_router(oauth_router)
 
 
 # @app.get("/")
