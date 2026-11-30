@@ -10,6 +10,7 @@ import TradePage from "../pages/TradePage";
 import SettingsPage from "../pages/SettingsPage";
 import ProfilPage from "../pages/ProfilePage";
 import PlayPage from "../pages/PlayPage";
+import LeaderboardPage from "../pages/LeaderboardPage"
 
 // Components
 import NavBar from "../components/layout/Navbar";
@@ -63,6 +64,7 @@ export default function App() {
                             <Route path="/settings" element={<SettingsPage />} />
                             <Route path="/trade" element={<TradePage />} />
                             <Route path="/play" element={<PlayPage />} />
+                            <Route path="/leaderboard" element={<LeaderboardPage />} />
                         </Routes>
                     </main>
                 </div>

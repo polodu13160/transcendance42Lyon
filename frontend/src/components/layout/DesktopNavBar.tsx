@@ -33,6 +33,7 @@ export default function DesktopNavBar(props: DesktopNavBarProps) {
                 <NavButton linkTo="/market" imgSrc={storeImg} pageName="Market" />
                 <NavButton linkTo="/trade" imgSrc={arrowImg} pageName="Trade" />
                 <NavButton linkTo="/play" imgSrc={playImg} pageName="Play" />
+                <NavButton linkTo="/leaderboard" imgSrc={playImg} pageName="Leader Board" />
 
                 <hr className="border-t border-accent-soft my-2 scale-90" />
 
