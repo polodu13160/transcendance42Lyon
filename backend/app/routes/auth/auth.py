@@ -60,3 +60,4 @@ def check_auth(token: Annotated[str | None, Depends(oauth2_scheme_optional)],
             status_code=status.HTTP_403_FORBIDDEN,
             detail="already connected",
         )
+    return current_user
