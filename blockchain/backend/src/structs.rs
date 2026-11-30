@@ -40,3 +40,12 @@ pub struct TransferRequest {
 	pub to: Address,
 	pub amount: U256,
 }
+
+#[derive(Serialize)]
+pub struct RankedScore {
+	pub rank: usize,
+	pub tournament_id : u64,
+	pub player : Address,
+	pub card_count : u64,
+	pub timestamp : u64,
+}

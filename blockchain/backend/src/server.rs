@@ -1,5 +1,5 @@
 use crate::config::Config;
-use crate::structs::{TournamentScore, BlockchainEvent, RecordScoreRequest, MintRequest, BurnRequest, TransferRequest};
+use crate::structs::{TournamentScore, BlockchainEvent, RecordScoreRequest, MintRequest, BurnRequest, TransferRequest, RankedScore};
 use crate::leaderboard::{send_record_score, get_initial_scores};
 use crate::token::{get_token_balance, send_mint, check_burn_transaction, send_transfer};
 use crate::wallet::generate_wallet;
@@ -126,7 +126,14 @@ pub async fn get_current_leaderboard(State(state): State<SharedScores>, Path(tou
 					leaderboard.sort_by(|a, b| {
 						b.card_count.cmp(&a.card_count).then(a.timestamp.cmp(&b.timestamp))
 					});
-					(StatusCode::OK, Json(serde_json::json!(leaderboard)))
+					let ranked_leaderboard: Vec<RankedScore> = leaderboard.into_iter().enumerate().map(|(index, s)| RankedScore {
+					rank: index + 1,
+					tournament_id: s.tournament_id,
+					player: s.player,
+					card_count: s.card_count,
+					timestamp: s.timestamp,
+						}).collect();
+					(StatusCode::OK, Json(serde_json::json!(ranked_leaderboard)))
 				}
 				Err(e) => {
 					(StatusCode::INTERNAL_SERVER_ERROR, Json(serde_json::json!({"error": e.to_string() })))
@@ -150,7 +157,14 @@ pub async fn get_leaderboard(State(state): State<SharedScores>, Path(tournament_
 			leaderboard.sort_by(|a, b| {
 				b.card_count.cmp(&a.card_count).then(a.timestamp.cmp(&b.timestamp))
 			});
-			(StatusCode::OK, Json(serde_json::json!(leaderboard)))
+			let ranked_leaderboard: Vec<RankedScore> = leaderboard.into_iter().enumerate().map(|(index, s)| RankedScore {
+					rank: index + 1,
+					tournament_id: s.tournament_id,
+					player: s.player,
+					card_count: s.card_count,
+					timestamp: s.timestamp,
+				}).collect();
+			(StatusCode::OK, Json(serde_json::json!(ranked_leaderboard)))
 		}
 		Err(e) => {
 			(StatusCode::INTERNAL_SERVER_ERROR, Json(serde_json::json!({"error": e.to_string() })))
