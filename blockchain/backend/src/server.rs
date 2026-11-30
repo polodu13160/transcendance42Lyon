@@ -10,6 +10,7 @@ use axum::extract::ws::Message;
 use axum::{Json, Router};
 use axum::response::IntoResponse;
 use axum::routing::{get, post};
+use chrono::{Datelike, Utc};
 use std::sync::Arc;
 use std::collections::HashSet;
 use tokio::sync::{broadcast, RwLock};
@@ -22,6 +23,16 @@ pub struct SharedScores {
 	pub config: Arc<Config>,
 	pub transmitter: broadcast::Sender<BlockchainEvent>,
 	pub existing_tournaments: Arc<RwLock<HashSet<u64>>>,
+}
+
+fn get_real_tournament_id(tournament_type: u64) -> Option<u64> {
+	if tournament_type != 1 && tournament_type != 2 {
+		None
+	}
+	else {
+		let now = Utc::now();
+		Some((now.month() as u64 * 10000 + now.year() as u64) * 10 + tournament_type)
+	}
 }
 
 async fn new_wallet_handler(State(state): State<SharedScores>) -> impl IntoResponse {
