@@ -4,7 +4,6 @@ from sqlalchemy.orm import Session
 
 from app.models.base import get_db
 from app.routes.market.market import routerMarkets, select_cards
-from app.routes.auth.auth import check_auth
 from app.models import Users
 from fastapi import HTTPException, status
 from app.routes.collections.collections import CollectionFilterParams
@@ -72,12 +71,10 @@ async def auctionning_card(Filters: Annotated[FiltersAndTokens, Query()],
                            db: Annotated[Session, Depends(get_db)]):
     user =  get_user_from_token(Filters.token, db)
     if user == None:
-        raise HTTPException(
-                    status_code=status.HTTP_401_UNAUTHORIZED,
-                    detail="Not authenticated",
-                    headers={"WWW-Authenticate": "Bearer"},
-                )
-    sql = select_cards(Filters, get_user_from_token(Filters.token, db))
+        if user is None:
+            await websocket.close(code=1008, reason="Not authenticated")
+        return
+    sql = select_cards(Filters, user)
     rows = db.execute(sql).all()
     if not rows:
         await websocket.accept()
@@ -87,9 +84,8 @@ async def auctionning_card(Filters: Annotated[FiltersAndTokens, Query()],
     cards_manager = {
         exchange.id_getexchanges: Card_user_schema(card=card,
                                                    card_user=exchange)
-        for card, exchange in rows
+        for exchange, card in rows
     }
-
     await manager.connect(websocket, cards_manager)
     await websocket.send_json(jsonable_encoder(list(cards_manager.values())))
 
