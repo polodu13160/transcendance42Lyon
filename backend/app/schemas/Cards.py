@@ -10,7 +10,7 @@ import datetime
 
 
 class Get_exchange_schema(BaseModel):
-    id_getexchanges: int
+    id_getexchanges: int = None
     collection_name: str | None = None
     is_auction: bool | None = False
     is_favorite: bool | None = False

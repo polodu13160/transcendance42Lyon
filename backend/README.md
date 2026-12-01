@@ -116,5 +116,7 @@ uv run fastapi dev
 
 
 
+https://developer.mozilla.org/fr/docs/Web/API/CloseEvent
+https://fastapi.tiangolo.com/advanced/websockets/#try-the-websockets-with-dependencies
 
 https://medium.com/@priyanshu009ch/schedule-cron-jobs-in-fastapi-de2a342620f9

@@ -49,6 +49,7 @@ def unpack(user: Users, if_first_pack: bool, session: Session):
                 card = range_no_duplicate_in_list(list_cards, cards_selected)    
             card_get_exchange = Get_Exchanges(id_card = card.id_card, id_user = user.id_user, is_shiny = (random.randrange(20) == 5) , auction_bet = card.value_exchange, time_acquisition = datetime.datetime.now(timezone.utc), is_auction = False, is_favorite = False)
             session.add(card_get_exchange)
+            session.flush()
             cards_user.append(Card_user_schema(card=card, card_user=card_get_exchange))
             cards_selected.append(card)
             
