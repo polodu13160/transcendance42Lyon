@@ -55,7 +55,7 @@ origins = [
     "https://localhost:8080",
     "https://localhost:5173",
     "http://localhost:5173",
-    "https://localhost:443"
+    "https://localhost"
 ]
 
 app.add_middleware(
