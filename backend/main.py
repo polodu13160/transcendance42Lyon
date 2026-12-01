@@ -11,6 +11,7 @@ from prometheus_fastapi_instrumentator import Instrumentator
 from app.routes.auth import routerAuth
 from app.routes.packs import routerPack
 from app.routes.utils import routerUtils
+from app.routes.health import routerHealth
 # from app.routes.collections import routerCollection
 from app.models import Cards
 from sqlalchemy import select
@@ -48,7 +49,9 @@ async def lifespan(app: FastAPI):
         pass
 
 app = FastAPI(title="Bdd", lifespan=lifespan)
-Instrumentator().instrument(app).expose(app)
+Instrumentator(
+    excluded_handlers=["/heath", "/health/ready"]
+).instrument(app).expose(app)
 
 prefix = '/api/v1'
 
@@ -56,9 +59,7 @@ app.include_router(router=routerAuth, prefix=prefix, tags=["auth"])
 app.include_router(router=routerPack, prefix=prefix, tags=["pack"])
 app.include_router(router=routerUtils, prefix=prefix, tags=["utils"])
 # app.include_router(router=routerCollection, prefix=prefix, tags=["collection"])
-
-
-
+app.include_router(router=routerHealth, tags=["health"])
 
 # @app.get("/")
 # def read_root():

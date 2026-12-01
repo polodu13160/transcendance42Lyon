@@ -1,0 +1,76 @@
+storage:
+  type: sqlite
+  path: /data/data.db
+
+ui:
+  title: "Service status"
+  header: "Service status"
+
+alerting:
+  discord:
+    webhook-url: "${DISCORD_WEB_HOOK}"
+    default-alert:
+      description: "health check failed"
+      send-on-resolved: true
+
+endpoints:
+  - name: API
+    url: http://backend:8000/health/ready
+    group: Application
+    interval: 60s
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].status == ok"
+      - "[BODY].database == ok"
+      - "[RESPONSE_TIME] < 300"
+    alerts:
+      - type: discord
+  
+  - name: Website
+    url: http://nginx:8080/health
+    group: Application
+    interval: 60s
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY] == healthy"
+      - "[RESPONSE_TIME] < 300"
+    alerts:
+      - type: discord
+
+  - name: Database
+    url: tcp://db:5432
+    group: Application
+    interval: 60s
+    conditions:
+      - "[CONNECTED] == true"
+      - "[RESPONSE_TIME] < 300"
+    alerts:
+      - type: discord
+    
+  - name: Prometheus
+    url: http://prometheus:9090/-/healthy
+    group: Monitoring
+    interval: 60s
+    conditions:
+      - "[STATUS] == 200"
+      - "[RESPONSE_TIME] < 300"
+    alerts:
+      - type: discord
+
+  - name: Grafana
+    url: http://grafana:3000/healthz
+    group: Monitoring
+    interval: 60s
+    conditions:
+      - "[STATUS] == 200"
+      - "[RESPONSE_TIME] < 300"
+    alerts:
+      - type: discord
+  
+  - name: Alertmanager
+    url: http://alertmanager:9093/-/healthy
+    group: Monitoring
+    interval: 60s
+    conditions:
+      - "[STATUS] == 200"
+      - "[RESPONSE_TIME] < 300"

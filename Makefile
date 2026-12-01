@@ -15,5 +15,7 @@ stop:
 down:
 	$(COMPOSE) down
 
+restart: down all
+
 logs:
 	$(COMPOSE) logs
