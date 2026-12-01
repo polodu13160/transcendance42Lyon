@@ -38,12 +38,12 @@ def unpack(user: Users, if_first_pack: bool, session: Session):
     list_blue = [card for card in list_cards  if card.colors == Colors.BLUE.value["id"]]
     if if_first_pack: 
         #10 : 1 gold, 2 violet, 3 rare, 4 aleatoires 
-        for i in range(10):
+        for i in range(5):
             if i == 0:
                 card = range_no_duplicate_in_list(list_gold, cards_selected)
-            elif i < 3:
+            elif i < 2:
                 card = range_no_duplicate_in_list(list_purple, cards_selected)
-            elif i < 6:
+            elif i < 3:
                 card = range_no_duplicate_in_list(list_blue, cards_selected)
             else:
                 card = range_no_duplicate_in_list(list_cards, cards_selected)    
