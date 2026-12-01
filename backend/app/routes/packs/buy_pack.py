@@ -8,7 +8,7 @@ from app.routes.auth.auth import get_current_user
 from app.routes.packs.packs import unpack
 from app.routes.packs.packs import routerPacks
 
-@routerPacks.post(
+@routerPacks.get(
     "/buy",
     response_model=list[Card_user_schema],
     summary="Purchase and open a card pack",
