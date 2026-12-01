@@ -62,7 +62,7 @@ def unpack(user: Users, if_first_pack: bool, session: Session):
             session.flush()
             cards_user.append(Card_user_schema(card=card, card_user=card_get_exchange))
             cards_selected.append(card)
-    user.date_free_pack = datetime.datetime.now(timezone.utc) + datetime.timedelta(milliseconds=60000)
+    user.date_free_pack = datetime.datetime.now(timezone.utc) + datetime.timedelta(seconds=20)
     session.add(user)
     session.commit()
     return cards_user
