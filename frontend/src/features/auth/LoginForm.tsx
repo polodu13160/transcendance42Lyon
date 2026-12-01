@@ -67,7 +67,7 @@ export default function LoginForm({ onOpenSignup }: LoginFormProps) {
             </form>
 
             <p className="mt-6 text-center text-sm text-muted">
-                Don&apos;t have an account?{" "}
+                Don't have an account?{" "}
                 <button type="button" onClick={onOpenSignup} className="font-semibold text-accent transition hover:text-accent-soft">Sign up</button>
             </p>
         </section>
