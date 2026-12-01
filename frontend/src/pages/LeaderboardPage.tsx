@@ -10,6 +10,11 @@ export default function LeaderboardPage() {
     const [buyersLeaderboard, setBuyersLeaderboard] = useState<LeaderboardEntry[]>([])
     const [sellersLeaderboard, setSellersLeaderboard] = useState<LeaderboardEntry[]>([])
     const [period, setPeriod] = useState<LeaderboardPeriod>("allTime")
+    
+
+
+    const currentPlayerAddress = "0x60e541ff5230f7756c660faaa361681ccdf2658e"
+
 
     useEffect(() => {
 
@@ -72,8 +77,8 @@ export default function LeaderboardPage() {
                 </div>
             </header>
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <LeaderboardPanel title="Best Buyers" entries={buyersLeaderboard}/>
-                <LeaderboardPanel title="Best Sellers" entries={sellersLeaderboard} />
+                <LeaderboardPanel title="Best Buyers" entries={buyersLeaderboard} currentPlayerAddress={currentPlayerAddress}/>
+                <LeaderboardPanel title="Best Sellers" entries={sellersLeaderboard} currentPlayerAddress={currentPlayerAddress}/>
             </div>
         </main>
     )
