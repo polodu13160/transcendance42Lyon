@@ -18,6 +18,7 @@ import Modal from "../components/ui/Modal";
 
 // Auth
 import LoginForm from "../features/auth/LoginForm";
+import RegisterForm from "../features/auth/RegisterForm";
 
 // Types
 type ModalType = "login" | "signup" | null;
@@ -44,11 +45,11 @@ export default function App() {
                         <Modal onClose={closeModal}>
 
                             {activeModal === "login" && (
-                                <LoginForm />
+                                <LoginForm onOpenSignup={() => setActiveModal("signup")} />
                             )}
 
                             {activeModal === "signup" && (
-                                <h2>Signup à créer</h2>
+                                <RegisterForm onOpenLogin={() => setActiveModal("login")} />
                             )}
 
                         </Modal>
