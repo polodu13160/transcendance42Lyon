@@ -15,58 +15,58 @@ export default function RegisterForm({ onOpenLogin }: RegisterFormProps) {
     function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
         // Front only for now: the register API will be connected separately.
         event.preventDefault();
-        setErrorMsg(password === confirmPassword ? "" : "Les deux mots de passe ne correspondent pas.");
+        setErrorMsg(password === confirmPassword ? "" : "Passwords do not match.");
     }
 
     return (
         <section className="mx-auto w-full max-w-md px-1 py-2 sm:px-3" aria-labelledby="register-title">
             <header className="mb-6 text-center">
-                <h1 id="register-title" className="text-3xl font-bold tracking-tight text-foreground">Créer un compte</h1>
-                <p className="mt-2 text-sm text-muted">Quelques infos et ta collection t’attend.</p>
+                <h1 id="register-title" className="text-3xl font-bold tracking-tight text-foreground">Create your account</h1>
+                <p className="mt-2 text-sm text-muted">A few details and your collection is waiting.</p>
             </header>
 
             <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <label className="block space-y-1.5 text-sm font-medium text-foreground" htmlFor="register-first-name">
-                        Prénom
-                        <input id="register-first-name" name="first_name" className={inputClass} type="text" autoComplete="given-name" placeholder="Ton prénom" required />
+                        First name
+                        <input id="register-first-name" name="first_name" className={inputClass} type="text" autoComplete="given-name" placeholder="Your first name" required />
                     </label>
                     <label className="block space-y-1.5 text-sm font-medium text-foreground" htmlFor="register-last-name">
-                        Nom
-                        <input id="register-last-name" name="last_name" className={inputClass} type="text" autoComplete="family-name" placeholder="Ton nom" required />
+                        Last name
+                        <input id="register-last-name" name="last_name" className={inputClass} type="text" autoComplete="family-name" placeholder="Your last name" required />
                     </label>
                 </div>
 
                 <label className="block space-y-1.5 text-sm font-medium text-foreground" htmlFor="register-nickname">
-                    Pseudo
-                    <input id="register-nickname" name="nick_name" className={inputClass} type="text" autoComplete="nickname" placeholder="Comment on t’appelle dans le jeu ?" required />
+                    Username
+                    <input id="register-nickname" name="nick_name" className={inputClass} type="text" autoComplete="nickname" placeholder="What should we call you in-game?" required />
                 </label>
 
                 <label className="block space-y-1.5 text-sm font-medium text-foreground" htmlFor="register-email">
-                    Adresse e-mail
-                    <input id="register-email" name="user_email" className={inputClass} type="email" autoComplete="email" placeholder="toi@mail.com" required />
+                    Email address
+                    <input id="register-email" name="user_email" className={inputClass} type="email" autoComplete="email" placeholder="you@mail.com" required />
                 </label>
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <label className="block space-y-1.5 text-sm font-medium text-foreground" htmlFor="register-password">
-                        Mot de passe
-                        <input id="register-password" name="password" className={inputClass} type="password" autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Choisis un mot de passe" required />
+                        Password
+                        <input id="register-password" name="password" className={inputClass} type="password" autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Choose a password" required />
                     </label>
                     <label className="block space-y-1.5 text-sm font-medium text-foreground" htmlFor="register-confirm-password">
-                        Confirmation
-                        <input id="register-confirm-password" className={inputClass} type="password" autoComplete="new-password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} placeholder="Répète-le" required />
+                        Confirm password
+                        <input id="register-confirm-password" className={inputClass} type="password" autoComplete="new-password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} placeholder="Enter it again" required />
                     </label>
                 </div>
 
                 {errorMsg && <p role="alert" className="rounded-xl border border-red-400/30 bg-red-400/10 px-4 py-3 text-sm text-red-200">{errorMsg}</p>}
 
-                <p className="text-xs leading-relaxed text-muted">Ton mot de passe ne sera jamais affiché. Tu pourras compléter ton profil plus tard.</p>
-                <button type="submit" className="button-primary w-full rounded-xl px-4 py-3 font-bold transition">Créer mon compte</button>
+                <p className="text-xs leading-relaxed text-muted">Your password will stay private. You can complete your profile later.</p>
+                <button type="submit" className="button-primary w-full rounded-xl px-4 py-3 font-bold transition">Create account</button>
             </form>
 
             <p className="mt-5 text-center text-sm text-muted">
-                Tu as déjà un compte ?{" "}
-                <button type="button" onClick={onOpenLogin} className="font-semibold text-accent transition hover:text-accent-soft">Se connecter</button>
+                Already have an account?{" "}
+                <button type="button" onClick={onOpenLogin} className="font-semibold text-accent transition hover:text-accent-soft">Log in</button>
             </p>
         </section>
     );

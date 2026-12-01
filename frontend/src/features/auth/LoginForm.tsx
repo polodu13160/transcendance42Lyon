@@ -1,5 +1,3 @@
-import { FaApple, FaGithub } from "react-icons/fa";
-import { FcGoogle } from "react-icons/fc";
 import { useState } from "react";
 import type { SubmitEvent } from "react";
 import { login } from "@/services/authApi";
@@ -9,7 +7,6 @@ interface LoginFormProps {
 }
 
 const inputClass = "w-full rounded-xl border border-input-border bg-background/70 px-4 py-3 text-foreground placeholder:text-muted/70 transition focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20";
-const socialButtonClass = "flex flex-1 items-center justify-center gap-2 rounded-xl border border-border bg-surface px-3 py-2.5 text-sm font-medium text-foreground transition hover:border-accent/70 hover:bg-accent/10 disabled:cursor-not-allowed disabled:opacity-60";
 
 export default function LoginForm({ onOpenSignup }: LoginFormProps) {
     const [userId, setUserId] = useState("");

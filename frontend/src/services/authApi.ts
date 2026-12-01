@@ -1,4 +1,4 @@
-import type { UserAuth } from "@/types/auth"
+import type { RegisterRequest, UserAuth } from "@/types/auth"
 
 export async function login(username: string, password: string): Promise<UserAuth> {
 
@@ -17,6 +17,26 @@ export async function login(username: string, password: string): Promise<UserAut
 
     if (!response.ok) {
         throw new Error(`Response status : ${response.status}`)
+    }
+
+    const data : UserAuth = await response.json()
+
+    return data
+}
+
+export async function register(registerInfo: RegisterRequest): Promise<UserAuth> {
+
+    
+    const response = await fetch("http://localhost:8000/api/v1/auth/register",  {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+        },
+        body: JSON.stringify(registerInfo)
+    })
+
+    if (!response.ok) {
+        throw new Error(`Reponse status : ${response.status}`)
     }
 
     const data : UserAuth = await response.json()
