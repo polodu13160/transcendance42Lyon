@@ -24,6 +24,7 @@ export default function LoginForm() {
 
         try {
             const response = await login(userId, userPass)
+            console.log(response)
         } catch {
             setErrorMsg("Id or Password incorrect")
         }
