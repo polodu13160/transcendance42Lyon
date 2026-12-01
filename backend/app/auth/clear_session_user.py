@@ -6,5 +6,3 @@ def clear_usersession_tab():
         db.query(UserSession).delete()
         db.query(Users).delete()
         db.commit()
-
-clear_usersession_tab()
