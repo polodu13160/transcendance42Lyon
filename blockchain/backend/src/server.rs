@@ -36,7 +36,7 @@ fn get_real_tournament_id(tournament_type: u64) -> Option<u64> {
 }
 
 async fn get_all_time_leaderboard(State(state): State<SharedScores>, Path(tournament_type): Path<u64>) -> impl IntoResponse {
-	if tournament_type == 1 || tournament_type == 2 {
+	if tournament_type == 3 || tournament_type == 4 {
 		let mut valid_tournament_ids: Vec<u64> = Vec::new();
 		let mut year = 2026;
 		let mut month = 11;
@@ -287,6 +287,7 @@ pub async fn start_server(config: &Config, scores: SharedScores) -> anyhow::Resu
 	let app = Router::new()
 	.route("/api/leaderboard/{tournament_id}", get(get_leaderboard))
 	.route("/api/leaderboard/current/{tournament_type}", get(get_current_leaderboard))
+	.route("/api/leaderboard/alltime/{tournament_type}"), get(get_all_time_leaderboard)
 	.route("/ws/leaderboard", get(ws_handler))
 	.route("/api/scores/record", post(record_score_handler))
 	.route("/api/token/balance/{player}", get(get_balance_handler))
