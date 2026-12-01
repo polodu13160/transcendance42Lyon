@@ -29,3 +29,6 @@ if not URL_CRYPTO:
 PORT_CRYPTO = os.environ.get("PORT_CRYPTO")
 if not PORT_CRYPTO:
     raise ValueError(".env is not good : PORT_CRYPTO is required")
+SECRET_KEY = os.environ.get("SECRET_KEY")
+if not SECRET_KEY:
+    raise ValueError(".env is not good : SECRET_KEY is required")
