@@ -80,10 +80,10 @@ async def github_callback(request: Request):
         traceback.print_exc()
         raise
 
-    response = JSONResponse({"id_user": user.id_user, "email": user.user_email, "nick_name": user.nick_name})
-    response.set_cookie(
-        "session", session_token,
-        httponly=True, samesite="lax", secure=False, max_age=86400       # Passer en sercure=True quand on passe en https, False est pour http
-    )
+    # response = JSONResponse({"id_user": user.id_user, "email": user.user_email, "nick_name": user.nick_name})
+    # response.set_cookie(
+    #     "session", session_token,
+    #     httponly=True, samesite="lax", secure=False, max_age=86400       # Passer en sercure=True quand on passe en https, False est pour http
+    # )
     # return profile
     return UserAuth(user=user, acces_token=session_token, token_type="bearer")
