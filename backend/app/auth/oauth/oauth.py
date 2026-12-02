@@ -1,7 +1,6 @@
 from authlib.integrations.starlette_client import OAuth
 from authlib.integrations.base_client.errors import OAuthError
-# from fastapi import FastAPI
-from fastapi import APIRouter, HTTPException
+from fastapi import HTTPException, Depends
 from fastapi.responses import JSONResponse
 
 from starlette.middleware.sessions import SessionMiddleware
@@ -10,6 +9,9 @@ from starlette.concurrency import run_in_threadpool
 
 import os
 from app.auth.auth import oauth_login
+
+from app.routes.auth import routerAuth, check_auth
+from app.schemas.User import UserAuth
 
 import traceback
 
@@ -36,17 +38,24 @@ oauth.register( # Register the remote application
     client_kwargs={'scope': 'user:email'},
 )
 
-# app = FastAPI()
-# app.add_middleware(SessionMiddleware, secret_key=os.environ["SESSION_SECRET"], session_cookie="oauth_state")
-
-router = APIRouter()
-
-@router.get('/login/github') # Génère un State, le stock dans un cookie de session et repond par une redirection.
-async def login_github(request: Request):
+@routerAuth.get(
+        "/login/github",
+        dependencies=[Depends(check_auth)],
+        summary="Authenticate user and get access token",
+        response_model=UserAuth,
+        description="",
+)
+async def login_github(request: Request): # Génère un State, le stock dans un cookie de session et repond par une redirection.
     redirect_uri = request.url_for('github_callback') 
     return await oauth.github.authorize_redirect(request, redirect_uri)
 
-@router.get('/auth/github')
+@routerAuth.get(
+        "/auth/github",
+        dependencies=[Depends(check_auth)],
+        summary="Authenticate user and get access token",
+        response_model=UserAuth,
+        description="",
+)
 async def github_callback(request: Request):
     try:
         token = await oauth.github.authorize_access_token(request)
@@ -76,4 +85,5 @@ async def github_callback(request: Request):
         "session", session_token,
         httponly=True, samesite="lax", secure=False, max_age=86400       # Passer en sercure=True quand on passe en https, False est pour http
     )
-    return profile
+    # return profile
+    return UserAuth(user=user, acces_token=session_token, token_type="bearer")
