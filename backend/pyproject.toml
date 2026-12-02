@@ -30,6 +30,7 @@ dependencies = [
     "cryptography>=50.0.2",
     "authlib>=1.9.10",
     "itsdangerous>=2.2.0",
+    "fastapi-mail>=1.6.8",
 ]
 
 [tool.fastapi]
