@@ -50,7 +50,7 @@ pub struct RankedScore {
 	pub timestamp : u64,
 }
 
-#[derive(Serialize)]
+#[derive(Deserialize)]
 pub struct RefillRequest {
 	pub player: Address,
 }
