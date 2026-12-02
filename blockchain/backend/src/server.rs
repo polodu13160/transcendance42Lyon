@@ -25,6 +25,20 @@ pub struct SharedScores {
 	pub existing_tournaments: Arc<RwLock<HashSet<u64>>>,
 }
 
+fn sort_and_rank_leaderboard(mut leaderboard: Vec<TournamentScore>) -> Vec<RankedScore> {
+	leaderboard.sort_by(|a, b| {
+			b.card_count.cmp(&a.card_count).then(a.timestamp.cmp(&b.timestamp))
+	});
+	let ranked_leaderboard: Vec<RankedScore> = leaderboard.into_iter().enumerate().map(|(index, s)| RankedScore {
+		rank: index + 1,
+		tournament_id: s.tournament_id,
+		player: s.player,
+		card_count: s.card_count,
+		timestamp: s.timestamp,
+	}).collect();
+	ranked_leaderboard
+}
+
 fn get_real_tournament_id(tournament_type: u64) -> Option<u64> {
 	if tournament_type != 1 && tournament_type != 2 {
 		None
@@ -69,21 +83,12 @@ async fn get_all_time_leaderboard(State(state): State<SharedScores>, Path(tourna
 					tournament_id: s.tournament_id,
 					player: s.player,
 					card_count: s.card_count,
-					timestamp: s.timestamp
+					timestamp: s.timestamp,
 				});
 			}
 		}
-		let mut leaderboard: Vec<TournamentScore> = total_amounts.into_values().collect();
-		leaderboard.sort_by(|a, b| {
-			b.card_count.cmp(&a.card_count).then(a.timestamp.cmp(&b.timestamp))
-		});
-		let ranked_leaderboard: Vec<RankedScore> = leaderboard.into_iter().enumerate().map(|(index, s)| RankedScore {
-			rank: index + 1,
-			tournament_id: s.tournament_id,
-			player: s.player,
-			card_count: s.card_count,
-			timestamp: s.timestamp,
-		}).collect();
+		let leaderboard: Vec<TournamentScore> = total_amounts.into_values().collect();
+		let ranked_leaderboard = sort_and_rank_leaderboard(leaderboard);
 		(StatusCode::OK, Json(serde_json::json!(ranked_leaderboard)))
 	}
 	else {
@@ -175,20 +180,11 @@ pub async fn get_current_leaderboard(State(state): State<SharedScores>, Path(tou
 		Some(real_id) => {
 			match check_existing_score(&state, real_id).await {
 				Ok(()) => {
-					let mut leaderboard: Vec<TournamentScore> = {
+					let leaderboard: Vec<TournamentScore> = {
 						let read_guard = state.scores.read().await;
 						read_guard.iter().filter(|s| s.tournament_id == real_id).cloned().collect()
 					};
-					leaderboard.sort_by(|a, b| {
-						b.card_count.cmp(&a.card_count).then(a.timestamp.cmp(&b.timestamp))
-					});
-					let ranked_leaderboard: Vec<RankedScore> = leaderboard.into_iter().enumerate().map(|(index, s)| RankedScore {
-					rank: index + 1,
-					tournament_id: s.tournament_id,
-					player: s.player,
-					card_count: s.card_count,
-					timestamp: s.timestamp,
-						}).collect();
+					let ranked_leaderboard = sort_and_rank_leaderboard(leaderboard);
 					(StatusCode::OK, Json(serde_json::json!(ranked_leaderboard)))
 				}
 				Err(e) => {
@@ -206,20 +202,11 @@ pub async fn get_current_leaderboard(State(state): State<SharedScores>, Path(tou
 pub async fn get_leaderboard(State(state): State<SharedScores>, Path(tournament_id): Path<u64>) -> impl IntoResponse {
 	match check_existing_score(&state, tournament_id).await {
 		Ok(()) => {
-			let mut leaderboard: Vec<TournamentScore> = {
+			let leaderboard: Vec<TournamentScore> = {
 				let read_guard = state.scores.read().await;
 				read_guard.iter().filter(|s| s.tournament_id == tournament_id).cloned().collect()
 			};
-			leaderboard.sort_by(|a, b| {
-				b.card_count.cmp(&a.card_count).then(a.timestamp.cmp(&b.timestamp))
-			});
-			let ranked_leaderboard: Vec<RankedScore> = leaderboard.into_iter().enumerate().map(|(index, s)| RankedScore {
-					rank: index + 1,
-					tournament_id: s.tournament_id,
-					player: s.player,
-					card_count: s.card_count,
-					timestamp: s.timestamp,
-				}).collect();
+			let ranked_leaderboard = sort_and_rank_leaderboard(leaderboard);
 			(StatusCode::OK, Json(serde_json::json!(ranked_leaderboard)))
 		}
 		Err(e) => {
