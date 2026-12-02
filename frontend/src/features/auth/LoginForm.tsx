@@ -2,29 +2,33 @@ import { useState } from "react";
 import type { SubmitEvent } from "react";
 import { login } from "@/services/authApi";
 
+import type { UserAuth } from "@/types/auth";
+
 interface LoginFormProps {
-    onOpenSignup?: () => void;
+    onOpenSignup?: () => void
+    onAuthSucces: (auth: UserAuth) => void
 }
 
 const inputClass = "w-full rounded-xl border border-input-border bg-background/70 px-4 py-3 text-foreground placeholder:text-muted/70 transition focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20";
 
-export default function LoginForm({ onOpenSignup }: LoginFormProps) {
-    const [userId, setUserId] = useState("");
-    const [userPass, setUserPass] = useState("");
-    const [errorMsg, setErrorMsg] = useState("");
-    const [isSubmitting, setIsSubmitting] = useState(false);
+export default function LoginForm({ onOpenSignup , onAuthSucces}: LoginFormProps) {
+    const [userId, setUserId] = useState("")
+    const [userPass, setUserPass] = useState("")
+    const [errorMsg, setErrorMsg] = useState("")
+    const [isSubmitting, setIsSubmitting] = useState(false)
 
     async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
-        event.preventDefault();
-        setErrorMsg("");
-        setIsSubmitting(true);
+        event.preventDefault()
+        setErrorMsg("")
+        setIsSubmitting(true)
 
         try {
-            await login(userId, userPass);
+            const data = await login(userId, userPass)
+            onAuthSucces(data)
         } catch {
-            setErrorMsg("Incorrect username or password.");
+            setErrorMsg("Incorrect username or password.")
         } finally {
-            setIsSubmitting(false);
+            setIsSubmitting(false)
         }
     }
 
@@ -71,5 +75,5 @@ export default function LoginForm({ onOpenSignup }: LoginFormProps) {
                 <button type="button" onClick={onOpenSignup} className="font-semibold text-accent transition hover:text-accent-soft">Sign up</button>
             </p>
         </section>
-    );
+    )
 }

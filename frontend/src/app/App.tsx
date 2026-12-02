@@ -16,6 +16,8 @@ import LeaderboardPage from "../pages/LeaderboardPage"
 import NavBar from "../components/layout/Navbar";
 import Modal from "../components/ui/Modal";
 
+import type { User, UserAuth } from "@/types/auth";
+
 // Auth
 import LoginForm from "../features/auth/LoginForm";
 import RegisterForm from "../features/auth/RegisterForm";
@@ -26,9 +28,18 @@ type ModalType = "login" | "signup" | null;
 export default function App() {
 
     const [activeModal, setActiveModal] = useState<ModalType>(null);
+    const [currentUser, setCurrentUser] = useState<User | null>(null)
 
     function closeModal(): void {
         setActiveModal(null);
+    }
+
+    function handleAuth(auth: UserAuth): void {
+        if (!auth.access_token)
+            return
+        localStorage.setItem("auth_token", auth.access_token)
+        setCurrentUser(auth.user)
+        closeModal()
     }
 
     return (
@@ -39,13 +50,14 @@ export default function App() {
                     <NavBar
                         onOpenLogin={() => setActiveModal("login")}
                         onOpenSignup={() => setActiveModal("signup")}
+                        isAuth={currentUser !== null}
                     />
 
                     {activeModal !== null && (
                         <Modal onClose={closeModal}>
 
                             {activeModal === "login" && (
-                                <LoginForm onOpenSignup={() => setActiveModal("signup")} />
+                                <LoginForm onOpenSignup={() => setActiveModal("signup")} onAuthSucces={handleAuth} />
                             )}
 
                             {activeModal === "signup" && (

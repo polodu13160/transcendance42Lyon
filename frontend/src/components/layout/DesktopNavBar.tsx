@@ -14,6 +14,7 @@ import trophyImg from "../../assets/icons/trophy.svg"
 interface DesktopNavBarProps {
     onOpenLogin: () => void;
     onOpenSignup: () => void;
+    isAuth: boolean
 }
 
 export default function DesktopNavBar(props: DesktopNavBarProps) {
@@ -42,26 +43,28 @@ export default function DesktopNavBar(props: DesktopNavBarProps) {
                 <NavButton linkTo="/settings" imgSrc={settingsImg} pageName="Settings" />
             </nav>
 
-            <div className="flex flex-col w-full gap-4 mt-auto">
+            {
+                !props.isAuth &&
+                <div className="flex flex-col w-full gap-4 mt-auto">
 
-                <button
-                    type="button"
-                    onClick={props.onOpenLogin}
-                    className="flex w-full items-center justify-center rounded-xl button-primary p-3 text-sm font-medium transition-colors"
-                >
-                    Login
-                </button>
+                    <button
+                        type="button"
+                        onClick={props.onOpenLogin}
+                        className="flex w-full items-center justify-center rounded-xl button-primary p-3 text-sm font-medium transition-colors"
+                    >
+                        Login
+                    </button>
 
-                <button
-                    type="button"
-                    onClick={props.onOpenSignup}
-                    className="flex w-full items-center justify-center rounded-xl border border-border p-3 text-sm text-muted transition-colors hover:border-accent hover:text-accent"
-                >
-                    Sign-Up
-                </button>
+                    <button
+                        type="button"
+                        onClick={props.onOpenSignup}
+                        className="flex w-full items-center justify-center rounded-xl border border-border p-3 text-sm text-muted transition-colors hover:border-accent hover:text-accent"
+                    >
+                        Sign-Up
+                    </button>
 
-            </div>
-
+                </div>
+            }
         </div>
     );
 }
