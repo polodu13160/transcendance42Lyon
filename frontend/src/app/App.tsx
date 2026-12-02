@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { BrowserRouter, Routes, Route } from "react-router";
 
 // Pages
@@ -22,6 +22,8 @@ import type { User, UserAuth } from "@/types/auth";
 import LoginForm from "../features/auth/LoginForm";
 import RegisterForm from "../features/auth/RegisterForm";
 
+import { verifyAuth } from "@/services/authApi";
+
 // Types
 type ModalType = "login" | "signup" | null;
 
@@ -29,6 +31,7 @@ export default function App() {
 
     const [activeModal, setActiveModal] = useState<ModalType>(null);
     const [currentUser, setCurrentUser] = useState<User | null>(null)
+    const [isCheckingAuth, setIsCheckingAuth] = useState(true);
 
     function closeModal(): void {
         setActiveModal(null);
@@ -37,10 +40,34 @@ export default function App() {
     function handleAuth(auth: UserAuth): void {
         if (!auth.access_token)
             return
-        localStorage.setItem("auth_token", auth.access_token)
+        localStorage.setItem("access_token", auth.access_token)
         setCurrentUser(auth.user)
         closeModal()
     }
+
+
+    useEffect(() => {
+        async function checkSavedToken() {
+            const token = localStorage.getItem("access_token");
+
+            if (!token) {
+                setIsCheckingAuth(false);
+                return;
+            }
+
+            try {
+                const result = await verifyAuth(token);
+                setCurrentUser(result.user);
+            } catch {
+                localStorage.removeItem("access_token");
+                setCurrentUser(null);
+            } finally {
+                setIsCheckingAuth(false);
+            }
+        }
+
+        checkSavedToken();
+    }, []);
 
     return (
         <BrowserRouter>

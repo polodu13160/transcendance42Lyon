@@ -1,4 +1,4 @@
-import type { RegisterRequest, User, UserAuth } from "@/types/auth"
+import type { RegisterRequest, UserAuth } from "@/types/auth"
 
 export async function login(username: string, password: string): Promise<UserAuth> {
 
