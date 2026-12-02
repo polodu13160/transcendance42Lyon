@@ -8,24 +8,53 @@ import zon
 from zon.error import ZonError
 from argon2 import PasswordHasher
 from sqlalchemy.orm import Session
+from app.core.env import URL_CRYPTO, PORT_CRYPTO
+import requests
+from fastapi import HTTPException
+from app.schemas.Wallet import WalletSchema
 
 # zon for checking enail format
 # argon2 for hash password and verify the hash 
 
-def create_user(db: Session, firstname : str, lastname : str, nickname : str, email: str, password: str, id_wallet: int | None = None)-> tuple [Users, str] | None:
+
+
+
+
+def create_wallet_user():
+    try:
+        response = requests.post(
+            f"{URL_CRYPTO}:{PORT_CRYPTO}/api/token/createwallet",
+            timeout=10,
+        )
+        response.raise_for_status()
+    except requests.RequestException:
+        raise HTTPException(status_code=502, detail="Error Wallet Creation")
+    json_response = response.json()
+    return WalletSchema(
+        address=json_response["address"],
+        private_key=json_response["private_key"],
+    )
+        
+
+
+
+def create_user(db: Session, firstname : str, lastname : str, nickname : str, email: str, password: str)-> tuple [Users, str] | None:
     ph = PasswordHasher()
+
     new_user = Users(
         last_name = lastname,
         first_name = firstname,
         nick_name = nickname,
         user_email = email,
         password_hash = ph.hash(password),
-        id_wallet = id_wallet
     )
     db.add(new_user)
+    db.flush()
+    wallet = create_wallet_user()
+    new_user.address_wallet = wallet.address
+    new_user.key_private_wallet = wallet.private_key
+    db.add(new_user)
     db.commit()
-    # Check double emails
-    db.refresh(new_user)
     print(f"An new user has been created !")
     token = create_session(new_user.id_user, db)
     return new_user, token

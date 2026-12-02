@@ -25,7 +25,7 @@ class UserPost(BaseModel):
     first_name:str
     nick_name: str
     date_created:datetime.datetime
-    id_wallet: int | None  
+    address_wallet: str | None  
     date_free_pack: datetime.datetime
     user_email: str
     model_config = ConfigDict(from_attributes=True)

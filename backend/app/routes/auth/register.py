@@ -1,14 +1,59 @@
 from app.routes.auth.auth import routerAuth, check_auth
 from app.schemas.User import UserAuth, UserRegister
+
 from typing import Annotated
 from app.models.base import get_db
-from fastapi import Depends
+from fastapi import Depends, Request
 from sqlalchemy.orm import Session
 from sqlalchemy import select
 from fastapi import HTTPException
 from app.models import Users
 from sqlalchemy.exc import IntegrityError
 from app.auth.auth import create_user
+
+
+# async def fetch_data(session, url):
+#     print(f"Starting task: {url}")
+#     async with session.get(url) as response:
+#         await asyncio.sleep(1)  # Simulating a delay
+#         data = await response.json()
+#         print(f"Completed task: {url}")
+#         return data
+
+# async def main():
+#     urls = [
+#         'https://api.github.com/',
+#         'https://api.spacexdata.com/v4/launches/latest',
+#         'https://jsonplaceholder.typicode.com/todos/1'
+#     ]
+
+    
+#     async with aiohttp.ClientSession() as session:
+#         tasks = [fetch_data(session, url) for url in urls]
+#         results = await asyncio.gather(*tasks)
+        
+#         for result in results:
+#             print(result)
+
+# if __name__ == '__main__':
+#     start_time = time.time()
+#     asyncio.run(main())
+#     print(f"Total time taken: {time.time() - start_time} seconds")
+
+
+
+# def create_wallet(user:Users):
+
+def create_wallet_user(user: Users) -> int:
+    response = requests.get(f"{URL_CRYPTO}:{PORT_CRYPTO}/api/token/createwallet")
+    response.raise_for_status()
+    print(response.content)
+
+
+
+
+    
+
 
 
 
@@ -25,11 +70,10 @@ Creates a new user account and returns a Bearer access token and user profile.
 def register(body: UserRegister, db: Annotated[Session, Depends(get_db)]): 
     try:
         # recuperer id wallet crypto 
-        id_wallet = db.scalar(select(Users.id_wallet)
-                              .order_by(Users.id_wallet.desc())) + 1
         user, token = create_user(db, body.first_name, body.last_name,
                                   body.nick_name, body.user_email,
-                                  body.password, id_wallet)
+                                  body.password)
+        
     except IntegrityError as i:
         error_msg = str(i.orig).lower()
         print("DEBUG INTEGRITY ERROR:", error_msg)

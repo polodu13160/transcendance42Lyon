@@ -10,7 +10,7 @@ from app.routes.packs.packs import unpack, PackStatus, PackOpenResponse
 from app.routes.packs.packs import routerPacks
 
 
-@routerPacks.post(
+@routerPacks.get(
     "/free",
     summary="Open daily free pack",
     response_model=PackOpenResponse,

@@ -27,8 +27,7 @@ async def check_market():
                 card.time_limit_auction = None
                 card.is_auction = False
             db.add(card)
-        db.commit()            
-    print("db success revoked card delay market")
+        db.commit()
 
 
 

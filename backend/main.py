@@ -14,6 +14,7 @@ from app.routes.utils import routerUtils
 from app.models import Cards
 from sqlalchemy import select
 from app.schemas.colors import Colors
+from fastapi.middleware.cors import CORSMiddleware
 from events import check_market
 
 list_cards: list[Cards]
@@ -45,8 +46,30 @@ async def lifespan(app: FastAPI):
         pass
 
 app = FastAPI(title="Bdd", lifespan=lifespan)
-Instrumentator().instrument(app).expose(app)
 
+
+
+origins = [
+
+    "http://localhost:8080",
+    "https://localhost:8080",
+    "https://localhost:5173",
+    "http://localhost:5173",
+    "https://localhost"
+]
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+
+
+Instrumentator().instrument(app).expose(app)
 prefix = '/api/v1'
 
 app.include_router(router=routerAuth, prefix=prefix, tags=["auth"])

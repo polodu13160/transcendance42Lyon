@@ -10,6 +10,7 @@ import TradePage from "../pages/TradePage";
 import SettingsPage from "../pages/SettingsPage";
 import ProfilPage from "../pages/ProfilePage";
 import PlayPage from "../pages/PlayPage";
+import LeaderboardPage from "../pages/LeaderboardPage"
 
 // Components
 import NavBar from "../components/layout/Navbar";
@@ -17,6 +18,7 @@ import Modal from "../components/ui/Modal";
 
 // Auth
 import LoginForm from "../features/auth/LoginForm";
+import RegisterForm from "../features/auth/RegisterForm";
 
 // Types
 type ModalType = "login" | "signup" | null;
@@ -43,11 +45,11 @@ export default function App() {
                         <Modal onClose={closeModal}>
 
                             {activeModal === "login" && (
-                                <LoginForm />
+                                <LoginForm onOpenSignup={() => setActiveModal("signup")} />
                             )}
 
                             {activeModal === "signup" && (
-                                <h2>Signup à créer</h2>
+                                <RegisterForm onOpenLogin={() => setActiveModal("login")} />
                             )}
 
                         </Modal>
@@ -63,6 +65,7 @@ export default function App() {
                             <Route path="/settings" element={<SettingsPage />} />
                             <Route path="/trade" element={<TradePage />} />
                             <Route path="/play" element={<PlayPage />} />
+                            <Route path="/leaderboard" element={<LeaderboardPage />} />
                         </Routes>
                     </main>
                 </div>

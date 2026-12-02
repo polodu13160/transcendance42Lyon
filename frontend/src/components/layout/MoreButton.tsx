@@ -10,6 +10,8 @@ interface MoreButtonProps {
 
     imgSrc: string;
     pageName: string;
+    onOpenLogin: () => void;
+    onOpenSignup: () => void;
 }
 
 // en gros on recup la page actuelle avec useLocation
@@ -68,7 +70,7 @@ export default function MoreButton(props: MoreButtonProps) {
             </button>
             {
                     dropDown 
-                    ?   <div className="items-start p-2 text-accent text-[14px] bg-surface-raised border-4 border-border gap-2 rounded-xl w-[40vw] flex flex-col absolute bottom-full right-0">
+                    ?   <div className="items-start p-2 text-accent text-[14px] bg-surface-raised border-4 border-border gap-2 rounded-xl w-[min(72vw,18rem)] flex flex-col absolute bottom-full right-0 shadow-xl">
                             <NavLink to="/play" className={getNavLinkClass}>
                                 <img
                                     className="w-6 h-6 shrink-0"
@@ -101,6 +103,28 @@ export default function MoreButton(props: MoreButtonProps) {
                                 />
                                 <span>Settings</span>
                             </NavLink>
+
+                            <hr className="w-full border-border" />
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setMenuState({ isOpen: false, pathname: location.pathname });
+                                    props.onOpenLogin();
+                                }}
+                                className="w-full rounded-lg px-3 py-2 text-left font-medium text-foreground transition hover:bg-accent-surface"
+                            >
+                                Login
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setMenuState({ isOpen: false, pathname: location.pathname });
+                                    props.onOpenSignup();
+                                }}
+                                className="button-primary w-full rounded-lg px-3 py-2 text-left font-semibold transition"
+                            >
+                                Sign-Up
+                            </button>
 
                         </div> 
                     : null
