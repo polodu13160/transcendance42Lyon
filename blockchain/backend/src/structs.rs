@@ -49,3 +49,8 @@ pub struct RankedScore {
 	pub card_count : u64,
 	pub timestamp : u64,
 }
+
+#[derive(Serialize)]
+pub struct RefillRequest {
+	pub player: Address,
+}
