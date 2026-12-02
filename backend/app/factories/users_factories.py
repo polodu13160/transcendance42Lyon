@@ -1,5 +1,5 @@
-from faker import Factory, Faker
-from app.models import Users
+from faker import Faker
+# from app.models import Users
 from app.models.base import SessionLocal
 from app.auth.auth import create_user
 

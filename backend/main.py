@@ -8,7 +8,7 @@ from sqlalchemy_utils import create_database, database_exists
 from app.scripts.recover_igdb import run
 from app.models.base import engine, SessionLocal
 from prometheus_fastapi_instrumentator import Instrumentator
-from app.routes import routerAuth, routerCollections, routerMarkets, routerPacks
+from app.routes import routerAuth, routerCollections, routerMarkets, routerPacks, routerOAuth
 from app.routes.utils import routerUtils
 # from app.routes.collections import routerCollections
 from app.models import Cards
@@ -22,6 +22,8 @@ list_gold: list[Cards]
 list_purple: list[Cards]
 list_blue: list[Cards]
 
+from starlette.middleware.sessions import SessionMiddleware
+import os
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -78,7 +80,8 @@ app.include_router(router=routerUtils, prefix=prefix, tags=["utils"])
 app.include_router(router=routerCollections, prefix=prefix, tags=["collection"])
 app.include_router(router=routerMarkets, prefix=prefix ,tags=["market"])
 
-
+app.add_middleware(SessionMiddleware, secret_key=os.environ["SESSION_SECRET"], session_cookie="oauth_state")
+app.include_router(routerOAuth)
 
 
 # @app.get("/")

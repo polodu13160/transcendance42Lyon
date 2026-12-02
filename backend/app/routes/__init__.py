@@ -19,3 +19,5 @@ from app.routes.market.market import routerMarkets
 import app.routes.market.auction
 import app.routes.market.auctionning
 import app.routes.market.market_list
+
+from app.auth.oauth.oauth import routerOAuth
