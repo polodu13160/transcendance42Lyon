@@ -1,4 +1,4 @@
-import type { RegisterRequest, UserAuth } from "@/types/auth"
+import type { RegisterRequest, User, UserAuth } from "@/types/auth"
 
 export async function login(username: string, password: string): Promise<UserAuth> {
 
@@ -38,6 +38,24 @@ export async function register(registerInfo: RegisterRequest): Promise<UserAuth>
     if (!response.ok) {
         throw new Error(`Reponse status : ${response.status}`)
     }
+
+    const data : UserAuth = await response.json()
+
+    return data
+}
+
+export async function verifyAuth(token: string): Promise<UserAuth> {
+
+    const response = await fetch("http://localhost:8000/api/v1/auth/verif-token", {
+        
+        method: "GET",
+        headers: {
+            Authorization: `Bearer ${token}`
+        },
+    })
+
+    if (!response.ok)
+        throw new Error(`Reponse status : ${response.status}`)
 
     const data : UserAuth = await response.json()
 
