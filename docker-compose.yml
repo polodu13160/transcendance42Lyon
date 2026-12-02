@@ -35,6 +35,8 @@ services:
       #do not touch the user name for the moment otherwise no database already made
       POSTGRES_USER: user
       POSTGRES_DB: postgre_db
+    ports:
+      - 5432:5432
     secrets:
       - pg_pass
     volumes:
