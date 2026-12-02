@@ -1,8 +1,8 @@
 use crate::config::Config;
-use crate::structs::{TournamentScore, BlockchainEvent, RecordScoreRequest, MintRequest, BurnRequest, TransferRequest, RankedScore};
+use crate::structs::{TournamentScore, BlockchainEvent, RecordScoreRequest, MintRequest, BurnRequest, TransferRequest, RankedScore, RefillRequest};
 use crate::leaderboard::{send_record_score, get_initial_scores};
 use crate::token::{get_token_balance, send_mint, check_burn_transaction, send_transfer};
-use crate::wallet::generate_wallet;
+use crate::wallet::{generate_wallet, check_and_refill_avax};
 use alloy::primitives::{Address, utils::format_ether};
 use axum::http::StatusCode;
 use axum::extract::{State, ws::WebSocket, ws::WebSocketUpgrade, Path};
@@ -46,6 +46,20 @@ fn get_real_tournament_id(tournament_type: u64) -> Option<u64> {
 	else {
 		let now = Utc::now();
 		Some((now.month() as u64 * 10000 + now.year() as u64) * 10 + tournament_type)
+	}
+}
+
+async fn refill_handler(State(state): State<SharedScores>, Json(data): Json<RefillRequest>) -> impl IntoResponse {
+	match check_and_refill_avax(&state.config, data.player).await {
+		Ok(Some(tx_hash)) => {
+			(StatusCode::OK, Json(serde_json::json!({"refilled": true, "tx_hash": tx_hash})))
+		}
+		Ok(None) => {
+			(StatusCode::OK, Json(serde_json::json!({"refilled": false})))
+		}
+		Err(e) => {
+			(StatusCode::INTERNAL_SERVER_ERROR, Json(serde_json::json!({"error": e.to_string()})))
+		}
 	}
 }
 
@@ -275,6 +289,7 @@ pub async fn start_server(config: &Config, scores: SharedScores) -> anyhow::Resu
 	.route("/api/token/burn", post(burn_handler))
 	.route("/api/token/transfer", post(transfer_handler))
 	.route("/api/token/createwallet", post(new_wallet_handler))
+	.route("/api/token/avaxcheck", post(refill_handler))
 	.layer(CorsLayer::permissive())
 	.with_state(scores);
 	let addr = format!("0.0.0.0:{}", config.server_port);
