@@ -1,4 +1,5 @@
 use crate::config::Config;
+use crate::wallet::refill_avax;
 use anyhow::{Context, Result};
 use alloy::primitives::{Address, B256, U256};
 use alloy::signers::local::PrivateKeySigner;
@@ -22,9 +23,26 @@ pub async fn send_transfer(config: &Config, from_key: Option<String>, to: Addres
 		None => &config.backend_private_key,
 	};
 	let signer = private_key.parse::<PrivateKeySigner>().context("Invalid private key")?;
+	let from_addr = signer.address();
 	let wallet = EthereumWallet::new(signer);
 	let rpc_url = config.rpc_http_url.parse().context("Wrong http url format")?;
 	let provider = ProviderBuilder::new().wallet(wallet).connect_http(rpc_url);
+	if private_key != &config.backend_private_key {
+		let avax_balance = provider.get_balance(from_addr).await?;
+		let critical_avax_amount = U256::from(2_000_000_000_000_000u64);
+		let warning_avax_amount = U256::from(5_000_000_000_000_000u64);
+		if avax_balance < critical_avax_amount {
+			refill_avax(&config, from_addr, U256::from(20_000_000_000_000_000u64)).await?;
+		}
+		else if avax_balance < warning_avax_amount {
+			let config_clone = config.clone();
+			tokio::spawn(async move {
+				if let Err(e) = refill_avax(&config_clone, from_addr, U256::from(20_000_000_000_000_000u64)).await {
+					eprintln!("AVAX refill failed for {from_addr}: {e}");
+				}
+			});
+		}
+	}
 	let contract = MyTokenContract::new(config.token_contract_address, provider);
 	let pending_tx = contract.transfer(to, amount).send().await.context("Failed to send mint transaction")?;
 	let receipt = pending_tx.get_receipt().await.context("Failed to get mint transaction receipt")?;
