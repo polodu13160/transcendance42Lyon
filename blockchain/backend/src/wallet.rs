@@ -24,3 +24,16 @@ pub async fn refill_avax(config: &Config, to: Address, value: U256) -> Result<B2
 	let receipt = pending_transac.get_receipt().await?;
 	Ok(receipt.transaction_hash)
 }
+
+pub async fn check_and_refill_avax(config: &Config, player: Address) -> Result<Option<B256>> {
+	let rpc_url = config.rpc_http_url.parse().context("Wrong http url format")?;
+	let provider = ProviderBuilder::new().connect_http(rpc_url);
+	let balance = provider.get_balance(player).await?;
+	if balance < U256::from(5_000_000_000_000_000u64) {
+		let tx_hash = refill_avax(&config, player, U256::from(20_000_000_000_000_000u64)).await?;
+				Ok(Some(tx_hash))
+	}
+	else {
+		Ok(None)
+	}
+}
