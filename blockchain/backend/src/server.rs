@@ -12,7 +12,7 @@ use axum::response::IntoResponse;
 use axum::routing::{get, post};
 use chrono::{Datelike, Utc};
 use std::sync::Arc;
-use std::collections::HashSet;
+use std::collections::{HashSet, HashMap};
 use tokio::sync::{broadcast, RwLock};
 use tokio::net::TcpListener;
 use tower_http::cors::CorsLayer;
@@ -32,6 +32,62 @@ fn get_real_tournament_id(tournament_type: u64) -> Option<u64> {
 	else {
 		let now = Utc::now();
 		Some((now.month() as u64 * 10000 + now.year() as u64) * 10 + tournament_type)
+	}
+}
+
+async fn get_all_time_leaderboard(State(state): State<SharedScores>, Path(tournament_type): Path<u64>) -> impl IntoResponse {
+	if tournament_type == 1 || tournament_type == 2 {
+		let mut valid_tournament_ids: Vec<u64> = Vec::new();
+		let mut year = 2026;
+		let mut month = 11;
+		let current_year = Utc::now().year();
+		let current_month = Utc::now().month();
+		while year < current_year || (year == current_year && month <= current_month) {
+			let id = (month as u64 * 10000 + year as u64) * 10 + tournament_type as u64;
+			match check_existing_score(&state, id).await {
+				Ok(()) => {
+					valid_tournament_ids.push(id);
+					month += 1;
+					if month > 12 {
+						month = 1;
+						year += 1;
+					}
+				}
+				Err(e) => {
+					return (StatusCode::INTERNAL_SERVER_ERROR, Json(serde_json::json!({"error": e.to_string() })));
+				}
+			}
+		}
+		let read_guard = state.scores.read().await;
+		let mut total_amounts: HashMap<Address, TournamentScore> = HashMap::new();
+		for s in read_guard.iter() {
+			if valid_tournament_ids.contains(&s.tournament_id) {
+				total_amounts.entry(s.player).and_modify(|existing| {
+					existing.card_count += s.card_count;
+					existing.timestamp = existing.timestamp.max(s.timestamp);
+				}).or_insert_with(|| TournamentScore {
+					tournament_id: s.tournament_id,
+					player: s.player,
+					card_count: s.card_count,
+					timestamp: s.timestamp
+				});
+			}
+		}
+		let mut leaderboard: Vec<TournamentScore> = total_amounts.into_values().collect();
+		leaderboard.sort_by(|a, b| {
+			b.card_count.cmp(&a.card_count).then(a.timestamp.cmp(&b.timestamp))
+		});
+		let ranked_leaderboard: Vec<RankedScore> = leaderboard.into_iter().enumerate().map(|(index, s)| RankedScore {
+			rank: index + 1,
+			tournament_id: s.tournament_id,
+			player: s.player,
+			card_count: s.card_count,
+			timestamp: s.timestamp,
+		}).collect();
+		(StatusCode::OK, Json(serde_json::json!(ranked_leaderboard)))
+	}
+	else {
+		(StatusCode::BAD_REQUEST, Json(serde_json::json!({"error": "Bad tournament type" })))
 	}
 }
 
@@ -231,6 +287,7 @@ pub async fn start_server(config: &Config, scores: SharedScores) -> anyhow::Resu
 	let app = Router::new()
 	.route("/api/leaderboard/{tournament_id}", get(get_leaderboard))
 	.route("/api/leaderboard/current/{tournament_type}", get(get_current_leaderboard))
+	.route("/api/leaderboard/alltime/{tournament_type}", get(get_all_time_leaderboard))
 	.route("/ws/leaderboard", get(ws_handler))
 	.route("/api/scores/record", post(record_score_handler))
 	.route("/api/token/balance/{player}", get(get_balance_handler))

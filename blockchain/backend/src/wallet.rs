@@ -10,12 +10,17 @@ pub async fn generate_wallet(config: &Config) -> Result<(Address, String, B256)>
 	let new_account = PrivateKeySigner::random();
 	let address = new_account.address();
 	let private_key = format!("{:#x}", new_account.to_bytes());
+	let tx_hash = refill_avax(&config, address, U256::from(50_000_000_000_000_000u64)).await?;
+	Ok((address, private_key, tx_hash))
+}
+
+pub async fn refill_avax(config: &Config, to: Address, value: U256) -> Result<B256> {
 	let signer = config.backend_private_key.parse::<PrivateKeySigner>().context("Invalid backend private key")?;
 	let wallet = EthereumWallet::new(signer);
 	let rpc_url = config.rpc_http_url.parse().context("Wrong http url format")?;
 	let provider = ProviderBuilder::new().wallet(wallet).connect_http(rpc_url);
-	let transaction = TransactionRequest::default().to(address).value(U256::from(50_000_000_000_000_000u64));
+	let transaction = TransactionRequest::default().to(to).value(value);
 	let pending_transac = provider.send_transaction(transaction).await?;
 	let receipt = pending_transac.get_receipt().await?;
-	Ok((address, private_key, receipt.transaction_hash))
+	Ok(receipt.transaction_hash)
 }
