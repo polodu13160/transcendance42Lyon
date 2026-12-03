@@ -44,12 +44,6 @@ from app.auth.auth import create_user
 
 # def create_wallet(user:Users):
 
-def create_wallet_user(user: Users) -> int:
-    response = requests.get(f"{URL_CRYPTO}:{PORT_CRYPTO}/api/token/createwallet")
-    response.raise_for_status()
-    print(response.content)
-
-
 
 
     

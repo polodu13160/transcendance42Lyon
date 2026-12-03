@@ -17,5 +17,6 @@ Validates the current Bearer token and returns the user's profile.
 """,
 )
 def verif(current_user: Annotated[Users, Depends(get_current_user)]):
+    # check ajax
     return UserAuth(user=current_user)
 
