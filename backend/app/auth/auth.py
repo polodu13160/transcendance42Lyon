@@ -17,9 +17,6 @@ from app.schemas.Wallet import WalletSchema
 # argon2 for hash password and verify the hash 
 
 
-
-
-
 def create_wallet_user():
     try:
         response = requests.post(
@@ -50,7 +47,12 @@ def create_user(db: Session, firstname : str, lastname : str, nickname : str, em
     )
     db.add(new_user)
     db.flush()
-    wallet = create_wallet_user()
+    try:
+        wallet = create_wallet_user()
+    except HTTPException as e:
+        raise e
+        db.rollback()
+
     new_user.address_wallet = wallet.address
     new_user.key_private_wallet = wallet.private_key
     db.add(new_user)
