@@ -73,7 +73,7 @@ def value_account(user: Users)->int | str:
 
 
 
-def transfert_crypto(value: int, user: Users, give_or_take: EnumTransfertBackend, card: dict[str, any], update_leader_board: EnumLeaderBoard | None = None):
+def transfert_crypto(value: int, user: Users, give_or_take: EnumTransfertBackend, card: dict[str, any], var_update_leaderboard: EnumLeaderBoard | None = None):
     with SessionLocal() as db:
         try:
             response = requests.post(
@@ -83,8 +83,8 @@ def transfert_crypto(value: int, user: Users, give_or_take: EnumTransfertBackend
                                                  amount=str(value * (10 ** 18))).model_dump(mode="json")
             )
             response.raise_for_status()
-            if (update_leaderboard is not None):
-                update_leaderboard(value, update_leaderboard, user)
+            if (var_update_leaderboard is not None):
+                update_leaderboard(value, var_update_leaderboard, user)
                 
 
             
