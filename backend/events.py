@@ -8,7 +8,7 @@ from app.models import Get_Exchanges
 import datetime
 
 @repeat_every(seconds=2*60)
-async def check_market():
+def check_market():
     with SessionLocal() as db:
         revoked_cards = db.scalars(select(Get_Exchanges).where(Get_Exchanges.time_limit_auction < datetime.datetime.now(datetime.timezone.utc)).where(Get_Exchanges.is_auction == True)).all()
         for card in revoked_cards:
