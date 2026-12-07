@@ -40,6 +40,7 @@ services:
       - pg_pass
     volumes:
       - ./bdd/server/srcs/data:/var/lib/postgresql/data
+      - ./backups/:/backups
     networks:
       - backend
       - monitoring
@@ -49,6 +50,32 @@ services:
       timeout: 5s
       start_period: 60s
       retries: 3
+    restart: unless-stopped
+
+  backup:
+    image: postgres:14-alpine@sha256:e7d9e6aac7fe3232f7661da103aebc0ce38b04105b46af5e9edd5ef6bc343f20
+    container_name: backup
+    command:
+      - ./backup-scripts/backup.sh
+    environment:
+      POSTGRES_PASSWORD_FILE: /run/secrets/pg_pass
+      POSTGRES_USER: user
+      POSTGRES_DB: backup
+      PGHOST: postgres_db
+      PGUSER: user
+      PGDATABASE: principal_db
+      TOKEN: $BEARER_GATUS_TOKEN
+    secrets:
+      - pg_pass
+    volumes:
+      - ./backups/:/backups
+      - ./devops/backup-scripts:/backup-scripts
+    networks:
+      - backend
+      - monitoring
+    depends_on:
+      db:
+        condition: service_healthy
     restart: unless-stopped
 
   nginx:

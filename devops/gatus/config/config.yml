@@ -13,6 +13,17 @@ alerting:
       description: "health check failed"
       send-on-resolved: true
 
+external-endpoints:
+  - name: Backup
+    group: Application
+    token: "token_gatus_api"
+    heartbeat:
+      interval: 390m
+    alerts:
+      - type: discord
+        description: "backup down"
+        send-on-resolved: true
+
 endpoints:
   - name: API
     url: http://backend:8000/health/ready
