@@ -3,7 +3,9 @@ use crate::structs::{TournamentScore, BlockchainEvent, RecordScoreRequest, MintR
 use crate::leaderboard::{send_record_score, get_initial_scores};
 use crate::token::{get_token_balance, send_mint, check_burn_transaction, send_transfer};
 use crate::wallet::{generate_wallet, check_and_refill_avax};
-use alloy::primitives::{Address, utils::format_ether};
+use alloy::primitives::{Address, utils::format_ether, utils::parse_ether};
+use alloy::signers::local::PrivateKeySigner;
+use anyhow::Context;
 use axum::http::StatusCode;
 use axum::extract::{State, ws::WebSocket, ws::WebSocketUpgrade, Path};
 use axum::extract::ws::Message;
@@ -46,6 +48,34 @@ fn get_real_tournament_id(tournament_type: u64) -> Option<u64> {
 	else {
 		let now = Utc::now();
 		Some((now.month() as u64 * 10000 + now.year() as u64) * 10 + tournament_type)
+	}
+}
+
+async fn ping_handler(State(state): State<SharedScores>) -> impl IntoResponse {
+	if let Ok(signer) = state.config.backend_private_key.parse::<PrivateKeySigner>().context("Invalid backend private key") {
+		let back_addr = signer.address();
+		let min_amount = parse_ether("10000").expect("valid ether amount");
+		let refill_amount = parse_ether("100000").expect("valid ether amount");
+		match get_token_balance(&state.config, back_addr).await {
+			Ok(balance) => {
+				if balance < min_amount {
+					let config = state.config.clone();
+					tokio::spawn(async move {
+						if let Err(e) = send_mint(&config, back_addr, refill_amount).await{
+							eprintln!("Mint for back addr failed: {e}");
+						}
+					});
+				}
+				(StatusCode::OK, Json(serde_json::json!({"status": "ok"})))
+			}
+			Err(e) => {
+				return (StatusCode::INTERNAL_SERVER_ERROR, Json(serde_json::json!({ "error": e.to_string() })));
+			}
+		}
+
+	}
+	else {
+		return (StatusCode::INTERNAL_SERVER_ERROR, Json(serde_json::json!({ "error": "Invalid backend private key" })));
 	}
 }
 
@@ -290,6 +320,7 @@ pub async fn start_server(config: &Config, scores: SharedScores) -> anyhow::Resu
 	.route("/api/token/transfer", post(transfer_handler))
 	.route("/api/token/createwallet", post(new_wallet_handler))
 	.route("/api/token/avaxcheck", post(refill_handler))
+	.route("/api/blockchain/backend/ping", get(ping_handler))
 	.layer(CorsLayer::permissive())
 	.with_state(scores);
 	let addr = format!("0.0.0.0:{}", config.server_port);
