@@ -1,41 +1,75 @@
-import { FcGoogle } from "react-icons/fc";
-import { FaApple } from "react-icons/fa6";
-import { FaGithub } from "react-icons/fa";
+import { useState } from "react";
+import type { SubmitEvent } from "react";
+import { login } from "@/services/authApi";
 
-export default function LoginForm() {
+interface LoginFormProps {
+    onOpenSignup?: () => void;
+}
 
-    const oAuthClasses = "flex-row gap-1 justify-center items-center flex border rounded py-2 px-4 cursor-pointer hover:bg-accent/10 active:bg-accent/30 text-[14px] border-accent"
+const inputClass = "w-full rounded-xl border border-input-border bg-background/70 px-4 py-3 text-foreground placeholder:text-muted/70 transition focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20";
+
+export default function LoginForm({ onOpenSignup }: LoginFormProps) {
+    const [userId, setUserId] = useState("");
+    const [userPass, setUserPass] = useState("");
+    const [errorMsg, setErrorMsg] = useState("");
+    const [isSubmitting, setIsSubmitting] = useState(false);
+
+    async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+        event.preventDefault();
+        setErrorMsg("");
+        setIsSubmitting(true);
+
+        try {
+            await login(userId, userPass);
+        } catch {
+            setErrorMsg("Incorrect username or password.");
+        } finally {
+            setIsSubmitting(false);
+        }
+    }
 
     return (
+        <section className="mx-auto w-full max-w-md px-1 py-2 sm:px-3" aria-labelledby="login-title">
+            <header className="mb-7 text-center">
+                <h1 id="login-title" className="text-3xl font-bold tracking-tight text-foreground">Welcome back</h1>
+                <p className="mt-2 text-sm text-muted">Log in to pick up where you left off.</p>
+            </header>
 
-        <div className="flex flex-col items-center justify-center"> 
-            <h1 className="text-accent font-medium text-xl mt-10 mb-5">Log In with</h1>
+            {/* <div className="grid grid-cols-3 gap-2">
+                <button type="button" className={socialButtonClass} disabled aria-label="Google sign-in coming soon"><FcGoogle size={18} /><span>Soon</span></button>
+                <button type="button" className={socialButtonClass} disabled aria-label="Apple sign-in coming soon"><FaApple size={17} /><span>Soon</span></button>
+                <button type="button" className={socialButtonClass} disabled aria-label="GitHub sign-in coming soon"><FaGithub size={17} /><span>Soon</span></button>
+            </div> */}
 
-            <div className="flex flex-row justify-center items-center mt-5 gap-2">
-                <button className={oAuthClasses} ><FcGoogle size={17}></FcGoogle>Google</button>
-                <button className={oAuthClasses}><FaApple size={17}></FaApple>Apple</button>
-                <button className={oAuthClasses}><FaGithub size={17}></FaGithub>GitHub</button>
+            <div className="my-6 flex items-center gap-3 text-xs font-medium uppercase tracking-widest text-muted/80">
+                <hr className="flex-1 border-border" /><span>or use your account</span><hr className="flex-1 border-border" />
             </div>
 
-            <div className="inline-flex items-center justify-center w-full">
-                 <hr className="w-32 h-px my-8 bg-surface-raised  border-0"/>
-                <span className="px-3 font-medium text-foreground">or</span>
-                 <hr className="w-32 h-px my-8 bg-surface-raised  border-0"/>
-            </div>
+            <form onSubmit={handleSubmit} className="space-y-4">
+                <label className="block space-y-1.5 text-sm font-medium text-foreground" htmlFor="login-user">
+                    Username or email address
+                    <input id="login-user" className={inputClass} type="text" autoComplete="username" value={userId} onChange={(event) => setUserId(event.target.value)} placeholder="e.g. player or you@mail.com" required />
+                </label>
+                <label className="block space-y-1.5 text-sm font-medium text-foreground" htmlFor="login-password">
+                    Password
+                    <input id="login-password" className={inputClass} type="password" autoComplete="current-password" value={userPass} onChange={(event) => setUserPass(event.target.value)} placeholder="Your password" required />
+                </label>
 
-            <form action="#" className="flex flex-col justify-center items-center gap-3">
-                <div className="border border-border rounded-lg bg-surface px-2 py-1">
-                    <input type="mail" placeholder="Email address" required  />
+                <div className="flex justify-end">
+                    <span className="text-xs text-muted">You can use your username or email.</span>
                 </div>
-                <div className="border border-border rounded-lg bg-surface px-2 py-1">
-                    <input type="password" placeholder="Password" required  />
-                </div>
-                <a href="#" >Forgot your password ?</a>
 
-                <button className="border border-accent hover:bg-accent/10 active:bg-accent/30 px-2 py-1 cursor-pointer" >Login</button>
+                {errorMsg && <p role="alert" className="rounded-xl border border-red-400/30 bg-red-400/10 px-4 py-3 text-sm text-red-200">{errorMsg}</p>}
 
-                <a className="text-xs text-accent" href="#" >Don't have an account yet ? Sign-up here</a>
+                <button type="submit" disabled={isSubmitting} className="button-primary w-full rounded-xl px-4 py-3 font-bold transition disabled:cursor-wait disabled:opacity-70">
+                    {isSubmitting ? "Logging in…" : "Log in"}
+                </button>
             </form>
-        </div>
-    )
+
+            <p className="mt-6 text-center text-sm text-muted">
+                Don&apos;t have an account?{" "}
+                <button type="button" onClick={onOpenSignup} className="font-semibold text-accent transition hover:text-accent-soft">Sign up</button>
+            </p>
+        </section>
+    );
 }

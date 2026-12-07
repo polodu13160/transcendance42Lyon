@@ -9,7 +9,12 @@ import storeImg from "../../assets/icons/store.svg";
 import circleImg from "../../assets/icons/circle_plus.svg"
 import arrowImg from "../../assets/icons/arrow-left-right.svg";
 
-export default function MobileNavBar() {
+interface MobileNavBarProps {
+    onOpenLogin: () => void;
+    onOpenSignup: () => void;
+}
+
+export default function MobileNavBar(props: MobileNavBarProps) {
     return (
         <div className="fixed inset-x-0 bottom-0 z-50 flex shrink-0 flex-row items-center border-t-2 border-t-border bg-surface p-2 pb-[calc(env(safe-area-inset-bottom)+0.5rem)]">
             <nav className="flex w-full gap-2">
@@ -30,7 +35,12 @@ export default function MobileNavBar() {
                 </div>
 
                 <div className="flex-1 min-w-0">
-                    <MoreButton imgSrc={circleImg} pageName="More" />
+                    <MoreButton
+                        imgSrc={circleImg}
+                        pageName="More"
+                        onOpenLogin={props.onOpenLogin}
+                        onOpenSignup={props.onOpenSignup}
+                    />
                 </div>
             </nav>
         </div>

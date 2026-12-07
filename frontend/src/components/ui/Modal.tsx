@@ -23,7 +23,7 @@ export default function Modal(props: ModalProps) {
             <div
                 role="dialog"
                 aria-modal="true"
-                className="relative max-h-full max-w-full overflow-y-auto rounded-3xl border-2 border-border bg-surface-raised px-5 py-8 text-foreground"
+                className="relative max-h-full w-full max-w-xl overflow-y-auto rounded-3xl border-2 border-border bg-surface-raised px-5 py-8 text-foreground shadow-2xl shadow-black/30 sm:px-8"
             >
 
                 <button

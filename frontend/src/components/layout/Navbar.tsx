@@ -18,7 +18,10 @@ export default function NavBar(props: NavBarProps) {
             </div>
 
             <div className="block md:hidden">
-                <MobileNavBar />
+                <MobileNavBar
+                    onOpenLogin={props.onOpenLogin}
+                    onOpenSignup={props.onOpenSignup}
+                />
             </div>
         </>
     );

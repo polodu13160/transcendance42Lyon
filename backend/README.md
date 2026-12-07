@@ -108,3 +108,18 @@ ENVIRONMENT=DEV
 uv run fastapi dev
 ```
 > 
+
+
+
+
+
+
+
+
+https://developer.mozilla.org/fr/docs/Web/API/CloseEvent
+https://fastapi.tiangolo.com/advanced/websockets/#try-the-websockets-with-dependencies
+
+https://medium.com/@priyanshu009ch/schedule-cron-jobs-in-fastapi-de2a342620f9
+https://helpdesk.privateinternetaccess.com/hc/en-us/articles/46777125333019-What-s-the-difference-between-AES-CBC-and-AES-GCM
+https://data.pm/snippets/bash/openssl-generer-secrets-aleatoires-securises/
+openssl rand -base64 32
