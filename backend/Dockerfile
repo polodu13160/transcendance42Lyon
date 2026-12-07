@@ -11,7 +11,7 @@ COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev --no-install-project
 
 # On copy le code
-COPY alembic.ini main.py ./
+COPY alembic.ini main.py events.py ./
 COPY /app ./app/
 COPY /alembic ./alembic/
 
