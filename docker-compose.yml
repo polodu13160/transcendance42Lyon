@@ -20,27 +20,27 @@ services:
           "CMD",
           "python",
           "-c",
-          "import urllib.request; urllib.request.urlopen('http://localhost:8000/metrics')",
+          "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')",
         ]
       interval: 30s
       timeout: 5s
-      start_period: 20s
+      start_period: 30s
       retries: 3
     restart: unless-stopped
 
   db:
     image: postgres:14@sha256:c0e9c0e9bac7e4c1834b698217a03ee5c708de30d313c84a506972de0e24b059
+    container_name: postgres_db
     environment:
-      POSTGRES_PASSWORD_FILE: /run/secrets/pg_pass
       #do not touch the user name for the moment otherwise no database already made
+      POSTGRES_PASSWORD_FILE: /run/secrets/pg_pass
       POSTGRES_USER: user
-      POSTGRES_DB: postgre_db
-    ports:
-      - 5432:5432
+      POSTGRES_DB: principal_db
     secrets:
       - pg_pass
     volumes:
       - ./bdd/server/srcs/data:/var/lib/postgresql/data
+      - ./backups/:/backups
     networks:
       - backend
       - monitoring
@@ -48,8 +48,34 @@ services:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 30s
       timeout: 5s
-      start_period: 20s
+      start_period: 60s
       retries: 3
+    restart: unless-stopped
+
+  backup:
+    image: postgres:14-alpine@sha256:e7d9e6aac7fe3232f7661da103aebc0ce38b04105b46af5e9edd5ef6bc343f20
+    container_name: backup
+    command:
+      - ./backup-scripts/backup.sh
+    environment:
+      POSTGRES_PASSWORD_FILE: /run/secrets/pg_pass
+      POSTGRES_USER: user
+      POSTGRES_DB: backup
+      PGHOST: postgres_db
+      PGUSER: user
+      PGDATABASE: principal_db
+      TOKEN: $BEARER_GATUS_TOKEN
+    secrets:
+      - pg_pass
+    volumes:
+      - ./backups/:/backups
+      - ./devops/backup-scripts:/backup-scripts
+    networks:
+      - backend
+      - monitoring
+    depends_on:
+      db:
+        condition: service_healthy
     restart: unless-stopped
 
   nginx:
@@ -66,15 +92,23 @@ services:
         condition: service_healthy
     networks:
       - backend
+      - monitoring
+    healthcheck:
+      test: ["CMD-SHELL", "wget --spider http://127.0.0.1:8080/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
     restart: unless-stopped
 
   adminer:
     image: adminer:6.3.0@sha256:7605e298e5a2ac74d806283362fa253a4e0a42cfd881e8fa2c155f0631899f6c
-    restart: unless-stopped
+    container_name: adminer
     ports:
       - 127.0.0.1:8080:8080
     networks:
       - backend
+    restart: unless-stopped
 
   # --------------- OBSERVABILITY --------------
   prometheus:
@@ -91,28 +125,13 @@ services:
       - 127.0.0.1:9090:9090
     networks:
       - monitoring
-
-  node_exporter:
-    image: prom/node-exporter:v1@sha256:1b4e4438faca4dd7e001dd445d161a4a2091b0fededa84093b3a8dfeae1f1be0
-    container_name: node_exporter
-    user: "${UID}:${GID}"
-    networks:
-      - monitoring
-
-  postgres-exporter:
-    image: prometheuscommunity/postgres-exporter:v0.21.1@sha256:3b8e05a84282cd1199ad2fb6c66f362738bf4c68c1547d8f4226a34a7dd6d8d7
-    container_name: postgres-exporter
-    environment:
-      DATA_SOURCE_URI: "db:5432/principal_db?sslmode=disable"
-      DATA_SOURCE_USER: user
-      DATA_SOURCE_PASS_FILE: /run/secrets/pg_pass
-    secrets:
-      - pg_pass
-    depends_on:
-      db:
-        condition: service_healthy
-    networks:
-      - monitoring
+    healthcheck:
+      test: ["CMD-SHELL", "wget --spider http://localhost:9090/-/healthy || exit 1"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+    restart: unless-stopped
 
   grafana:
     image: grafana/grafana:13.2-slim@sha256:51b67c3d350a27fc7a05ed958984522e367fe4764582ecdd5706a20e369fdac8
@@ -132,6 +151,27 @@ services:
       - GF_FEATURE_TOGGLES_DISABLE=dashboardNewLayouts
     networks:
       - monitoring
+    healthcheck:
+      test: ["CMD-SHELL", "wget --spider http://localhost:3000/healthz || exit 1"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+    restart: unless-stopped
+
+  gatus:
+    image: twinproduction/gatus:v5.38.0@sha256:085ed63da963728965d00a3c78aa6167e3bf135218485b893201758e079e8415
+    container_name: gatus
+    ports:
+      - 127.0.0.1:8085:8080
+    volumes:
+      - ./devops/gatus/config:/config
+      - ./devops/gatus/data:/data/
+    environment:
+      - DISCORD_WEB_HOOK=${GATUS_HOOK}
+    networks:
+      - monitoring
+    restart: unless-stopped
 
   alertmanager:
     image: prom/alertmanager:v0.35.0@sha256:e638797febd034838eca8b98cdbd46f951e9bf7f178777aa8669167406a9946c
@@ -142,6 +182,84 @@ services:
       - 127.0.0.1:9093:9093
     networks:
       - monitoring
+    healthcheck:
+      test: ["CMD-SHELL", "wget --spider http://localhost:9093/-/healthy || exit 1"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+    restart: unless-stopped
+
+# ----------------- EXPORTER --------------------
+  node_exporter:
+    image: prom/node-exporter:v1@sha256:1b4e4438faca4dd7e001dd445d161a4a2091b0fededa84093b3a8dfeae1f1be0
+    container_name: node_exporter
+    user: "${UID}:${GID}"
+    networks:
+      - monitoring
+    restart: unless-stopped
+
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:v0.54.1@sha256:bc8acf1ad463294f25f3ad34262bc524cb9ec8401d1442953045d59fb8e9119a
+    container_name: cadvisor
+    command:
+      - --docker_only=true
+      - --store_container_labels=false
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+      - /dev/disk/:/dev/disk:ro
+    ports:
+      - 127.0.0.1:8083:8080
+    privileged: true
+    devices:
+      - /dev/kmsg
+    networks:
+      - monitoring
+    healthcheck:
+      test: ["CMD-SHELL", "wget --spider http://localhost:8080/healthz || exit 1"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+    restart: unless-stopped
+
+  postgres-exporter:
+    image: prometheuscommunity/postgres-exporter:v0.21.1@sha256:3b8e05a84282cd1199ad2fb6c66f362738bf4c68c1547d8f4226a34a7dd6d8d7
+    container_name: postgres-exporter
+    environment:
+      DATA_SOURCE_URI: "db:5432/principal_db?sslmode=disable"
+      DATA_SOURCE_USER: user
+      DATA_SOURCE_PASS_FILE: /run/secrets/pg_pass
+    secrets:
+      - pg_pass
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - monitoring
+    restart: unless-stopped
+
+  nginx-exporter:
+    image: nginx/nginx-prometheus-exporter:1.5.1@sha256:9f6d963bb2b19d706d401cc3e2c3ea8de2f1c471b96a2156ca45e76f650b1625
+    container_name: nginx-exporter
+    command:
+      - --nginx.scrape-uri=http://nginx:8082/stub_status
+    depends_on:
+      - nginx
+    networks:
+      - monitoring
+    restart: unless-stopped
+
+# ---------------- TEST --------------
+  # crashy:
+  #   image: alpine
+  #   command: sh -c "sleep 20; exit 1"
+  #   networks:
+  #     - monitoring
+  #   restart: always
 
 networks:
   monitoring:

@@ -19,7 +19,7 @@ COPY /alembic ./alembic/
 RUN uv sync --frozen --no-dev
 
 # On crée un utilisateur pour que le container ne soit pas lancé en non-root
-RUN useradd --create-home appuser && chown -R appuser /code
+RUN useradd --create-home appuser
 USER appuser
 
 EXPOSE 8000
