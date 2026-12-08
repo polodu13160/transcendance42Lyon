@@ -101,6 +101,16 @@ services:
       retries: 3
     restart: unless-stopped
 
+  blockchain:
+    container_name: blockchain
+    build:
+      context: ./blockchain/backend
+      dockerfile: Dockerfile
+    env_file:
+      - ./blockchain/backend/.env
+    networks:
+      - backend
+
   adminer:
     image: adminer:6.3.0@sha256:7605e298e5a2ac74d806283362fa253a4e0a42cfd881e8fa2c155f0631899f6c
     container_name: adminer
