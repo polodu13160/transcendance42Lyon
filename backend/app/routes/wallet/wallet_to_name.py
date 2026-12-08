@@ -43,4 +43,4 @@ def wallet_to_nickname(wallets: list[str], current_user: Annotated[Users, Depend
     list_username: list[str] = []
     for wallet in wallets: 
         list_username.append(db.get(Users ,Users.address_wallet == wallet).nick_name)
-    return list_username;
+    return list_username
