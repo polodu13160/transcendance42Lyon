@@ -20,15 +20,19 @@ if not GRANT_TYPE:
 ENVIRONMENT = os.environ.get("ENVIRONMENT")
 if not ENVIRONMENT:
     raise ValueError(".env is not good : ENVIRONMENT is required")
-CRYPTO_PRIVATE_TOKEN = os.environ.get("CRYPTO_PRIVATE_TOKEN")
-if not CRYPTO_PRIVATE_TOKEN:
-    raise ValueError(".env is not good : CRYPTO_PRIVATE_TOKEN is required")
 URL_CRYPTO = os.environ.get("URL_CRYPTO")
 if not URL_CRYPTO:
     raise ValueError(".env is not good : URL_CRYPTO is required")
 PORT_CRYPTO = os.environ.get("PORT_CRYPTO")
 if not PORT_CRYPTO:
     raise ValueError(".env is not good : PORT_CRYPTO is required")
+BACKEND_PRIVATE_KEY = os.environ.get("BACKEND_PRIVATE_KEY")
+if not BACKEND_PRIVATE_KEY:
+    raise ValueError(".env is not good : BACKEND_PRIVATE_KEY is required")
+BACKEND_CRYPTO_WALLET = os.environ.get("BACKEND_CRYPTO_WALLET")
+if not BACKEND_CRYPTO_WALLET:
+    raise ValueError(".env is not good : BACKEND_CRYPTO_WALLET is required")
 SECRET_KEY = os.environ.get("SECRET_KEY")
 if not SECRET_KEY:
     raise ValueError(".env is not good : SECRET_KEY is required")
+

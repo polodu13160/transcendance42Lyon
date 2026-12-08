@@ -42,6 +42,7 @@ devops/.env
 devops/graf_data/
 devops/prom_data/
 devops/demo-app/
+devops/gatus/data
 
 # Backend
 
@@ -55,3 +56,4 @@ backend/../apiDb.odt
 
 bdd/srcs/secrets/
 bdd/server/srcs/data
+backups/
