@@ -15,7 +15,7 @@ import datetime
 from fastapi import BackgroundTasks
 from app.routes.auth.auth import get_current_user
 from app.models.base import SessionLocal
-from app.schemas.Cards import Get_exchange_schema
+from app.schemas.Cards import Get_exchange_schema_private
 from app.core.func_call_api_crypto.func import transfert_crypto, EnumLeaderBoard, EnumTransfertBackend, value_account
 
 
@@ -44,7 +44,7 @@ def sell_card(
 
     card_name = card_exchange.card.name
     exchange_value = card_exchange.card.value_exchange
-    card_register = Get_exchange_schema.model_validate(card_exchange)
+    card_register = Get_exchange_schema_private.model_validate(card_exchange)
     card_register.id_getexchanges = None
     db.delete(card_exchange)
     background_tasks.add_task(transfert_crypto, exchange_value, current_user,

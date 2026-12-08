@@ -10,6 +10,7 @@ from app.routes.market.market import routerMarkets
 from app.routes.market.market import get_existed_card
 from app.routes.auth.auth import get_current_user
 from app.schemas.Cards import Card_user_schema
+from app.core.func_call_api_crypto.func import transfert_crypto, EnumTransfertBackend
 
 
 @routerMarkets.put(
@@ -47,6 +48,12 @@ def auctionning_card(value_bet: int,
             # crypto envoyer un retrait et si pas possible error 403
             card_get_exch.auction_bet = value_bet
             card_get_exch.id_user_auction = current_user.id_user
+            if transfert_crypto(value_bet, current_user, EnumTransfertBackend.TAKE, None, None) == 1:
+                db.rollback()
+                raise HTTPException(
+                                        status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                                        detail="Crypto Backend is not Available",
+                            ) 
             db.add(card_get_exch)
             db.commit()        
     return {"name_card": card_get_exch.card.name, "value_account_crypto": card_get_exch.auction_bet}  

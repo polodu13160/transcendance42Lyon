@@ -1,6 +1,6 @@
 from typing import Annotated
 from fastapi import HTTPException, status, Depends
-from sqlalchemy import select
+from sqlalchemy import cast, select, String
 from sqlalchemy.orm import Session
 from app.models import Users, Cards, Get_Exchanges
 from app.models.base import get_db

@@ -9,8 +9,8 @@ import datetime
 
 
 
-class Get_exchange_schema(BaseModel):
-    id_getexchanges: int = None
+class Get_exchange_schema_public(BaseModel):
+    id_getexchanges: int | None = None
     id_card: int = None
     collection_name: str | None = None
     is_auction: bool | None = False
@@ -23,6 +23,25 @@ class Get_exchange_schema(BaseModel):
     is_finish_auction: bool | None = False
     is_shiny: bool
     model_config = ConfigDict(from_attributes=True)
+
+
+
+class Get_exchange_schema_private(BaseModel):
+    id_getexchanges: int | None = None
+    id_user: int
+    id_card: int = None
+    collection_name: str | None = None
+    is_auction: bool | None = False
+    is_favorite: bool | None = False
+    id_user_auction: int | None = None
+    auction_bet: int | None = 0
+    time_limit_auction: datetime.datetime | None = None
+    time_created_auction: datetime.datetime | None = None
+    time_acquisition: datetime.datetime | None = None
+    is_finish_auction: bool | None = False
+    is_shiny: bool
+    model_config = ConfigDict(from_attributes=True)
+
 
 class Card_schema(BaseModel):
     id_card:int
@@ -47,7 +66,7 @@ class Card_schema(BaseModel):
 
 class Card_user_schema(BaseModel):
     card: Card_schema
-    card_user: Get_exchange_schema
+    card_user: Get_exchange_schema_public
 
 
 

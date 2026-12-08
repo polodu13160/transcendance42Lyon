@@ -71,12 +71,11 @@ def value_account(user: Users)->int | str:
 
 
 
-def transfert_crypto(value: int, user: Users, give_or_take: EnumTransfertBackend, card: dict[str, any] ,var_update_leaderboard: EnumLeaderBoard | None = None) -> int:
+def transfert_crypto(value: int, user: Users, give_or_take: EnumTransfertBackend, card: dict[str, any] | None = None ,var_update_leaderboard: EnumLeaderBoard | None = None) -> int:
     with SessionLocal() as db:
         try:
             response = requests.post(
-                f"{URL_CRYPTO}:{PORT_CRYPTO}/api/token/transfer",
-                timeout=10, json=SchemaTransfert(from_key=(user.key_private_wallet if give_or_take == EnumTransfertBackend.TAKE else None), 
+                f"{URL_CRYPTO}:{PORT_CRYPTO}/api/token/transfer", json=SchemaTransfert(from_key=(user.key_private_wallet if give_or_take == EnumTransfertBackend.TAKE else None), 
                                                  to=(BACKEND_CRYPTO_WALLET if give_or_take == EnumTransfertBackend.TAKE  else user.address_wallet),
                                                  amount=str(value * (10 ** 18))).model_dump(mode="json")
             )
@@ -88,10 +87,9 @@ def transfert_crypto(value: int, user: Users, give_or_take: EnumTransfertBackend
 
             
         except requests.RequestException as e:
-            db.add(Get_Exchanges(**card))
-            # print(e)
-            print(e.response.text)
-            db.commit()
+            if card != None:
+                db.add(Get_Exchanges(**card))
+                db.commit()
             return 1
             # raise HTTPException(
             #                     status_code=502,
@@ -103,7 +101,7 @@ def transfert_crypto(value: int, user: Users, give_or_take: EnumTransfertBackend
 # 2 = vente
 def update_leaderboard(total_value: int, leader_board: EnumLeaderBoard, user:Users):
     response = requests.post(
-         f"{URL_CRYPTO}:{PORT_CRYPTO}/api/score/record",
+         f"{URL_CRYPTO}:{PORT_CRYPTO}/api/scores/record",
          timeout=10, json=SchemaLeaderBoard(tournament_id=int(datetime.datetime.now(datetime.timezone.utc).strftime('%m%Y') + str(leader_board)),
                                                 player=user.address_wallet, card_count=total_value).model_dump(mode="json")
         )
