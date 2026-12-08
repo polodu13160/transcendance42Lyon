@@ -7,6 +7,7 @@ from typing import List
 from app.models.classes.Users import Users
 import os
 from dotenv import load_dotenv
+import random
 
 load_dotenv()
 
@@ -32,15 +33,16 @@ conf = ConnectionConfig(
 
 # @app.post("/email_verif")
 async def send_mail(user : Users):
-    
+    code = random.randrange(100000, 999999)
     template = """
         <html>
         <body>
         
 
-<p>Hi !!!
-        <br>Paul De Petrini, branle un chien mort !!!</p>
-
+<p>Hi !
+        <br>Welcome to My Gatcha Games</p>
+        Here is your verification code :
+        """+str(code)+"""
 
         </body>
         </html>
@@ -55,5 +57,14 @@ async def send_mail(user : Users):
     )
 
     fm = FastMail(conf)
+    # print(template)
     await fm.send_message(message)
     return JSONResponse(status_code=200, content={"message":"email has been sent"})
+
+def resend_code_mail(user: Users):
+    return
+
+def compare_code_mail(user: Users, code: int) -> bool:
+    if code == user.code_sent:
+        return True
+    return False
