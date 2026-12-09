@@ -27,6 +27,9 @@ dependencies = [
     "httpx>=0.28.1",
     "fastapi-utilities>=0.3.1",
     "websockets>=17.1",
+    "cryptography>=50.0.2",
+    "authlib>=1.9.10",
+    "itsdangerous>=2.2.0",
 ]
 
 [tool.fastapi]

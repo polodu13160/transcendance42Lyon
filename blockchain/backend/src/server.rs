@@ -1,9 +1,11 @@
 use crate::config::Config;
-use crate::structs::{TournamentScore, BlockchainEvent, RecordScoreRequest, MintRequest, BurnRequest, TransferRequest, RankedScore};
+use crate::structs::{TournamentScore, BlockchainEvent, RecordScoreRequest, MintRequest, BurnRequest, TransferRequest, RankedScore, RefillRequest};
 use crate::leaderboard::{send_record_score, get_initial_scores};
 use crate::token::{get_token_balance, send_mint, check_burn_transaction, send_transfer};
-use crate::wallet::generate_wallet;
-use alloy::primitives::{Address, utils::format_ether};
+use crate::wallet::{generate_wallet, check_and_refill_avax};
+use alloy::primitives::{Address, utils::format_ether, utils::parse_ether};
+use alloy::signers::local::PrivateKeySigner;
+use anyhow::Context;
 use axum::http::StatusCode;
 use axum::extract::{State, ws::WebSocket, ws::WebSocketUpgrade, Path};
 use axum::extract::ws::Message;
@@ -12,7 +14,7 @@ use axum::response::IntoResponse;
 use axum::routing::{get, post};
 use chrono::{Datelike, Utc};
 use std::sync::Arc;
-use std::collections::HashSet;
+use std::collections::{HashSet, HashMap};
 use tokio::sync::{broadcast, RwLock};
 use tokio::net::TcpListener;
 use tower_http::cors::CorsLayer;
@@ -25,6 +27,20 @@ pub struct SharedScores {
 	pub existing_tournaments: Arc<RwLock<HashSet<u64>>>,
 }
 
+fn sort_and_rank_leaderboard(mut leaderboard: Vec<TournamentScore>) -> Vec<RankedScore> {
+	leaderboard.sort_by(|a, b| {
+			b.card_count.cmp(&a.card_count).then(a.timestamp.cmp(&b.timestamp))
+	});
+	let ranked_leaderboard: Vec<RankedScore> = leaderboard.into_iter().enumerate().map(|(index, s)| RankedScore {
+		rank: index + 1,
+		tournament_id: s.tournament_id,
+		player: s.player,
+		card_count: s.card_count,
+		timestamp: s.timestamp,
+	}).collect();
+	ranked_leaderboard
+}
+
 fn get_real_tournament_id(tournament_type: u64) -> Option<u64> {
 	if tournament_type != 1 && tournament_type != 2 {
 		None
@@ -32,6 +48,95 @@ fn get_real_tournament_id(tournament_type: u64) -> Option<u64> {
 	else {
 		let now = Utc::now();
 		Some((now.month() as u64 * 10000 + now.year() as u64) * 10 + tournament_type)
+	}
+}
+
+async fn ping_handler(State(state): State<SharedScores>) -> impl IntoResponse {
+	if let Ok(signer) = state.config.backend_private_key.parse::<PrivateKeySigner>().context("Invalid backend private key") {
+		let back_addr = signer.address();
+		let min_amount = parse_ether("10000").expect("valid ether amount");
+		let refill_amount = parse_ether("100000").expect("valid ether amount");
+		match get_token_balance(&state.config, back_addr).await {
+			Ok(balance) => {
+				if balance < min_amount {
+					let config = state.config.clone();
+					tokio::spawn(async move {
+						if let Err(e) = send_mint(&config, back_addr, refill_amount).await{
+							eprintln!("Mint for back addr failed: {e}");
+						}
+					});
+				}
+				(StatusCode::OK, Json(serde_json::json!({"status": "ok"})))
+			}
+			Err(e) => {
+				return (StatusCode::INTERNAL_SERVER_ERROR, Json(serde_json::json!({ "error": e.to_string() })));
+			}
+		}
+
+	}
+	else {
+		return (StatusCode::INTERNAL_SERVER_ERROR, Json(serde_json::json!({ "error": "Invalid backend private key" })));
+	}
+}
+
+async fn refill_handler(State(state): State<SharedScores>, Json(data): Json<RefillRequest>) -> impl IntoResponse {
+	match check_and_refill_avax(&state.config, data.player).await {
+		Ok(Some(tx_hash)) => {
+			(StatusCode::OK, Json(serde_json::json!({"refilled": true, "tx_hash": tx_hash})))
+		}
+		Ok(None) => {
+			(StatusCode::OK, Json(serde_json::json!({"refilled": false})))
+		}
+		Err(e) => {
+			(StatusCode::INTERNAL_SERVER_ERROR, Json(serde_json::json!({"error": e.to_string()})))
+		}
+	}
+}
+
+async fn get_all_time_leaderboard(State(state): State<SharedScores>, Path(tournament_type): Path<u64>) -> impl IntoResponse {
+	if tournament_type == 1 || tournament_type == 2 {
+		let mut valid_tournament_ids: Vec<u64> = Vec::new();
+		let mut year = 2026;
+		let mut month = 11;
+		let current_year = Utc::now().year();
+		let current_month = Utc::now().month();
+		while year < current_year || (year == current_year && month <= current_month) {
+			let id = (month as u64 * 10000 + year as u64) * 10 + tournament_type as u64;
+			match check_existing_score(&state, id).await {
+				Ok(()) => {
+					valid_tournament_ids.push(id);
+					month += 1;
+					if month > 12 {
+						month = 1;
+						year += 1;
+					}
+				}
+				Err(e) => {
+					return (StatusCode::INTERNAL_SERVER_ERROR, Json(serde_json::json!({"error": e.to_string() })));
+				}
+			}
+		}
+		let read_guard = state.scores.read().await;
+		let mut total_amounts: HashMap<Address, TournamentScore> = HashMap::new();
+		for s in read_guard.iter() {
+			if valid_tournament_ids.contains(&s.tournament_id) {
+				total_amounts.entry(s.player).and_modify(|existing| {
+					existing.card_count += s.card_count;
+					existing.timestamp = existing.timestamp.max(s.timestamp);
+				}).or_insert_with(|| TournamentScore {
+					tournament_id: s.tournament_id,
+					player: s.player,
+					card_count: s.card_count,
+					timestamp: s.timestamp,
+				});
+			}
+		}
+		let leaderboard: Vec<TournamentScore> = total_amounts.into_values().collect();
+		let ranked_leaderboard = sort_and_rank_leaderboard(leaderboard);
+		(StatusCode::OK, Json(serde_json::json!(ranked_leaderboard)))
+	}
+	else {
+		(StatusCode::BAD_REQUEST, Json(serde_json::json!({"error": "Bad tournament type" })))
 	}
 }
 
@@ -81,35 +186,28 @@ async fn check_existing_score(state: &SharedScores, tournament_id: u64) -> anyho
 }
 
 pub async fn record_score_handler(State(state): State<SharedScores>, Json(data): Json<RecordScoreRequest>) -> impl IntoResponse {
-	match get_real_tournament_id(data.tournament_type) {
-		Some(real_id) => {
-			match check_existing_score(&state, real_id).await {
-				Ok(()) => {
-					let new_total = {
-						let read_guard = state.scores.read().await;
-						if let Some(existing_score) = read_guard.iter().find(|u| u.player == data.player && u.tournament_id == real_id) {
-							data.card_count + existing_score.card_count as u32
-							}
-						else {
-							data.card_count
-							}
-					};
-					match send_record_score(&state.config, real_id, data.player, new_total).await {
-						Ok(transaction_hash) => {
-							(StatusCode::OK, Json(serde_json::json!({ "status": "success", "transaction_hash": format!("{:#x}", transaction_hash) })))
-						}
-						Err(e) => {
-							(StatusCode::INTERNAL_SERVER_ERROR, Json(serde_json::json!({ "error": e.to_string() })))
-						}
+	match check_existing_score(&state, data.tournament_id).await {
+		Ok(()) => {
+			let new_total = {
+				let read_guard = state.scores.read().await;
+				if let Some(existing_score) = read_guard.iter().find(|u| u.player == data.player && u.tournament_id == data.tournament_id) {
+					data.card_count + existing_score.card_count as u32
 					}
+				else {
+					data.card_count
+					}
+			};
+			match send_record_score(&state.config, data.tournament_id, data.player, new_total).await {
+				Ok(transaction_hash) => {
+					(StatusCode::OK, Json(serde_json::json!({ "status": "success", "transaction_hash": format!("{:#x}", transaction_hash) })))
 				}
 				Err(e) => {
-					(StatusCode::INTERNAL_SERVER_ERROR, Json(serde_json::json!({"error": e.to_string() })))
+					(StatusCode::INTERNAL_SERVER_ERROR, Json(serde_json::json!({ "error": e.to_string() })))
 				}
 			}
 		}
-		None => {
-			(StatusCode::BAD_REQUEST, Json(serde_json::json!({ "error": "Bad tournament type" })))
+		Err(e) => {
+			(StatusCode::INTERNAL_SERVER_ERROR, Json(serde_json::json!({"error": e.to_string() })))
 		}
 	}
 }
@@ -119,20 +217,11 @@ pub async fn get_current_leaderboard(State(state): State<SharedScores>, Path(tou
 		Some(real_id) => {
 			match check_existing_score(&state, real_id).await {
 				Ok(()) => {
-					let mut leaderboard: Vec<TournamentScore> = {
+					let leaderboard: Vec<TournamentScore> = {
 						let read_guard = state.scores.read().await;
 						read_guard.iter().filter(|s| s.tournament_id == real_id).cloned().collect()
 					};
-					leaderboard.sort_by(|a, b| {
-						b.card_count.cmp(&a.card_count).then(a.timestamp.cmp(&b.timestamp))
-					});
-					let ranked_leaderboard: Vec<RankedScore> = leaderboard.into_iter().enumerate().map(|(index, s)| RankedScore {
-					rank: index + 1,
-					tournament_id: s.tournament_id,
-					player: s.player,
-					card_count: s.card_count,
-					timestamp: s.timestamp,
-						}).collect();
+					let ranked_leaderboard = sort_and_rank_leaderboard(leaderboard);
 					(StatusCode::OK, Json(serde_json::json!(ranked_leaderboard)))
 				}
 				Err(e) => {
@@ -150,20 +239,11 @@ pub async fn get_current_leaderboard(State(state): State<SharedScores>, Path(tou
 pub async fn get_leaderboard(State(state): State<SharedScores>, Path(tournament_id): Path<u64>) -> impl IntoResponse {
 	match check_existing_score(&state, tournament_id).await {
 		Ok(()) => {
-			let mut leaderboard: Vec<TournamentScore> = {
+			let leaderboard: Vec<TournamentScore> = {
 				let read_guard = state.scores.read().await;
 				read_guard.iter().filter(|s| s.tournament_id == tournament_id).cloned().collect()
 			};
-			leaderboard.sort_by(|a, b| {
-				b.card_count.cmp(&a.card_count).then(a.timestamp.cmp(&b.timestamp))
-			});
-			let ranked_leaderboard: Vec<RankedScore> = leaderboard.into_iter().enumerate().map(|(index, s)| RankedScore {
-					rank: index + 1,
-					tournament_id: s.tournament_id,
-					player: s.player,
-					card_count: s.card_count,
-					timestamp: s.timestamp,
-				}).collect();
+			let ranked_leaderboard = sort_and_rank_leaderboard(leaderboard);
 			(StatusCode::OK, Json(serde_json::json!(ranked_leaderboard)))
 		}
 		Err(e) => {
@@ -231,6 +311,7 @@ pub async fn start_server(config: &Config, scores: SharedScores) -> anyhow::Resu
 	let app = Router::new()
 	.route("/api/leaderboard/{tournament_id}", get(get_leaderboard))
 	.route("/api/leaderboard/current/{tournament_type}", get(get_current_leaderboard))
+	.route("/api/leaderboard/alltime/{tournament_type}", get(get_all_time_leaderboard))
 	.route("/ws/leaderboard", get(ws_handler))
 	.route("/api/scores/record", post(record_score_handler))
 	.route("/api/token/balance/{player}", get(get_balance_handler))
@@ -238,6 +319,8 @@ pub async fn start_server(config: &Config, scores: SharedScores) -> anyhow::Resu
 	.route("/api/token/burn", post(burn_handler))
 	.route("/api/token/transfer", post(transfer_handler))
 	.route("/api/token/createwallet", post(new_wallet_handler))
+	.route("/api/token/avaxcheck", post(refill_handler))
+	.route("/api/blockchain/backend/ping", get(ping_handler))
 	.layer(CorsLayer::permissive())
 	.with_state(scores);
 	let addr = format!("0.0.0.0:{}", config.server_port);

@@ -16,7 +16,7 @@ pub enum BlockchainEvent {
 
 #[derive(Deserialize)]
 pub struct RecordScoreRequest {
-	pub tournament_type: u64,
+	pub tournament_id: u64,
 	pub player: Address,
 	pub card_count: u32,
 }
@@ -48,4 +48,9 @@ pub struct RankedScore {
 	pub player : Address,
 	pub card_count : u64,
 	pub timestamp : u64,
+}
+
+#[derive(Deserialize)]
+pub struct RefillRequest {
+	pub player: Address,
 }
