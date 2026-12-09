@@ -12,7 +12,6 @@ from app.core.env import URL_CRYPTO, PORT_CRYPTO
 import requests
 from fastapi import HTTPException
 from app.schemas.Wallet import WalletSchema
-from app.auth.two_factors.email_check import code_cmp
 
 # zon for checking enail format
 # argon2 for hash password and verify the hash 
