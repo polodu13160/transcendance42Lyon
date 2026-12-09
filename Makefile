@@ -3,6 +3,10 @@ COMPOSE = docker compose -f docker-compose.yml
 all:
 	$(COMPOSE) up -d --build
 
+.PHONY: dev
+dev:
+	docker compose -f docker-compose.dev.yml up -d --build
+
 backup:
 	$(COMPOSE) exec backup ./backup-scripts/backup-instant.sh
 

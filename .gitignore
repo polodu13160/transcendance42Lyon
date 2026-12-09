@@ -55,5 +55,6 @@ backend/../apiDb.odt
 # BDD
 
 bdd/srcs/secrets/
+bdd/server/srcs/secrets/
 bdd/server/srcs/data
 backups/

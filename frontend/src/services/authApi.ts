@@ -7,7 +7,7 @@ export async function login(username: string, password: string): Promise<UserAut
     loginFormated.append("username", username)
     loginFormated.append("password", password)
 
-    const response = await fetch("http://localhost:8000/api/v1/auth/login",  {
+    const response = await fetch("/api/v1/auth/login",  {
         method: "POST",
         headers: {
             "Content-Type" : "application/x-www-form-urlencoded"
@@ -27,7 +27,7 @@ export async function login(username: string, password: string): Promise<UserAut
 export async function register(registerInfo: RegisterRequest): Promise<UserAuth> {
 
     
-    const response = await fetch("http://localhost:8000/api/v1/auth/register",  {
+    const response = await fetch("/api/v1/auth/register",  {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
@@ -46,7 +46,7 @@ export async function register(registerInfo: RegisterRequest): Promise<UserAuth>
 
 export async function verifyAuth(token: string): Promise<UserAuth> {
 
-    const response = await fetch("http://localhost:8000/api/v1/auth/verif-token", {
+    const response = await fetch("/api/v1/auth/verif-token", {
         
         method: "GET",
         headers: {

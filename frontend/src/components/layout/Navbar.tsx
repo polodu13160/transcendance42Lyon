@@ -23,7 +23,7 @@ export default function NavBar(props: NavBarProps) {
                 <MobileNavBar
                     onOpenLogin={props.onOpenLogin}
                     onOpenSignup={props.onOpenSignup}
-                    isAuth={props.isAuth}
+                    // isAuth={props.isAuth}
                 />
             </div>
         </>
