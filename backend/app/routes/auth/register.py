@@ -10,6 +10,8 @@ from fastapi import HTTPException
 from app.models import Users
 from sqlalchemy.exc import IntegrityError
 from app.auth.auth import create_user
+from app.auth.two_factors.email_check import send_verification_mail
+from starlette.requests import Request
 
 
 # async def fetch_data(session, url):
@@ -67,13 +69,12 @@ Creates a new user account and returns a Bearer access token and user profile.
 > **Warning:** `nick_name`, `user_email`, and `id_wallet` must be unique (returns `409 Conflict` if already taken). Returns `403 Forbidden` if already authenticated.
 """,
 )
-def register(body: UserRegister, db: Annotated[Session, Depends(get_db)]): 
+def register(body: UserRegister, db: Annotated[Session, Depends(get_db)], request: Request): 
     try:
         # recuperer id wallet crypto 
         user, token = create_user(db, body.first_name, body.last_name,
                                   body.nick_name, body.user_email,
                                   body.password)
-        
     except IntegrityError as i:
         error_msg = str(i.orig).lower()
         print("DEBUG INTEGRITY ERROR:", error_msg)
@@ -87,5 +88,6 @@ def register(body: UserRegister, db: Annotated[Session, Depends(get_db)]):
         raise HTTPException(
             status_code=409,
             detail=msg)
-    return UserAuth(user=user, access_token=token, token_type="bearer")
+    send_verification_mail(db, user)
+    return UserAuth(user=user, access_token=token, token_type="bearer") # Le front doit rediriger vers verify_mail
 

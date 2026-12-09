@@ -13,15 +13,17 @@ from app.models import Users, UserSession
 
 SESSION_TTL = timedelta(days=1)
 
-def create_session(user_id: int, db : Session) -> str:
-    token = secrets.token_urlsafe(32) 
-    db.add(UserSession(
-        token_hash = hashlib.sha256(token.encode()).hexdigest(),
-        user_id = user_id,
-        expires_at = datetime.now(timezone.utc) + SESSION_TTL,
-    ))
-    db.commit()
-    return token
+def create_session(user: Users, db : Session) -> str | None:
+    if user.is_email_verified == True:
+        token = secrets.token_urlsafe(32) 
+        db.add(UserSession(
+            token_hash = hashlib.sha256(token.encode()).hexdigest(),
+            user_id = user.user_id,
+            expires_at = datetime.now(timezone.utc) + SESSION_TTL,
+        ))
+        db.commit()
+        return token
+    return None
 
 def get_user_from_token(token: str, db: Session)-> Users | None:
     sess = db.scalars(

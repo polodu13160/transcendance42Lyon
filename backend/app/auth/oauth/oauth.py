@@ -44,7 +44,6 @@ oauth.register( # Register the remote application
         "/login/github",
         dependencies=[Depends(check_auth)],
         summary="Authenticate user and get access token",
-        # response_model=UserAuth,
         description="",
 )
 async def login_github(request: Request): # Génère un State, le stock dans un cookie de session et repond par une redirection.

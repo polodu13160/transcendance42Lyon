@@ -12,6 +12,7 @@ from app.core.env import URL_CRYPTO, PORT_CRYPTO
 import requests
 from fastapi import HTTPException
 from app.schemas.Wallet import WalletSchema
+from app.auth.two_factors.email_check import code_cmp
 
 # zon for checking enail format
 # argon2 for hash password and verify the hash 
@@ -56,9 +57,8 @@ def create_user(db: Session, firstname : str, lastname : str, nickname : str, em
     new_user.key_private_wallet = wallet.private_key
     db.add(new_user)
     db.commit()
-    print(f"An new user has been created !")
-    token = create_session(new_user.id_user, db)
-    return new_user, token
+    print(f"An new user has been created ! Please activate your account !")
+    return new_user, None
 
 def oauth_login(email: str, login: str, name: str | None) -> tuple[Users, str]:
     with SessionLocal() as db:
@@ -74,9 +74,6 @@ def oauth_login(email: str, login: str, name: str | None) -> tuple[Users, str]:
             db.refresh(user)
     return user, token
 
-# def verify_email()-> bool: # Implement email verification ? 
-#     return True
-
 def mailAuth(mail: str, password: str, db : Session) ->tuple[Users, str]:
     ph = PasswordHasher()
     user = None
@@ -85,9 +82,11 @@ def mailAuth(mail: str, password: str, db : Session) ->tuple[Users, str]:
         select(Users).where(Users.user_email == mail)
     )
     if user is None:
-        raise (VerifyMismatchError())  
-    ph.verify(user.password_hash, password) 
-    token = create_session(user.id_user, db)
+        raise (VerifyMismatchError())
+    elif user.is_email_verified == True:
+        ph.verify(user.password_hash, password)
+
+        token = create_session(user.id_user, db)
     return user, token
     
 def nicknameAuth(nickname: str, password: str, db:Session) ->tuple[Users, str]:
@@ -99,10 +98,7 @@ def nicknameAuth(nickname: str, password: str, db:Session) ->tuple[Users, str]:
     )
     if user is None:
         raise(VerifyMismatchError())   
-    ph.verify(user.password_hash, password) 
+    ph.verify(user.password_hash, password)
+    # if code_cmp()
     token = create_session(user.id_user, db)
     return user, token
-    
-# def logout(token: )
-
-     
