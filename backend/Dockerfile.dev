@@ -1,0 +1,22 @@
+FROM astral/uv:python3.12-bookworm-slim
+
+
+RUN mkdir -p /.venv
+
+ENV PYTHONUNBUFFERED=1 \
+    UV_COMPILE_BYTECODE=1 \
+    UV_LINK_MODE=copy \ 
+    UV_PROJECT_ENVIRONMENT=/.venv
+
+
+# On copy le code
+# COPY alembic.ini main.py events.py ./
+# COPY /app ./app/
+# COPY /alembic ./alembic/
+
+# On crée un utilisateur pour que le container ne soit pas lancé en non-root
+
+EXPOSE 8000
+WORKDIR /backend
+
+CMD ["uv", "run", "fastapi", "dev", "--host", "0.0.0.0", "--port", "8000"]

@@ -86,6 +86,7 @@ app.include_router(router=routerHealth, tags=["health"])
 app.include_router(router=routerCollections, prefix=prefix, tags=["collection"])
 app.include_router(router=routerMarkets, prefix=prefix ,tags=["market"])
 
+
 app.add_middleware(SessionMiddleware, secret_key=os.environ["SESSION_SECRET"], session_cookie="oauth_state")
 app.include_router(routerOAuth)
 
