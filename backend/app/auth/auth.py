@@ -83,11 +83,10 @@ def mailAuth(mail: str, password: str, db : Session) ->tuple[Users, str]:
     )
     if user is None:
         raise (VerifyMismatchError())
-    elif user.is_email_verified == True:
-        ph.verify(user.password_hash, password)
-
-        token = create_session(user.id_user, db)
-    return user, token
+    ph.verify(user.password_hash, password)
+    # token = create_session(user.id_user, db)
+    # return user, token
+    return user, None
     
 def nicknameAuth(nickname: str, password: str, db:Session) ->tuple[Users, str]:
     ph = PasswordHasher()
@@ -99,6 +98,6 @@ def nicknameAuth(nickname: str, password: str, db:Session) ->tuple[Users, str]:
     if user is None:
         raise(VerifyMismatchError())   
     ph.verify(user.password_hash, password)
-    # if code_cmp()
-    token = create_session(user.id_user, db)
-    return user, token
+    # token = create_session(user.id_user, db)
+    # return user, token
+    return user, None
