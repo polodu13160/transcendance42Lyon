@@ -30,7 +30,7 @@ services:
         ]
       interval: 30s
       timeout: 5s
-      start_period: 30s
+      start_period: 400s
       retries: 3
     restart: unless-stopped
 
@@ -41,6 +41,7 @@ services:
       #do not touch the user name for the moment otherwise no database already made
       POSTGRES_PASSWORD_FILE: /run/secrets/pg_pass
       POSTGRES_USER: user
+      POSTGRES_DB: principal_db
     secrets:
       - pg_pass
     volumes:
@@ -50,12 +51,13 @@ services:
       - backend
       - monitoring
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d postgres"]
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 30s
       timeout: 5s
       start_period: 60s
       retries: 3
     restart: unless-stopped
+
 
   backup:
     image: postgres:14-alpine@sha256:e7d9e6aac7fe3232f7661da103aebc0ce38b04105b46af5e9edd5ef6bc343f20
@@ -82,6 +84,7 @@ services:
       db:
         condition: service_healthy
     restart: unless-stopped
+    profiles: ["monitoring"]
 
   # Vite watches the source files shared from the host (including Docker Desktop).
   frontend-dev:
@@ -103,6 +106,7 @@ services:
       start_period: 120s
       retries: 3
     restart: unless-stopped
+
 
   nginx:
     container_name: nginx
@@ -126,6 +130,7 @@ services:
       start_period: 20s
       retries: 3
     restart: unless-stopped
+
 
   blockchain:
     container_name: blockchain
@@ -168,6 +173,7 @@ services:
       start_period: 20s
       retries: 3
     restart: unless-stopped
+    profiles: ["monitoring"]
 
   grafana:
     image: grafana/grafana:13.2-slim@sha256:51b67c3d350a27fc7a05ed958984522e367fe4764582ecdd5706a20e369fdac8
@@ -194,6 +200,7 @@ services:
       start_period: 20s
       retries: 3
     restart: unless-stopped
+    profiles: ["monitoring"]
 
   gatus:
     image: twinproduction/gatus:v5.38.0@sha256:085ed63da963728965d00a3c78aa6167e3bf135218485b893201758e079e8415
@@ -208,6 +215,7 @@ services:
     networks:
       - monitoring
     restart: unless-stopped
+    profiles: ["monitoring"]
 
   alertmanager:
     image: prom/alertmanager:v0.35.0@sha256:e638797febd034838eca8b98cdbd46f951e9bf7f178777aa8669167406a9946c
@@ -225,6 +233,7 @@ services:
       start_period: 20s
       retries: 3
     restart: unless-stopped
+    profiles: ["monitoring"]
 
 # ----------------- EXPORTER --------------------
   node_exporter:
@@ -234,6 +243,7 @@ services:
     networks:
       - monitoring
     restart: unless-stopped
+    profiles: ["monitoring"]
 
   cadvisor:
     image: gcr.io/cadvisor/cadvisor:v0.54.1@sha256:bc8acf1ad463294f25f3ad34262bc524cb9ec8401d1442953045d59fb8e9119a
@@ -261,6 +271,7 @@ services:
       start_period: 400s
       retries: 3
     restart: unless-stopped
+    profiles: ["monitoring"]
 
   postgres-exporter:
     image: prometheuscommunity/postgres-exporter:v0.21.1@sha256:3b8e05a84282cd1199ad2fb6c66f362738bf4c68c1547d8f4226a34a7dd6d8d7
@@ -277,6 +288,7 @@ services:
     networks:
       - monitoring
     restart: unless-stopped
+    profiles: ["monitoring"]
 
   nginx-exporter:
     image: nginx/nginx-prometheus-exporter:1.5.1@sha256:9f6d963bb2b19d706d401cc3e2c3ea8de2f1c471b96a2156ca45e76f650b1625
@@ -288,6 +300,7 @@ services:
     networks:
       - monitoring
     restart: unless-stopped
+    profiles: ["monitoring"]
 
 # ---------------- TEST --------------
   # crashy:
