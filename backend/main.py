@@ -12,17 +12,12 @@ from app.routes import routerAuth, routerCollections, routerMarkets, routerPacks
 from app.routes.utils import routerUtils
 from app.routes.health import routerHealth
 # from app.routes.collections import routerCollection
+from sqlalchemy import inspect
 from app.models import Cards
 from sqlalchemy import select
 from app.schemas.colors import Colors
 from fastapi.middleware.cors import CORSMiddleware
 from events import check_market
-
-list_cards: list[Cards]
-list_gold: list[Cards]
-list_purple: list[Cards]
-list_blue: list[Cards]
-
 from starlette.middleware.sessions import SessionMiddleware
 import os
 
@@ -32,6 +27,7 @@ async def lifespan(app: FastAPI):
     try:
         if not database_exists(engine.url):
             create_database(engine.url)
+        if not (inspect(engine).has_table("cards", "public")):
             print("Bdd created success")
             subprocess.run(["uv", "run", "alembic", "upgrade", "head"], 
                            check=True)
