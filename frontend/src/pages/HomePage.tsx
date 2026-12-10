@@ -1,6 +1,7 @@
 import { useState } from "react"
 import type { CollectionCard } from "../types/card";
 import { motion } from "motion/react"
+import type { PackAvailability } from "@/types/pack";
 
 import "../features/boosters/boosterStyle.css"
 
@@ -31,6 +32,7 @@ export default function HomePage() {
     const [buttonState, setButtonState] = useState(false) 
     const [incrementPacks, setIncrementPack] = useState(0)    
     const [boosterCards, setBoosterCards] = useState<CollectionCard[]>([]);
+    const [packAvailability, setPackAvailability] = useState<PackAvailability | null>(null);
 
     function handleBoosterState() {
 
