@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { BrowserRouter, Routes, Route } from "react-router";
 
 // Pages
@@ -16,9 +16,13 @@ import LeaderboardPage from "../pages/LeaderboardPage"
 import NavBar from "../components/layout/Navbar";
 import Modal from "../components/ui/Modal";
 
+import type { User, UserAuth } from "@/types/auth";
+
 // Auth
 import LoginForm from "../features/auth/LoginForm";
 import RegisterForm from "../features/auth/RegisterForm";
+
+import { verifyAuth } from "@/services/authApi";
 
 // Types
 type ModalType = "login" | "signup" | null;
@@ -26,10 +30,44 @@ type ModalType = "login" | "signup" | null;
 export default function App() {
 
     const [activeModal, setActiveModal] = useState<ModalType>(null);
+    const [currentUser, setCurrentUser] = useState<User | null>(null)
+    const [isCheckingAuth, setIsCheckingAuth] = useState(true);
 
     function closeModal(): void {
         setActiveModal(null);
     }
+
+    function handleAuth(auth: UserAuth): void {
+        if (!auth.access_token)
+            return
+        localStorage.setItem("access_token", auth.access_token)
+        setCurrentUser(auth.user)
+        closeModal()
+    }
+
+
+    useEffect(() => {
+        async function checkSavedToken() {
+            const token = localStorage.getItem("access_token");
+
+            if (!token) {
+                setIsCheckingAuth(false);
+                return;
+            }
+
+            try {
+                const result = await verifyAuth(token);
+                setCurrentUser(result.user);
+            } catch {
+                localStorage.removeItem("access_token");
+                setCurrentUser(null);
+            } finally {
+                setIsCheckingAuth(false);
+            }
+        }
+
+        checkSavedToken();
+    }, []);
 
     return (
         <BrowserRouter>
@@ -39,13 +77,14 @@ export default function App() {
                     <NavBar
                         onOpenLogin={() => setActiveModal("login")}
                         onOpenSignup={() => setActiveModal("signup")}
+                        isAuth={currentUser !== null}
                     />
 
                     {activeModal !== null && (
                         <Modal onClose={closeModal}>
 
                             {activeModal === "login" && (
-                                <LoginForm onOpenSignup={() => setActiveModal("signup")} />
+                                <LoginForm onOpenSignup={() => setActiveModal("signup")} onAuthSucces={handleAuth} />
                             )}
 
                             {activeModal === "signup" && (
