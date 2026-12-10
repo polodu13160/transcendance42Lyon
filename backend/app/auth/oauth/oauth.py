@@ -80,4 +80,4 @@ async def github_callback(request: Request):
     except Exception:
         traceback.print_exc()
         raise
-    return UserAuth(user=user, acces_token=session_token, token_type="bearer")
+    return UserAuth(user=user, access_token=session_token, token_type="bearer")

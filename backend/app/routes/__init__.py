@@ -3,10 +3,10 @@ import app.routes.auth.logout
 import app.routes.auth.login
 import app.routes.auth.register
 import app.routes.auth.verify_token
-import app.routes.auth.email_check
-import app.routes.auth.resend_mail
-import app.routes.auth.two_factors
-import app.routes.auth.resend_2FA
+# import app.routes.auth.email_check
+# import app.routes.auth.resend_mail
+# import app.routes.auth.two_factors
+# import app.routes.auth.resend_2FA
 
 from app.routes.collections.collections import routerCollections
 import app.routes.collections.completed_franchises
