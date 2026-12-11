@@ -96,7 +96,7 @@ export default function App() {
 
                     <main className="min-w-0 flex-1">
                         <Routes>
-                            <Route path="/" element={<HomePage />} />
+                            <Route path="/" element={<HomePage currentUser={currentUser} isCheckingAuth={isCheckingAuth} />} />
                             <Route path="/collection" element={<CollectionPage />} />
                             <Route path="/market" element={<MarketPage />} />
                             <Route path="/browse-all" element={<Browse />} />

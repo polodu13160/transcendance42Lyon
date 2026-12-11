@@ -1,4 +1,4 @@
-import type { PackAvailability } from "@/types/pack";
+import type {PackAvailability} from "@/types/pack";
 
 export async function checkPackAvailability(token: string): Promise<PackAvailability> {
 
@@ -14,8 +14,5 @@ export async function checkPackAvailability(token: string): Promise<PackAvailabi
         throw new Error(`Reponse status : ${response.status}`)
     }
 
-    const data : PackAvailability = await response.json()
-
-    return data
-
+    return await response.json()
 }

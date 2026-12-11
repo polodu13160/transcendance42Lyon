@@ -129,6 +129,8 @@ services:
       dockerfile: Dockerfile
     env_file:
       - ./blockchain/backend/.env
+    ports:
+      - 127.0.0.1:4242:4242
     networks:
       - backend
 

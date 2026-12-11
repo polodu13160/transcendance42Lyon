@@ -1,4 +1,4 @@
-import { useState } from "react"
+import {useEffect, useState} from "react"
 import type { CollectionCard } from "../types/card";
 import { motion } from "motion/react"
 import type { PackAvailability } from "@/types/pack";
@@ -9,6 +9,8 @@ import cardsData from "../../test_data/cardsData.json";
 import BoosterOpening from "@/features/boosters/BoosterOpening";
 import boosterImg from "../assets/Booster.svg"
 import CardsResult from "@/features/cards/CardsResult";
+import type {User} from "@/types/auth.ts";
+import {checkPackAvailability} from "@/services/packApi.ts";
 
 const cards = cardsData as CollectionCard[];
 
@@ -26,13 +28,71 @@ const disabledButtonClass = "text-muted bg-accent-surface/40 border border-accen
 const boosterAnimated = "scale-120 m-5 booster-shake brightness-50"
 const boosterWait = "scale-120 m-5"
 
-export default function HomePage() {
+interface HomePageProps {
+    currentUser : User | null
+    isCheckingAuth: boolean
+}
+
+export default function HomePage({currentUser, isCheckingAuth}: HomePageProps) {
 
     const [boosterState, setBoosterState] = useState<BoosterTiming>("idle")
     const [buttonState, setButtonState] = useState(false) 
     const [incrementPacks, setIncrementPack] = useState(0)    
     const [boosterCards, setBoosterCards] = useState<CollectionCard[]>([]);
     const [packAvailability, setPackAvailability] = useState<PackAvailability | null>(null);
+    const [packTiming, setPackTiming] = useState<number | null>(null);
+    const [errorPackAvailability, setErrorPackAvailability] = useState<boolean>(false)
+
+    useEffect(() => {
+        async function checkPack() {
+
+            setButtonState(false)
+
+            if (isCheckingAuth || !currentUser) {
+                console.log("not logged !!!")
+                setPackAvailability(null)
+                setPackTiming(null)
+                return
+            }
+            const token = localStorage.getItem("access_token")
+            if (!token)
+                return
+            try {
+                const result = await checkPackAvailability(token)
+
+                setPackAvailability(result)
+
+                if (result?.get_free_pack) {
+                    setPackTiming(0);
+                    return;
+                }
+
+                const splitResult: string[] = result.date_new_pack.split(", ")
+                const splitParts = splitResult[1].split(":")
+                const splitDate = splitResult[0].split("/")
+
+                const packStamp = Date.UTC(
+                    Number(splitDate[2]),
+                    Number(splitDate[1]) - 1,
+                    Number(splitDate[0]),
+                    Number(splitParts[0]),
+                    Number(splitParts[1]),
+                    Number(splitParts[2])
+                )
+
+                const remainingSecond = Math.max(0, Math.ceil((packStamp - Date.now()) / 1000))
+                setPackTiming(remainingSecond)
+                console.log(`Date remaining = ${remainingSecond}`)
+
+            } catch {
+                setPackTiming(null)
+                setPackAvailability(null)
+                setErrorPackAvailability(true)
+                return;
+            }
+        }
+        checkPack();
+    }, [isCheckingAuth, currentUser])
 
     function handleBoosterState() {
 
