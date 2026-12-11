@@ -6,10 +6,16 @@
 # 4.Team Information
 ## Assigned roles
 ## member's responsabilities
+PO: karamire
+PM: jpiquet
+Tech Lead: pde-petr
+Developers: gaducurt, lpaysant
 # 5.Project Management
 ## How did we organize work?
 ## Management Tools
+Trello,
 ## Communication Tools
+Discord channel
 # 6.Technical Stack
 ## Frontend technologies and framework used
 ## Backend technologies and framework used
@@ -32,5 +38,5 @@
 ## Which member worked on which module
 # 10.Individual Contributions
 ## Detailed breakdown of each member's contribution to this project
-## Specific features, modulesm or components implemented by each person
+## Specific features, modules or components implemented by each person
 ## Any challenges faced and how they were overcome
