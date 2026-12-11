@@ -4,7 +4,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Annotated
 from fastapi import Depends
 from sqlalchemy.orm import Session
-
+from app.models.base import get_db
 
 from sqlalchemy import select
 
@@ -25,7 +25,8 @@ def create_session(user: Users, db : Session) -> str | None:
         return token
     return None
 
-def get_user_from_token(token: str, db: Session)-> Users | None:
+# def get_user_from_token(token: str, db: Session)-> Users | None:
+def get_user_from_token(token: str, db: Annotated[Session, Depends(get_db)])-> Users | None:
     sess = db.scalars(
         select(UserSession).where(UserSession.token_hash == hashlib.sha256(token.encode()).hexdigest())
     ).first()

@@ -12,7 +12,7 @@ load_dotenv()
 
 CODE_TTL = timedelta(minutes=5)
 
-app = FastAPI()
+# app = FastAPI()
 
 conf = ConnectionConfig(
         MAIL_USERNAME=os.getenv("EMAIL_USER"),
