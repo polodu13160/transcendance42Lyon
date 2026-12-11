@@ -39,8 +39,12 @@ export default function HomePage({currentUser, isCheckingAuth}: HomePageProps) {
     const [buttonState, setButtonState] = useState(false) 
     const [incrementPacks, setIncrementPack] = useState(0)    
     const [boosterCards, setBoosterCards] = useState<CollectionCard[]>([]);
+
+    // Gestion de la dispo
+
     const [packAvailability, setPackAvailability] = useState<PackAvailability | null>(null);
     const [packTiming, setPackTiming] = useState<number | null>(null);
+    const [packDeadline, setPackDeadline] = useState<number | null>(null);
     const [errorPackAvailability, setErrorPackAvailability] = useState<boolean>(false)
 
     useEffect(() => {
@@ -49,7 +53,7 @@ export default function HomePage({currentUser, isCheckingAuth}: HomePageProps) {
             setButtonState(false)
 
             if (isCheckingAuth || !currentUser) {
-                console.log("not logged !!!")
+                console.log(`not logged !!! : ${isCheckingAuth} ${currentUser}`);
                 setPackAvailability(null)
                 setPackTiming(null)
                 return
@@ -61,6 +65,8 @@ export default function HomePage({currentUser, isCheckingAuth}: HomePageProps) {
                 const result = await checkPackAvailability(token)
 
                 setPackAvailability(result)
+
+                // console.log("Réponse disponibilité :", result)
 
                 if (result?.get_free_pack) {
                     setPackTiming(0);
@@ -80,6 +86,8 @@ export default function HomePage({currentUser, isCheckingAuth}: HomePageProps) {
                     Number(splitParts[2])
                 )
 
+                setPackDeadline(packStamp)
+
                 const remainingSecond = Math.max(0, Math.ceil((packStamp - Date.now()) / 1000))
                 setPackTiming(remainingSecond)
                 console.log(`Date remaining = ${remainingSecond}`)
@@ -93,6 +101,21 @@ export default function HomePage({currentUser, isCheckingAuth}: HomePageProps) {
         }
         checkPack();
     }, [isCheckingAuth, currentUser])
+
+
+
+    useEffect(() => {
+
+        if (!packDeadline) {
+            setErrorPackAvailability(true);
+            return;
+        }
+
+        const remainingSecond = Math.max(0, Math.ceil((packDeadline - Date.now()) / 1000))
+        setPackTiming(remainingSecond)
+        console.log(`Date remaining = ${remainingSecond}`)
+
+    })
 
     function handleBoosterState() {
 
@@ -162,7 +185,10 @@ export default function HomePage({currentUser, isCheckingAuth}: HomePageProps) {
 
             <div className="relative z-10 flex flex-col items-center gap-3 text-center">
 
-                <button disabled={buttonState} onClick={boosterState === "resume" ? showNewPack : handleBoosterState} className={buttonState ? disabledButtonClass : enabledButtonClass} >{boosterState === "resume" ? "Open another booster" : "Open a booster"}</button>
+                <button disabled={buttonState} onClick={boosterState === "resume" ? showNewPack : handleBoosterState}
+                        className={buttonState ? disabledButtonClass : enabledButtonClass}>
+                    {boosterState === "resume" ? "Open another booster" : (packAvailability?.get_free_pack ? "Open Booster" : "Dont")}
+                </button>
             </div>
         </div>
     )
