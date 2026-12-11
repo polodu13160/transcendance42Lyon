@@ -39,37 +39,39 @@ export default function HomePage({currentUser, isCheckingAuth}: HomePageProps) {
     const [buttonState, setButtonState] = useState(false) 
     const [incrementPacks, setIncrementPack] = useState(0)    
     const [boosterCards, setBoosterCards] = useState<CollectionCard[]>([]);
-
-    // Gestion de la dispo
-
     const [packAvailability, setPackAvailability] = useState<PackAvailability | null>(null);
     const [packTiming, setPackTiming] = useState<number | null>(null);
     const [packDeadline, setPackDeadline] = useState<number | null>(null);
     const [errorPackAvailability, setErrorPackAvailability] = useState<boolean>(false)
+    const [packRefreshCount, setPackRefreshCount] = useState<number>(0);
+
 
     useEffect(() => {
-        async function checkPack() {
+        let cancelled = false;
 
-            setButtonState(false)
+        async function checkPack() {
 
             if (isCheckingAuth || !currentUser) {
                 console.log(`not logged !!! : ${isCheckingAuth} ${currentUser}`);
-                setPackAvailability(null)
-                setPackTiming(null)
                 return
             }
             const token = localStorage.getItem("access_token")
-            if (!token)
+            if (!token) {
                 return
+            }
             try {
                 const result = await checkPackAvailability(token)
 
-                setPackAvailability(result)
+                if (cancelled) return
 
-                // console.log("Réponse disponibilité :", result)
+                setPackAvailability(result)
+                setErrorPackAvailability(false)
+
+                console.log("Réponse disponibilité :", result)
 
                 if (result?.get_free_pack) {
                     setPackTiming(0);
+                    setPackDeadline(null)
                     return;
                 }
 
@@ -87,38 +89,52 @@ export default function HomePage({currentUser, isCheckingAuth}: HomePageProps) {
                 )
 
                 setPackDeadline(packStamp)
-
                 const remainingSecond = Math.max(0, Math.ceil((packStamp - Date.now()) / 1000))
                 setPackTiming(remainingSecond)
                 console.log(`Date remaining = ${remainingSecond}`)
 
             } catch {
+                if (cancelled) return
                 setPackTiming(null)
                 setPackAvailability(null)
                 setErrorPackAvailability(true)
+                setPackDeadline(null)
                 return;
             }
         }
+
         checkPack();
-    }, [isCheckingAuth, currentUser])
 
-
+        return () => {
+            cancelled = true;
+        };
+    }, [currentUser, isCheckingAuth, packRefreshCount])
 
     useEffect(() => {
-
-        if (!packDeadline) {
-            setErrorPackAvailability(true);
+        if (packDeadline === null || isCheckingAuth || !currentUser) {
             return;
         }
 
-        const remainingSecond = Math.max(0, Math.ceil((packDeadline - Date.now()) / 1000))
-        setPackTiming(remainingSecond)
-        console.log(`Date remaining = ${remainingSecond}`)
+        const interval = setInterval(() => {
+            const remainingSecond = Math.max(0, Math.ceil((packDeadline - Date.now()) / 1000))
+            setPackTiming(remainingSecond)
 
-    })
+            if (remainingSecond === 0) {
+                clearInterval(interval)
+                setPackRefreshCount(previous => previous + 1)
+            }
+        }, 1000)
+
+        return () => clearInterval(interval)
+    }, [packDeadline, isCheckingAuth, currentUser])
+
+
+    // RANDOM
 
     function handleBoosterState() {
 
+        if (isButtonDisabled)
+            return;
         if (boosterState === "idle") {
             setBoosterState("opening")
             setButtonState((prevState) => !prevState)
@@ -149,6 +165,52 @@ export default function HomePage({currentUser, isCheckingAuth}: HomePageProps) {
             return boosterAnimated
     }
 
+
+    // FONCTIONS RENDU BOUTON]
+
+    function timeToText(): string {
+        const currentTiming = packTiming;
+        if (currentTiming === null)
+            return ""
+        if (currentTiming > 59) {
+            const m = Math.floor(currentTiming / 60)
+            const s = currentTiming % 60
+            return `${m}:${String(s).padStart(2, "0")}`
+        } else {
+            return `${currentTiming}`
+        }
+    }
+
+    function buttonTextInformation() : string {
+
+        if (isCheckingAuth) {
+            return "Connexion ..."
+        }
+        if (!currentUser) {
+            return "Please log in!"
+        }
+        if (errorPackAvailability) {
+            return "error pack"
+        }
+        if (packAvailability === null) {
+            return "checking pack .."
+        }
+        if (boosterState === "opening") {
+            return "opening"
+        }
+        if (!packAvailability.get_free_pack) {
+            return timeToText()
+        }
+        if (boosterState === "idle") {
+            return "Open Booster"
+        }
+        if (boosterState === "resume") {
+            return "Open another Booster"
+        }
+        return "Open Booster"
+    }
+    // RENDU DE LA PAGE
+
     function renderHomePage() {
 
         if (boosterState === "revealed") {
@@ -176,6 +238,18 @@ export default function HomePage({currentUser, isCheckingAuth}: HomePageProps) {
         }
     }
 
+    // RETURN
+    const isButtonDisabled = isCheckingAuth || !currentUser || !packAvailability || !packAvailability?.get_free_pack || boosterState === "opening" || boosterState === "revealed" || errorPackAvailability
+
+    console.log({
+        isCheckingAuth,
+        hasUser: Boolean(currentUser),
+        freePack: packAvailability?.get_free_pack,
+        errorPackAvailability,
+        boosterState,
+        isButtonDisabled,
+    })
+
     return (
         <div className={`home-page relative flex min-h-dvh flex-col items-center gap-6 overflow-visible px-4 pt-[calc(env(safe-area-inset-top)+2rem)] pb-[calc(env(safe-area-inset-bottom)+5.5rem)] md:p-8 ${boosterState === "resume" ? "home-results justify-center" : "justify-center overscroll-none"}`}>
 
@@ -185,9 +259,9 @@ export default function HomePage({currentUser, isCheckingAuth}: HomePageProps) {
 
             <div className="relative z-10 flex flex-col items-center gap-3 text-center">
 
-                <button disabled={buttonState} onClick={boosterState === "resume" ? showNewPack : handleBoosterState}
-                        className={buttonState ? disabledButtonClass : enabledButtonClass}>
-                    {boosterState === "resume" ? "Open another booster" : (packAvailability?.get_free_pack ? "Open Booster" : "Dont")}
+                <button disabled={isButtonDisabled} onClick={boosterState === "resume" ? showNewPack : handleBoosterState}
+                        className={isButtonDisabled ? disabledButtonClass : enabledButtonClass}>
+                    {buttonTextInformation()}
                 </button>
             </div>
         </div>
