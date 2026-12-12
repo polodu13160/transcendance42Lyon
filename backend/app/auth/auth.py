@@ -16,10 +16,6 @@ from app.schemas.Wallet import WalletSchema
 # zon for checking enail format
 # argon2 for hash password and verify the hash 
 
-
-
-
-
 def create_wallet_user():
     try:
         response = requests.post(
@@ -34,9 +30,6 @@ def create_wallet_user():
         address=json_response["address"],
         private_key=json_response["private_key"],
     )
-        
-
-
 
 def create_user(db: Session, firstname : str, lastname : str, nickname : str, email: str, password: str, is_email: bool=False)-> tuple [Users, str] | None:
     ph = PasswordHasher()
@@ -46,7 +39,7 @@ def create_user(db: Session, firstname : str, lastname : str, nickname : str, em
         first_name = firstname,
         nick_name = nickname,
         user_email = email,
-        password_hash = ph.hash(password),
+        password_hash = ph.hash(password) if password is not None else None,
         is_email_verified=is_email,
     )
     db.add(new_user)
@@ -59,28 +52,6 @@ def create_user(db: Session, firstname : str, lastname : str, nickname : str, em
     print(f"A new user has been created ! Please activate your account !")
     return new_user, None
 
-def create_user_oauth(db: Session, firstname : str, lastname : str, nickname : str, email: str, password: str, is_email: bool=False)-> tuple [Users, str] | None:
-    # ph = PasswordHasher()
-
-    new_user = Users(
-        last_name = lastname,
-        first_name = firstname,
-        nick_name = nickname,
-        user_email = email,
-        password_hash = None,
-        # password_hash = ph.hash(password),
-        is_email_verified=is_email,
-    )
-    db.add(new_user)
-    db.flush()
-    wallet = create_wallet_user()
-    new_user.address_wallet = wallet.address
-    new_user.key_private_wallet = wallet.private_key
-    db.add(new_user)
-    db.commit()
-    token = create_session(new_user,db)
-    return new_user, token
-
 def oauth_login(email: str, login: str, name: str | None) -> tuple[Users, str]:
     with SessionLocal() as db:
             user = db.scalar(
@@ -88,10 +59,11 @@ def oauth_login(email: str, login: str, name: str | None) -> tuple[Users, str]:
             )
             if user is None:
                 first, _, last = (name or login).partition(" ") 
-                user, token = create_user_oauth(db, first, last, login, email, None, True)
+                user, token = create_user(db, first, last, login, email, None, True)
             elif not user.is_email_verified:
                 raise HTTPException(status_code=403, detail="Error Email Is Not Verified")
             db.commit()
+            token = create_session(user, db)
             db.refresh(user)
     return user, token
 
@@ -105,8 +77,6 @@ def mailAuth(mail: str, password: str, db : Session) ->tuple[Users, str]:
     if user is None:
         raise (VerifyMismatchError())
     ph.verify(user.password_hash, password)
-    # token = create_session(user.id_user, db)
-    # return user, token
     return user, None
     
 def nicknameAuth(nickname: str, password: str, db:Session) ->tuple[Users, str]:
@@ -119,6 +89,4 @@ def nicknameAuth(nickname: str, password: str, db:Session) ->tuple[Users, str]:
     if user is None:
         raise(VerifyMismatchError())   
     ph.verify(user.password_hash, password)
-    # token = create_session(user.id_user, db)
-    # return user, token
     return user, None
