@@ -54,22 +54,22 @@ def create_user(db: Session, firstname : str, lastname : str, nickname : str, em
     new_user.key_private_wallet = wallet.private_key
     db.add(new_user)
     db.commit()
-    print(f"A new user has been created ! Please activate your account !")
+    # print(f"A new user has been created ! Please activate your account !")
     return new_user, None
 
-def oauth_login(email: str, login: str, name: str | None) -> tuple[Users, str]:
-    with SessionLocal() as db:
-            user = db.scalar(
-                select(Users).where(Users.user_email == email)
-            )
-            if user is None:
-                first, _, last = (name or login).partition(" ") 
-                user, token = create_user(db, first, last, login, email, None, True)
-            elif not user.is_email_verified:
-                raise HTTPException(status_code=403, detail="Error Email Is Not Verified")
-            db.commit()
-            token = create_session(user, db)
-            db.refresh(user)
+def oauth_login(db: Session, email: str, login: str, name: str | None) -> tuple[Users, str]:
+    # with SessionLocal() as db:
+    user = db.scalar(
+        select(Users).where(Users.user_email == email)
+    )
+    if user is None:
+        first, _, last = (name or login).partition(" ") 
+        user, token = create_user(db, first, last, login, email, None, True)
+    elif not user.is_email_verified:
+        raise HTTPException(status_code=403, detail="Error Email Is Not Verified")
+    db.commit()
+    token = create_session(user, db)
+    db.refresh(user)
     return user, token
 
 def mailAuth(mail: str, password: str, db : Session) ->tuple[Users, str]:
