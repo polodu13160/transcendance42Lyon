@@ -1,17 +1,26 @@
 COMPOSE = docker compose -f docker-compose.yml
+COMPOSE_DEV = docker compose -f docker-compose.dev.yml
+
+.PHONY: all dev dev_and_monitoring dev-stop dev-restart dev-logs backup restore up start stop down restart logs deleted-images deleted-container-volume
 
 all:
 	$(COMPOSE) up -d --build
 
-.PHONY: dev
 dev:
-	docker compose -f docker-compose.dev.yml up -d
+	$(COMPOSE_DEV) up -d --build
 
 dev_and_monitoring:
-	docker compose -f docker-compose.dev.yml --profile monitoring - up -d
+	$(COMPOSE_DEV) --profile monitoring up -d --build
 
 dev-stop:
-	docker compose -f docker-compose.dev.yml down
+	$(COMPOSE_DEV) --profile monitoring down --remove-orphans
+
+dev-restart:
+	$(MAKE) dev-stop
+	$(MAKE) dev
+
+dev-logs:
+	$(COMPOSE_DEV) --profile monitoring logs -f
 
 backup:
 	$(COMPOSE) exec backup ./backup-scripts/backup-instant.sh

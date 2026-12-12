@@ -2,7 +2,7 @@ import type { LeaderboardEntry } from "@/types/leaderboard"
 
 export async function getLeaderboard(tournamentType : number): Promise<LeaderboardEntry[]> {
     
-    const response = await fetch(`http://localhost:4242/api/leaderboard/${tournamentType}`)
+    const response = await fetch(`http://localhost:4242/api/leaderboard/alltime/${tournamentType}`)
 
     if (!response.ok) {
         throw new Error("Error leaderboard API")
