@@ -1,4 +1,4 @@
-import type {PackAvailability} from "@/types/pack";
+import type {PackAvailability, PackResponse} from "@/types/pack";
 
 export async function checkPackAvailability(token: string): Promise<PackAvailability> {
 
@@ -11,8 +11,25 @@ export async function checkPackAvailability(token: string): Promise<PackAvailabi
     })
 
     if (!response.ok) {
-        throw new Error(`Reponse status : ${response.status}`)
+        throw new Error(`Response status : ${response.status}`)
     }
 
     return await response.json()
+}
+
+export async function openFreePack(token: string): Promise<PackResponse> {
+
+    const response = await fetch("/api/v1/packs/free", {
+        method: "GET",
+
+        headers: {
+            Authorization: `Bearer ${token}`
+        },
+    })
+
+    if (!response.ok){
+        throw new Error(`Response status : ${response.status}`)
+    }
+
+    return await response.json();
 }

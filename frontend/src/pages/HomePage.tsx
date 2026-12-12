@@ -11,6 +11,7 @@ import boosterImg from "../assets/Booster.svg"
 import CardsResult from "@/features/cards/CardsResult";
 import type {User} from "@/types/auth.ts";
 import {checkPackAvailability} from "@/services/packApi.ts";
+import { openFreePack } from "@/services/packApi.ts";
 
 const cards = cardsData as CollectionCard[];
 
@@ -44,7 +45,39 @@ export default function HomePage({currentUser, isCheckingAuth}: HomePageProps) {
     const [packDeadline, setPackDeadline] = useState<number | null>(null);
     const [errorPackAvailability, setErrorPackAvailability] = useState<boolean>(false)
     const [packRefreshCount, setPackRefreshCount] = useState<number>(0);
+    const [isOpeningPack, setIsOpeningPack] = useState<boolean>(false);
 
+    function applyPackAvailability(result: PackAvailability): void {
+        setPackAvailability(result)
+        setErrorPackAvailability(false)
+
+        console.log("Réponse disponibilité :", result)
+
+        if (result?.get_free_pack) {
+            setPackTiming(0);
+            setPackDeadline(null)
+            return;
+        }
+
+        const splitResult: string[] = result.date_new_pack.split(", ")
+        const splitParts = splitResult[1].split(":")
+        const splitDate = splitResult[0].split("/")
+
+        const packStamp = Date.UTC(
+            Number(splitDate[2]),
+            Number(splitDate[1]) - 1,
+            Number(splitDate[0]),
+            Number(splitParts[0]),
+            Number(splitParts[1]),
+            Number(splitParts[2])
+        )
+
+        setPackDeadline(packStamp)
+        const remainingSecond = Math.max(0, Math.ceil((packStamp - Date.now()) / 1000))
+        setPackTiming(remainingSecond)
+        console.log(`Date remaining = ${remainingSecond}`)
+
+    }
 
     useEffect(() => {
         let cancelled = false;
@@ -61,37 +94,8 @@ export default function HomePage({currentUser, isCheckingAuth}: HomePageProps) {
             }
             try {
                 const result = await checkPackAvailability(token)
-
                 if (cancelled) return
-
-                setPackAvailability(result)
-                setErrorPackAvailability(false)
-
-                console.log("Réponse disponibilité :", result)
-
-                if (result?.get_free_pack) {
-                    setPackTiming(0);
-                    setPackDeadline(null)
-                    return;
-                }
-
-                const splitResult: string[] = result.date_new_pack.split(", ")
-                const splitParts = splitResult[1].split(":")
-                const splitDate = splitResult[0].split("/")
-
-                const packStamp = Date.UTC(
-                    Number(splitDate[2]),
-                    Number(splitDate[1]) - 1,
-                    Number(splitDate[0]),
-                    Number(splitParts[0]),
-                    Number(splitParts[1]),
-                    Number(splitParts[2])
-                )
-
-                setPackDeadline(packStamp)
-                const remainingSecond = Math.max(0, Math.ceil((packStamp - Date.now()) / 1000))
-                setPackTiming(remainingSecond)
-                console.log(`Date remaining = ${remainingSecond}`)
+                applyPackAvailability(result)
 
             } catch {
                 if (cancelled) return
@@ -238,8 +242,26 @@ export default function HomePage({currentUser, isCheckingAuth}: HomePageProps) {
         }
     }
 
+    async function handleOpenFreePack() {
+        if (isButtonDisabled)
+            return;
+        const token = localStorage.getItem("access_token")
+        if (!token) {
+            return
+        }
+        setIsOpeningPack(true);
+        try {
+            const result = await openFreePack(token)
+            applyPackAvailability(result.get)
+        } catch {
+            return;
+        } finally {
+            setIsOpeningPack(false);
+        }
+    }
+
     // RETURN
-    const isButtonDisabled = isCheckingAuth || !currentUser || !packAvailability || !packAvailability?.get_free_pack || boosterState === "opening" || boosterState === "revealed" || errorPackAvailability
+    const isButtonDisabled = isOpeningPack || isCheckingAuth || !currentUser || !packAvailability || !packAvailability?.get_free_pack || boosterState === "opening" || boosterState === "revealed" || errorPackAvailability
 
     console.log({
         isCheckingAuth,
@@ -259,7 +281,7 @@ export default function HomePage({currentUser, isCheckingAuth}: HomePageProps) {
 
             <div className="relative z-10 flex flex-col items-center gap-3 text-center">
 
-                <button disabled={isButtonDisabled} onClick={boosterState === "resume" ? showNewPack : handleBoosterState}
+                <button disabled={isButtonDisabled} onClick={boosterState === "resume" ? showNewPack : handleOpenFreePack}
                         className={isButtonDisabled ? disabledButtonClass : enabledButtonClass}>
                     {buttonTextInformation()}
                 </button>
