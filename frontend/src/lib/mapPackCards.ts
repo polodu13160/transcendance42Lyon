@@ -24,12 +24,12 @@ export function mapPackCards(entry: PackCards): CollectionCard {
         def_: entry.card.def_,
         name: entry.card.name,
         rating: 5,
-        resume: entry.card.description,
-        image: entry.card.covers_urls[1],
+        resume: entry.card.description ?? "",
+        image: entry.card.covers_urls[0],
         isShiny: entry.card_user.is_shiny,
         isGame: entry.card.game_type,
         rarity: handleCardRarity(entry.card.colors),
-        id: entry.card.id_card.toLocaleString()
+        id: String(entry.card.id_card)
     }
 }
 

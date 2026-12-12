@@ -12,7 +12,7 @@ import CardsResult from "@/features/cards/CardsResult";
 import type {User} from "@/types/auth.ts";
 import {checkPackAvailability} from "@/services/packApi.ts";
 import { openFreePack } from "@/services/packApi.ts";
-
+import {mapPackCards} from "@/lib/mapPackCards.ts";
 const cards = cardsData as CollectionCard[];
 
 function getRandomCards(): CollectionCard[] {
@@ -254,6 +254,10 @@ export default function HomePage({currentUser, isCheckingAuth}: HomePageProps) {
             const result = await openFreePack(token)
             console.log(result.pack)
             applyPackAvailability(result.get)
+            const cardTab: CollectionCard[]  = result.pack.map((card) => mapPackCards(card));
+            setBoosterCards(cardTab);
+            setBoosterState("revealed")
+
         } catch {
             return;
         } finally {
