@@ -10,6 +10,7 @@ from fastapi import HTTPException
 from app.models import Users
 from sqlalchemy.exc import IntegrityError
 from app.auth.auth import create_user
+from app.schemas.User import UserPost
 
 
 # async def fetch_data(session, url):
@@ -55,6 +56,7 @@ from app.auth.auth import create_user
     "/register",
     dependencies=[Depends(check_auth)],
     summary="Register a new user account",
+    response_model=UserPost,
     description="""
 Creates a new user account and returns a Bearer access token and user profile.
 
@@ -81,5 +83,5 @@ def register(body: UserRegister, db: Annotated[Session, Depends(get_db)]):
         raise HTTPException(
             status_code=409,
             detail=msg)
-    return UserAuth(user=user, access_token=token, token_type="bearer")
+    return UserPost(user)
 
