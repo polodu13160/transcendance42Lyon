@@ -16,7 +16,7 @@ type CardDisplayProps = GameCardProps & {
     responsive?: boolean;
 };
 
-export default function GameCard({ rarity, name, rating, image , resume, isShiny, isGame, className = "w-75", responsive = false }: CardDisplayProps) {
+export default function GameCard({ atk, def_, rarity, name, rating, image , resume, isShiny, isGame, className = "w-75", responsive = false }: CardDisplayProps) {
 
     const theme = cardThemes[rarity]
 
@@ -84,11 +84,11 @@ export default function GameCard({ rarity, name, rating, image , resume, isShiny
                             <div className="card-stats m-4 flex-1 flex flex-row justify-between items-center text-base font-bold text-white">
                                 <div className="border rounded-3xl p-2 flex flex-row gap-1 justify-center items-center">
                                     <GiBouncingSword className="text-white" />
-                                    <span>9000</span>
-                                </div>                                
+                                    <span>{atk}</span>
+                                </div>
                                 <div className="border rounded-3xl p-2 flex flex-row gap-1 justify-center items-center">
                                     <FaShieldAlt className="text-white" />
-                                    <span>7432</span>
+                                    <span>{def_}</span>
                                 </div>
                             </div>
                         </div>

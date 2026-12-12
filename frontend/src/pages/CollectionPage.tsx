@@ -10,7 +10,7 @@ import Pagination from "@/components/ui/Pagination";
 
 export default function CollectionPage() {
 
-    const cards = cardsData as CollectionCard[];
+    const cards = cardsData as unknown as CollectionCard[]
 
     const testCollection: CollectionEntry[] = cards.slice(0, 20).map((card) => ({
         card,
