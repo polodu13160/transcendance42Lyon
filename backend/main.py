@@ -53,6 +53,7 @@ Instrumentator(
 
 origins = [
 
+    "http://localhost:8000",
     "http://localhost:8080",
     "https://localhost:8080",
     "https://localhost:5173",
@@ -82,8 +83,7 @@ app.include_router(router=routerHealth, tags=["health"])
 app.include_router(router=routerCollections, prefix=prefix, tags=["collection"])
 app.include_router(router=routerMarkets, prefix=prefix ,tags=["market"])
 
-
-app.add_middleware(SessionMiddleware, secret_key=os.environ["SESSION_SECRET"], session_cookie="oauth_state")
+app.add_middleware(SessionMiddleware, secret_key=os.environ["SESSION_SECRET"], session_cookie="oauth_state", https_only=False)
 app.include_router(routerOAuth)
 
 
