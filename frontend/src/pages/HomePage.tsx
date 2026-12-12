@@ -5,7 +5,7 @@ import type { PackAvailability } from "@/types/pack";
 
 import "../features/boosters/boosterStyle.css"
 
-import cardsData from "../../test_data/cardsData.json";
+
 import BoosterOpening from "@/features/boosters/BoosterOpening";
 import boosterImg from "../assets/Booster.svg"
 import CardsResult from "@/features/cards/CardsResult";
@@ -13,13 +13,8 @@ import type {User} from "@/types/auth.ts";
 import {checkPackAvailability} from "@/services/packApi.ts";
 import { openFreePack } from "@/services/packApi.ts";
 import {mapPackCards} from "@/lib/mapPackCards.ts";
-const cards = cardsData as CollectionCard[];
 
-function getRandomCards(): CollectionCard[] {
-    return [...cards]
-        .sort(() => Math.random() - 0.5)
-        .slice(0, 5);
-}
+
 
 export type BoosterTiming = "idle" | "opening" | "revealed" | "resume"
 
@@ -37,8 +32,6 @@ interface HomePageProps {
 export default function HomePage({currentUser, isCheckingAuth}: HomePageProps) {
 
     const [boosterState, setBoosterState] = useState<BoosterTiming>("idle")
-    const [buttonState, setButtonState] = useState(false) 
-    const [incrementPacks, setIncrementPack] = useState(0)    
     const [boosterCards, setBoosterCards] = useState<CollectionCard[]>([]);
     const [packAvailability, setPackAvailability] = useState<PackAvailability | null>(null);
     const [packTiming, setPackTiming] = useState<number | null>(null);
@@ -135,29 +128,27 @@ export default function HomePage({currentUser, isCheckingAuth}: HomePageProps) {
 
     // RANDOM
 
-    function handleBoosterState() {
-
-        if (isButtonDisabled)
-            return;
-        if (boosterState === "idle") {
-            setBoosterState("opening")
-            setButtonState((prevState) => !prevState)
-            setTimeout(() => {
-                setBoosterState("revealed")
-                setBoosterCards(getRandomCards());
-                setIncrementPack(prevpack => prevpack + 1)
-            }, 1000)
-        }
-        return;
-    }
+    // function handleBoosterState() {
+    //
+    //     if (isButtonDisabled)
+    //         return;
+    //     if (boosterState === "idle") {
+    //         setBoosterState("opening")
+    //         setButtonState((prevState) => !prevState)
+    //         setTimeout(() => {
+    //             setBoosterState("revealed")
+    //             setBoosterCards(getRandomCards());
+    //             setIncrementPack(prevpack => prevpack + 1)
+    //         }, 1000)
+    //     }
+    //     return;
+    // }
 
     function showNewPack() {
-        setButtonState(false);
         setBoosterState("idle")
     }
 
     function showResume() {
-        setButtonState(false);
         setBoosterState("resume")
     }
 
@@ -220,7 +211,7 @@ export default function HomePage({currentUser, isCheckingAuth}: HomePageProps) {
         if (boosterState === "revealed") {
             return (
                 <div className="relative scale-70 md:scale-100">
-                    <BoosterOpening cardsPack={boosterCards} resetFunction={showResume} key={incrementPacks} />
+                    <BoosterOpening cardsPack={boosterCards} resetFunction={showResume} key={0} />
                 </div>
             )
         } else if (boosterState === "resume") {
