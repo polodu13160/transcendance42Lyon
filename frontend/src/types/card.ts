@@ -6,13 +6,15 @@ export type CardRarity =
     | "legendary";
 
 export interface GameCardProps {
-    rarity: CardRarity;
+    atk: number,
+    def_: number,
+    rarity: CardRarity,
     name: string,
     rating: number,
-    resume: string,
+    resume: string | null,
     image: string,
     isShiny: boolean,
-    isGame: boolean
+    isGame: number
 }
 
 export type CollectionCard = GameCardProps & {
