@@ -115,7 +115,7 @@ export default function HomePage({currentUser, isCheckingAuth}: HomePageProps) {
     }, [currentUser, isCheckingAuth, packRefreshCount])
 
     useEffect(() => {
-        if (packDeadline === null || isCheckingAuth || !currentUser) {
+        if (packDeadline === null || isCheckingAuth || !currentUser || packAvailability?.get_free_pack !== false) {
             return;
         }
 
@@ -130,7 +130,7 @@ export default function HomePage({currentUser, isCheckingAuth}: HomePageProps) {
         }, 1000)
 
         return () => clearInterval(interval)
-    }, [packDeadline, isCheckingAuth, currentUser])
+    }, [packDeadline, isCheckingAuth, currentUser, packAvailability])
 
 
     // RANDOM
@@ -252,6 +252,7 @@ export default function HomePage({currentUser, isCheckingAuth}: HomePageProps) {
         setIsOpeningPack(true);
         try {
             const result = await openFreePack(token)
+            console.log(result.pack)
             applyPackAvailability(result.get)
         } catch {
             return;
@@ -261,7 +262,9 @@ export default function HomePage({currentUser, isCheckingAuth}: HomePageProps) {
     }
 
     // RETURN
-    const isButtonDisabled = isOpeningPack || isCheckingAuth || !currentUser || !packAvailability || !packAvailability?.get_free_pack || boosterState === "opening" || boosterState === "revealed" || errorPackAvailability
+    const isButtonDisabled = isOpeningPack || isCheckingAuth || !currentUser ||
+        !packAvailability || !packAvailability?.get_free_pack || boosterState === "opening" ||
+        boosterState === "revealed" || errorPackAvailability
 
     console.log({
         isCheckingAuth,

@@ -32,7 +32,7 @@ class SchemaTransfert(BaseModel):
 class SchemaLeaderBoard(BaseModel):
     tournament_id: int
     player: str
-    card_count: float
+    card_count: int
 
 
 
