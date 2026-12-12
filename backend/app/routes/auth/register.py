@@ -73,7 +73,6 @@ def register(body: UserRegister, db: Annotated[Session, Depends(get_db)], reques
     except IntegrityError as i:
         error_msg = str(i.orig).lower()
         print("DEBUG INTEGRITY ERROR:", error_msg)
-        # pos = 
         if (i.args[0].find('user_email') != -1):
             msg = "Email error"
         elif (i.args[0].find('nick_name') != -1):
@@ -83,6 +82,6 @@ def register(body: UserRegister, db: Annotated[Session, Depends(get_db)], reques
         raise HTTPException(
             status_code=409,
             detail=msg)
-    send_verification_mail(db, user)
+    # send_verification_mail(db, user)  # décommenter quand les routes seront branchées
     return UserAuth(user=user, access_token=token, token_type="bearer") # Le front doit rediriger vers verify_mail
 
