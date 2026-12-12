@@ -18,7 +18,7 @@ def create_session(user: Users, db : Session) -> str | None:
         token = secrets.token_urlsafe(32) 
         db.add(UserSession(
             token_hash = hashlib.sha256(token.encode()).hexdigest(),
-            user_id = user.user_id,
+            user_id = user.id_user,
             expires_at = datetime.now(timezone.utc) + SESSION_TTL,
         ))
         db.commit()

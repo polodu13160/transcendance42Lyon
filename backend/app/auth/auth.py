@@ -60,14 +60,15 @@ def create_user(db: Session, firstname : str, lastname : str, nickname : str, em
     return new_user, None
 
 def create_user_oauth(db: Session, firstname : str, lastname : str, nickname : str, email: str, password: str, is_email: bool=False)-> tuple [Users, str] | None:
-    ph = PasswordHasher()
+    # ph = PasswordHasher()
 
     new_user = Users(
         last_name = lastname,
         first_name = firstname,
         nick_name = nickname,
         user_email = email,
-        password_hash = ph.hash(password),
+        password_hash = None,
+        # password_hash = ph.hash(password),
         is_email_verified=is_email,
     )
     db.add(new_user)
@@ -77,7 +78,7 @@ def create_user_oauth(db: Session, firstname : str, lastname : str, nickname : s
     new_user.key_private_wallet = wallet.private_key
     db.add(new_user)
     db.commit()
-    token = create_session()
+    token = create_session(new_user,db)
     return new_user, token
 
 def oauth_login(email: str, login: str, name: str | None) -> tuple[Users, str]:
