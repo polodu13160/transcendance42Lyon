@@ -1,8 +1,14 @@
 import { FaArrowDownShortWide } from "react-icons/fa6";
+import type {CollectionFiltersParams} from "@/types/collection.ts";
 
 const buttonClass = "border-2 bg-panel border-input-border px-3 py-2 rounded-lg text-muted"
 
-export default function CollectionFilters() {
+interface FiltersProps {
+    filters: CollectionFiltersParams
+    onFiltersChange: (filters: CollectionFiltersParams) => void
+}
+
+export default function CollectionFilters(props: FiltersProps) {
     return(
         <div>
             <div className="w-full">

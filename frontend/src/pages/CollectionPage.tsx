@@ -9,12 +9,24 @@ import {getCollection} from "@/services/collectionApi.ts";
 import type {PackCards} from "@/types/pack.ts";
 import {mapPackCards} from "@/lib/mapPackCards.ts";
 
+import type {CollectionFiltersParams } from "@/types/collection.ts";
 
 export default function CollectionPage() {
 
     const [actualPage, setActualPage] = useState(1);
 
     const [collectionEntry, setCollectionEntry] = useState<CollectionEntry[]>([]);
+    const [collectionFilters, setCollectionFilters] = useState<CollectionFiltersParams>({
+        colors: undefined,
+        franchise: undefined,
+        genre: undefined,
+        is_dlc: undefined,
+        is_shiny: undefined,
+        limit: 20,
+        name: undefined,
+        offset: 0,
+        way: "asc"
+    });
 
     function setPagination(index : number) {
         setActualPage(index);
@@ -48,7 +60,10 @@ export default function CollectionPage() {
     return (
         <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-4 pb-[calc(env(safe-area-inset-bottom)+6rem)] md:p-8">
             <CollectionSummary />
-            <CollectionFilters />
+            <CollectionFilters
+                filters={collectionFilters}
+                onFiltersChange={setCollectionFilters}
+            />
             <CollectionGrid cardPage={collectionEntry} />
             <Pagination actualPage={actualPage} totalPages={10} onPageChange={setPagination} />
         </main>

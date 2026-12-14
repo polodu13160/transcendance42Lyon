@@ -1,5 +1,7 @@
 import type {PackCards} from "@/types/pack.ts";
 
+
+
 export async function getCollection(token: string): Promise<PackCards[]> {
 
     const response = await fetch("/api/v1/collection/filter/me", {
