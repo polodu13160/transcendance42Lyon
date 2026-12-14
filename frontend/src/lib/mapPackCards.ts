@@ -23,7 +23,6 @@ export function mapPackCards(entry: PackCards): CollectionCard {
         atk: entry.card.atk,
         def_: entry.card.def_,
         name: entry.card.name,
-        rating: 5,
         resume: entry.card.description ?? "",
         image: entry.card.covers_urls[0],
         isShiny: entry.card_user.is_shiny,
