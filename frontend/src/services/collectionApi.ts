@@ -2,6 +2,21 @@ import type {PackCards} from "@/types/pack.ts";
 import type {CollectionFiltersParams} from "@/types/collection.ts";
 
 
+export async function getFranchise(token: string): Promise<string[]> {
+
+    const response = await fetch("/api/v1/utils/me/franchises" , {
+        method: "GET",
+
+        headers: {
+            Authorization: `Bearer ${token}`
+        },
+    })
+    if (!response.ok){
+        throw new Error(`Response status : ${response.status}`)
+    }
+    return await response.json();
+}
+
 
 export async function getCollection(token: string, filters: CollectionFiltersParams): Promise<PackCards[]> {
 
@@ -12,6 +27,9 @@ export async function getCollection(token: string, filters: CollectionFiltersPar
     }
     if (filters.colors !== undefined) {
         collectionParamsFormated.append("colors", String(filters.colors))
+    }
+    if (filters.franchise !== undefined) {
+        collectionParamsFormated.append("franchise", String(filters.franchise))
     }
 
     const params = collectionParamsFormated.toString()

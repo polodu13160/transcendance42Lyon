@@ -6,6 +6,7 @@ import FilterSelect from "@/components/ui/FilterSelect.tsx";
 
 interface FiltersProps {
     filters: CollectionFiltersParams
+    franchise: string[]
     onFiltersChange: (filters: CollectionFiltersParams) => void
 }
 
@@ -43,6 +44,22 @@ export default function CollectionFilters(props: FiltersProps) {
                     onChange={(value) => props.onFiltersChange({
                         ...props.filters,
                         colors: value === "" ? undefined : Number(value),
+                        offset: 0,
+                    })}
+                />
+                <FilterSelect
+                    label="Franchises"
+                    option={[
+                        { value: "", label: "All franchises" },
+                        ...props.franchise.map((data) => ({
+                            value: data,
+                            label: data
+                        })),
+                    ]}
+                    currentValue={props.filters.franchise === undefined ? "" : props.filters.franchise}
+                    onChange={(value) => props.onFiltersChange({
+                        ...props.filters,
+                        franchise: value === "" ? undefined : value,
                         offset: 0,
                     })}
                 />
