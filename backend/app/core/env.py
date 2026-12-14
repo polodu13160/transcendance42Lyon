@@ -37,12 +37,3 @@ if not SECRET_KEY:
     raise ValueError(".env is not good : SECRET_KEY is required")
 
 
-
-# Default account is seeded on every database; sharing is temporary in development.
-ADMIN_USERNAME = os.environ.get("ADMIN_USERNAME", "admin")
-ADMIN_EMAIL = os.environ.get("ADMIN_EMAIL", "admin@example.com")
-ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "admin")
-_DEVELOPMENT = ENVIRONMENT.upper() in {"DEV", "DEVELOPMENT", "LOCAL", "TEST"}
-DEV_SHARED_WALLET = os.environ.get("DEV_SHARED_WALLET", "true" if _DEVELOPMENT else "false").lower() == "true"
-if DEV_SHARED_WALLET and not _DEVELOPMENT:
-    raise ValueError("DEV_SHARED_WALLET is only available in development/test")
