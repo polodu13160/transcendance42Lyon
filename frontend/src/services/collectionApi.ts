@@ -49,6 +49,8 @@ export async function getCollection(token: string, filters: CollectionFiltersPar
     if (filters.genre !== undefined) {
         collectionParamsFormated.append("genre", filters.genre)
     }
+    collectionParamsFormated.append("limit", String(filters.limit))
+    collectionParamsFormated.append("offset", String(filters.offset))
 
     const params = collectionParamsFormated.toString()
 

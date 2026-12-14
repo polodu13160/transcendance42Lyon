@@ -30,7 +30,8 @@ export default function CollectionPage() {
     });
 
     function setPagination(index : number) {
-        setActualPage(index);
+        console.log(index);
+        setCollectionFilters({...collectionFilters, offset: index - 1});
     }
 
     useEffect (() => {
@@ -60,8 +61,8 @@ export default function CollectionPage() {
             }
 
         }
-        loadFranchise();
-        loadGenres();
+        void loadFranchise();
+        void loadGenres();
     }, [])
 
     useEffect(() => {
@@ -75,20 +76,28 @@ export default function CollectionPage() {
             try {
                 const collection : PackCards[] = await getCollection(token, collectionFilters)
                 console.log("collection", collection)
-                const entries: CollectionEntry[] = collection.map((entry) => ({
-                    card: mapPackCards(entry),
-                    id: entry.card_user.id_getexchanges,
-                    quantity: 1,
-                    isFavorite: entry.card_user.is_favorite ?? false,
-                }));
+                const entries: CollectionEntry[] = collection.map((entry) => {
+                    const id = entry.card_user.id_getexchanges;
+
+                    if (id === null) {
+                        throw new Error("NO ID getexchanges found");
+                    }
+                    return {
+                        card: mapPackCards(entry),
+                        id,
+                        quantity: 1,
+                        isFavorite: entry.card_user.is_favorite ?? false,
+                    };
+                });
                 setCollectionEntry(entries);
+                setActualPage(collectionFilters.offset + 1);
                 console.log("SHINY OUUUU", collectionFilters.is_shiny);
             } catch {
                 console.log("Error loading collection")
             }
 
         }
-        loadCollection();
+        void loadCollection();
     }, [collectionFilters]);
 
     return (
@@ -101,7 +110,7 @@ export default function CollectionPage() {
                 genres={collectionGenres}
             />
             <CollectionGrid cardPage={collectionEntry} />
-            <Pagination actualPage={actualPage} totalPages={10} onPageChange={setPagination} />
+            <Pagination actualPage={actualPage} hasNextPage={collectionEntry.length === collectionFilters.limit} onPageChange={setPagination} />
         </main>
     )
 }
