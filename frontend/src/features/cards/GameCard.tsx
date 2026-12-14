@@ -23,10 +23,6 @@ export default function GameCard({ atk, def_, rarity, name, image , resume, isSh
         switch (type) {
             case 1:
                 return <span className="font-light text-muted">DLC</span>
-            case 8:
-                return <span className="font-light text-muted">Remake</span>
-            case 9:
-                return <span className="font-light text-muted">Remaster</span>
             default:
                 return <span className="font-light text-muted">Game</span>
 
