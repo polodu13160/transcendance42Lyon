@@ -7,3 +7,4 @@ from .classes.Cards import Cards
 from .classes.Buy import Buy
 from .classes.Get_exchanges import Get_Exchanges
 from .classes.Wrapper import Wrapper
+from .classes.DevelopmentWallet import DevelopmentWallet

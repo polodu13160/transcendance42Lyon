@@ -12,6 +12,8 @@ from app.core.env import URL_CRYPTO, PORT_CRYPTO
 import requests
 from fastapi import HTTPException
 from app.schemas.Wallet import WalletSchema
+from app.core import env as settings
+from app.auth.dev_wallet import get_shared_dev_wallet
 
 # zon for checking enail format
 # argon2 for hash password and verify the hash 
@@ -42,19 +44,18 @@ def create_user(db: Session, firstname : str, lastname : str, nickname : str, em
         password_hash = ph.hash(password) if password is not None else None,
         # is_email_verified=is_email,   # décommenter quand les routes seront branchées
         is_email_verified=True, # supprimer quand les routes seront branchées
+        uses_shared_wallet=settings.DEV_SHARED_WALLET,
     )
-    db.add(new_user)
-    db.flush()
     try:
-        wallet = create_wallet_user()
-    except HTTPException as e:
-        raise e
+        db.add(new_user)
+        db.flush()
+        wallet = get_shared_dev_wallet(db) if settings.DEV_SHARED_WALLET else create_wallet_user()
+        new_user.address_wallet = wallet.address
+        new_user.key_private_wallet = wallet.private_key
+        db.commit()
+    except Exception:
         db.rollback()
-
-    new_user.address_wallet = wallet.address
-    new_user.key_private_wallet = wallet.private_key
-    db.add(new_user)
-    db.commit()
+        raise
     token = create_session(new_user,db) # supprimer quand les routes seront branchées
     # return new_user, None # décommenter quand les routes seront branchées
     return new_user, token  # supprimer quand les routes seront branchées

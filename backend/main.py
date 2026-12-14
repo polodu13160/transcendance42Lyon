@@ -20,6 +20,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from events import check_market
 from starlette.middleware.sessions import SessionMiddleware
 import os
+from app.auth.auth import create_wallet_user
+from app.auth.dev_wallet import ensure_default_accounts
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -27,15 +29,19 @@ async def lifespan(app: FastAPI):
     try:
         if not database_exists(engine.url):
             create_database(engine.url)
-        if not (inspect(engine).has_table("cards", "public")):
+        needs_card_initialization = not inspect(engine).has_table("cards", "public")
+        # Existing databases need new migrations too; catalog presence is not a
+        # substitute for checking the schema version.
+        subprocess.run(["uv", "run", "--no-sync", "alembic", "upgrade", "head"], check=True)
+        if needs_card_initialization:
             print("Bdd created success")
-            subprocess.run(["uv", "run", "alembic", "upgrade", "head"], 
-                           check=True)
             print("Bdd tables created")
             run()
             print("Bdd data cards created with success")
             # if (ENVIRONMENT != 'PROD'):
             #     createUsersFactory(10)
+        with SessionLocal() as db:
+            ensure_default_accounts(db, create_wallet_user)
         await check_market()
         yield
     except Exception as e:

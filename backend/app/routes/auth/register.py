@@ -57,7 +57,7 @@ from starlette.requests import Request
     "/register",
     dependencies=[Depends(check_auth)],
     summary="Register a new user account",
-    response_model=UserPost,
+    response_model=UserAuth,
     description="""
 Creates a new user account and returns a Bearer access token and user profile.
 
