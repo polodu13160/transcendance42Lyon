@@ -14,6 +14,9 @@ from app.routes.auth.auth import check_auth
 from app.schemas.User import UserAuth
 
 import traceback
+from app.models.base import get_db
+from typing import Annotated
+from sqlalchemy.orm import Session
 
 '''
 Étapes :
@@ -42,10 +45,6 @@ oauth.register( # Register the remote application
 
 @routerOAuth.get(
         "/login/github",
-        dependencies=[Depends(check_auth)],
-        summary="Authenticate user and get access token",
-        # response_model=UserAuth,
-        description="",
 )
 async def login_github(request: Request): # Génère un State, le stock dans un cookie de session et repond par une redirection.
     redirect_uri = request.url_for('github_callback') 
@@ -53,12 +52,8 @@ async def login_github(request: Request): # Génère un State, le stock dans un 
 
 @routerOAuth.get(
         "/auth/github",
-        dependencies=[Depends(check_auth)],
-        summary="Authenticate user and get access tokekn",
-        response_model=UserAuth,
-        description="",
 )
-async def github_callback(request: Request):
+async def github_callback(request: Request, db: Annotated[Session, Depends(get_db)]):
     try:
         token = await oauth.github.authorize_access_token(request)
     except OAuthError:
@@ -76,9 +71,9 @@ async def github_callback(request: Request):
 
     try:
         user, session_token = await run_in_threadpool(
-            oauth_login, email.lower(), profile["login"], profile.get("name")
+            oauth_login, db, email.lower(), profile["login"], profile.get("name")
         )
     except Exception:
         traceback.print_exc()
         raise
-    return UserAuth(user=user, acces_token=session_token, token_type="bearer")
+    return UserAuth(user=user, access_token=session_token, token_type="bearer")

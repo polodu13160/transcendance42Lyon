@@ -1,3 +1,5 @@
+import { register } from "@/services/authApi";
+import type { RegisterRequest } from "@/types/auth";
 import { useState } from "react";
 import type { SubmitEvent } from "react";
 
@@ -8,14 +10,44 @@ interface RegisterFormProps {
 const inputClass = "w-full rounded-xl border border-input-border bg-background/70 px-4 py-3 text-foreground placeholder:text-muted/70 transition focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20";
 
 export default function RegisterForm({ onOpenLogin }: RegisterFormProps) {
-    const [password, setPassword] = useState("");
-    const [confirmPassword, setConfirmPassword] = useState("");
-    const [errorMsg, setErrorMsg] = useState("");
+    const [password, setPassword] = useState("")
+    const [confirmPassword, setConfirmPassword] = useState("")
+    const [errorMsg, setErrorMsg] = useState("")
+    const [firstName, setFirstName] = useState("")
+    const [lastName, setLastName] = useState("")
+    const [userName, setUserName] = useState("")
+    const [mail, setMail] = useState("")
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
-    function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
-        // Front only for now: the register API will be connected separately.
+
+    async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+
         event.preventDefault();
-        setErrorMsg(password === confirmPassword ? "" : "Passwords do not match.");
+        setErrorMsg("")
+  
+        
+        if (password !== confirmPassword) {
+            setErrorMsg("Passwords do not match.")
+            return;
+        }
+
+        setIsSubmitting(true);
+        try {
+            const registerObj : RegisterRequest = {
+                first_name: firstName,
+                last_name: lastName,
+                nick_name: userName,
+                user_email: mail,
+                password: password
+            }
+
+            await register(registerObj)
+        } catch {
+            setErrorMsg("Incorrect username or password.");
+        } finally {
+            setIsSubmitting(false);
+        }
+
     }
 
     return (
@@ -29,22 +61,22 @@ export default function RegisterForm({ onOpenLogin }: RegisterFormProps) {
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <label className="block space-y-1.5 text-sm font-medium text-foreground" htmlFor="register-first-name">
                         First name
-                        <input id="register-first-name" name="first_name" className={inputClass} type="text" autoComplete="given-name" placeholder="Your first name" required />
+                        <input value={firstName} onChange={(event) => setFirstName(event.target.value)} id="register-first-name" name="first_name" className={inputClass} type="text" autoComplete="given-name" placeholder="Your first name" required />
                     </label>
                     <label className="block space-y-1.5 text-sm font-medium text-foreground" htmlFor="register-last-name">
                         Last name
-                        <input id="register-last-name" name="last_name" className={inputClass} type="text" autoComplete="family-name" placeholder="Your last name" required />
+                        <input value={lastName} onChange={(event) => setLastName(event.target.value)} id="register-last-name" name="last_name" className={inputClass} type="text" autoComplete="family-name" placeholder="Your last name" required />
                     </label>
                 </div>
 
                 <label className="block space-y-1.5 text-sm font-medium text-foreground" htmlFor="register-nickname">
                     Username
-                    <input id="register-nickname" name="nick_name" className={inputClass} type="text" autoComplete="nickname" placeholder="What should we call you in-game?" required />
+                    <input value={userName} onChange={(event) => setUserName(event.target.value)} id="register-nickname" name="nick_name" className={inputClass} type="text" autoComplete="nickname" placeholder="What should we call you in-game?" required />
                 </label>
 
                 <label className="block space-y-1.5 text-sm font-medium text-foreground" htmlFor="register-email">
                     Email address
-                    <input id="register-email" name="user_email" className={inputClass} type="email" autoComplete="email" placeholder="you@mail.com" required />
+                    <input value={mail} onChange={(event) => setMail(event.target.value)} id="register-email" name="user_email" className={inputClass} type="email" autoComplete="email" placeholder="you@mail.com" required />
                 </label>
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -61,7 +93,7 @@ export default function RegisterForm({ onOpenLogin }: RegisterFormProps) {
                 {errorMsg && <p role="alert" className="rounded-xl border border-red-400/30 bg-red-400/10 px-4 py-3 text-sm text-red-200">{errorMsg}</p>}
 
                 <p className="text-xs leading-relaxed text-muted">Your password will stay private. You can complete your profile later.</p>
-                <button type="submit" className="button-primary w-full rounded-xl px-4 py-3 font-bold transition">Create account</button>
+                <button disabled={isSubmitting} type="submit" className="button-primary w-full rounded-xl px-4 py-3 font-bold transition">{isSubmitting ? "Account in creation ..." : "Register"}</button>
             </form>
 
             <p className="mt-5 text-center text-sm text-muted">

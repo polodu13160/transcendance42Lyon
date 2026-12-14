@@ -16,7 +16,6 @@ from app.schemas.Wallet import WalletSchema
 # zon for checking enail format
 # argon2 for hash password and verify the hash 
 
-
 def create_wallet_user():
     try:
         response = requests.post(
@@ -31,9 +30,6 @@ def create_wallet_user():
         address=json_response["address"],
         private_key=json_response["private_key"],
     )
-        
-
-
 
 def create_user(db: Session, firstname : str, lastname : str, nickname : str, email: str, password: str, is_email: bool=False)-> tuple [Users, str] | None:
     ph = PasswordHasher()
@@ -43,8 +39,9 @@ def create_user(db: Session, firstname : str, lastname : str, nickname : str, em
         first_name = firstname,
         nick_name = nickname,
         user_email = email,
-        password_hash = ph.hash(password),
-        is_email_verified=is_email,
+        password_hash = ph.hash(password) if password is not None else None,
+        # is_email_verified=is_email,   # décommenter quand les routes seront branchées
+        is_email_verified=True, # supprimer quand les routes seront branchées
     )
     db.add(new_user)
     db.flush()
@@ -58,26 +55,23 @@ def create_user(db: Session, firstname : str, lastname : str, nickname : str, em
     new_user.key_private_wallet = wallet.private_key
     db.add(new_user)
     db.commit()
-    print(f"An new user has been created !")
-    token = create_session(new_user.id_user, db)
-    return new_user, token
+    token = create_session(new_user,db) # supprimer quand les routes seront branchées
+    # return new_user, None # décommenter quand les routes seront branchées
+    return new_user, token  # supprimer quand les routes seront branchées
 
-def oauth_login(email: str, login: str, name: str | None) -> tuple[Users, str]:
-    with SessionLocal() as db:
-            user = db.scalar(
-                select(Users).where(Users.user_email == email)
-            )
-            if user is None:
-                first, _, last = (name or login).partition(" ") 
-                user, token = create_user(db, first, last, login, email, None, True)
-            elif not user.is_email_verified:
-                raise HTTPException(status_code=403, detail="Error Email Is Not Verified")
-            db.commit()
-            db.refresh(user)
+def oauth_login(db: Session, email: str, login: str, name: str | None) -> tuple[Users, str]:
+    user = db.scalar(
+        select(Users).where(Users.user_email == email)
+    )
+    if user is None:
+        first, _, last = (name or login).partition(" ") 
+        user, token = create_user(db, first, last, login, email, None, True)
+    elif not user.is_email_verified:
+        raise HTTPException(status_code=403, detail="Error Email Is Not Verified")
+    db.commit()
+    # token = create_session(user, db)  # décommenter quand les routes seront branchées
+    db.refresh(user)
     return user, token
-
-# def verify_email()-> bool: # Implement email verification ? 
-#     return True
 
 def mailAuth(mail: str, password: str, db : Session) ->tuple[Users, str]:
     ph = PasswordHasher()
@@ -87,10 +81,11 @@ def mailAuth(mail: str, password: str, db : Session) ->tuple[Users, str]:
         select(Users).where(Users.user_email == mail)
     )
     if user is None:
-        raise (VerifyMismatchError())  
-    ph.verify(user.password_hash, password) 
-    token = create_session(user.id_user, db)
-    return user, token
+        raise (VerifyMismatchError())
+    ph.verify(user.password_hash, password)
+    token = create_session(user,db) # supprimer quand les routes seront branchées
+    # return user, None
+    return user, token  # supprimer quand les routes seront branchées
     
 def nicknameAuth(nickname: str, password: str, db:Session) ->tuple[Users, str]:
     ph = PasswordHasher()
@@ -101,10 +96,7 @@ def nicknameAuth(nickname: str, password: str, db:Session) ->tuple[Users, str]:
     )
     if user is None:
         raise(VerifyMismatchError())   
-    ph.verify(user.password_hash, password) 
-    token = create_session(user.id_user, db)
-    return user, token
-    
-# def logout(token: )
-
-     
+    ph.verify(user.password_hash, password)
+    token = create_session(user,db) # supprimer quand les routes seront branchées
+    # return user, None
+    return user, token  # supprimer quand les routes seront branchées

@@ -30,3 +30,6 @@ class Users(Base):
     user_email: Mapped[str] = mapped_column(String(255), unique=True, index=False)
     password_hash: Mapped[str | None]
     is_email_verified: Mapped[bool] = mapped_column(default=False)
+
+    code_sent: Mapped[str] = mapped_column(type_=String, nullable=True)
+    code_expire_at: Mapped[datetime.datetime] = mapped_column(type_=DateTime(True), nullable=True)

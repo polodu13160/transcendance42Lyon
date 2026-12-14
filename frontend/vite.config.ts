@@ -7,6 +7,15 @@ import tailwindcss from '@tailwindcss/vite'
 export default defineConfig({
   server: {
     allowedHosts: ['solutions-costume-shanghai-bald.trycloudflare.com'],
+    proxy: {
+      '/api': {
+        target: process.env.API_PROXY_TARGET || 'http://localhost:8000',
+        changeOrigin: true,
+      },
+    },
+    watch: {
+      usePolling: process.env.VITE_USE_POLLING === 'true',
+    },
   },
   resolve: {
     alias: {

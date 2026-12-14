@@ -29,4 +29,4 @@ def check_free_pack(current_user: Annotated[Users, Depends(get_current_user)]):
     elif (current_user.date_free_pack < datetime.datetime.now(timezone.utc)):
         return PackStatus(get_free_pack=True, date_new_pack=current_user.date_free_pack.strftime("%d/%m/%Y, %H:%M:%S")) 
     else:
-        return PackStatus(get_free_pack=True, date_new_pack=current_user.date_free_pack.strftime("%d/%m/%Y, %H:%M:%S"))
+        return PackStatus(get_free_pack=False, date_new_pack=current_user.date_free_pack.strftime("%d/%m/%Y, %H:%M:%S"))

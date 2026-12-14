@@ -9,7 +9,7 @@ from fastapi import Depends
 from sqlalchemy.orm import Session
 from argon2.exceptions import VerifyMismatchError
 from fastapi import HTTPException
-
+from app.auth.two_factors.two_factors import send_2FA_mail
 
 @routerAuth.post(
     "/login",
@@ -33,8 +33,8 @@ def login(form_data: Annotated[OAuth2PasswordRequestForm, Depends()],
         if is_email == True:
             user, token = mailAuth(form_data.username, form_data.password, db)
         else:
-            
             user, token = nicknameAuth(form_data.username, form_data.password, db)
     except VerifyMismatchError:
         raise HTTPException(status_code=401, detail="nickname/mail or password error")
-    return UserAuth(user=user, access_token=token, token_type="bearer")
+    send_2FA_mail(db, user)
+    return UserAuth(user=user, access_token=token, token_type="bearer") # Le Frontend doit redir vers verify_2FA()

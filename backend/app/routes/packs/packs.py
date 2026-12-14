@@ -7,7 +7,9 @@ import random
 import datetime
 from datetime import timezone
 from sqlalchemy.orm import Session
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException, status 
+from app.core.func_call_api_crypto.func import update_leaderboard , EnumLeaderBoard
+import requests
 
 
 routerPacks = APIRouter(
@@ -47,10 +49,11 @@ def unpack(user: Users, if_first_pack: bool, session: Session):
                 card = range_no_duplicate_in_list(list_blue, cards_selected)
             else:
                 card = range_no_duplicate_in_list(list_cards, cards_selected)    
-            card_get_exchange = Get_Exchanges(id_card = card.id_card, id_user = user.id_user, is_shiny = (random.randrange(20) == 5) , auction_bet = card.value_exchange, time_acquisition = datetime.datetime.now(timezone.utc), is_auction = False, is_favorite = False)
-            session.add(card_get_exchange)
-            session.flush()
-            cards_user.append(Card_user_schema(card=card, card_user=card_get_exchange))
+            # 
+            # session.add(card_get_exchange)
+            # session.flush()
+
+            # cards_user.append(Card_user_schema(card=card, card_user=card_get_exchange))
             cards_selected.append(card)
             
     else:
@@ -58,13 +61,33 @@ def unpack(user: Users, if_first_pack: bool, session: Session):
         for i in range(5):
             card = range_no_duplicate_in_list(list_cards, cards_selected)       
             card_get_exchange = Get_Exchanges(id_card = card.id_card, id_user = user.id_user, is_shiny = (random.randrange(20) == 5) , auction_bet = card.value_exchange, time_acquisition = datetime.datetime.now(timezone.utc), is_auction = False, is_favorite = False)
-            session.add(card_get_exchange)
-            session.flush()
-            cards_user.append(Card_user_schema(card=card, card_user=card_get_exchange))
+            # session.add(card_get_exchange)
+            # session.flush()
+            # cards_user.append(Card_user_schema(card=card, card_user=card_get_exchange))
             cards_selected.append(card)
+
+
+    value_total = 0
+    for card in cards_selected:
+        card_get_exchange = Get_Exchanges(id_card = card.id_card, id_user = user.id_user, is_shiny = (random.randrange(20) == 5) , auction_bet = card.value_exchange, time_acquisition = datetime.datetime.now(timezone.utc), is_auction = False, is_favorite = False)
+        session.add(card_get_exchange)
+        value_total += card.value_exchange 
+        cards_user.append(Card_user_schema(card=card, card_user=card_get_exchange))
+
     user.date_free_pack = datetime.datetime.now(timezone.utc) + datetime.timedelta(seconds=20)
-    session.add(user)
-    session.commit()
+    try:
+        update_leaderboard(value_total, EnumLeaderBoard.BUY, user)
+        session.flush()
+        session.add(user)
+        session.commit()
+
+    except requests.RequestException as e:
+        print(e)
+        session.rollback()
+        raise HTTPException(
+                                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                                detail="Error Backend : Crypto is not available",
+                    )
     return cards_user
 
 
