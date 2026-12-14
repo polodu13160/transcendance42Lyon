@@ -10,8 +10,9 @@ from fastapi import HTTPException
 from sqlalchemy.exc import IntegrityError
 from app.auth.auth import create_user
 from app.schemas.User import UserPost
-from app.auth.two_factors.email_check import send_verification_mail
+# from app.auth.two_factors.email_check import send_verification_mail
 from starlette.requests import Request
+# import asyncio
 
 
 # async def fetch_data(session, url):
@@ -82,6 +83,6 @@ def register(body: UserRegister, db: Annotated[Session, Depends(get_db)], reques
         raise HTTPException(
             status_code=409,
             detail=msg)
-    # send_verification_mail(db, user)  # décommenter quand les routes seront branchées
+    # asyncio.run(send_verification_mail(db, user))   # décommenter quand les routes seront branchées
     return UserAuth(user=user, access_token=token, token_type="bearer") # Le front doit rediriger vers verify_mail
 
