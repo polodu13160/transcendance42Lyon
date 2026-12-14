@@ -5,32 +5,30 @@ import type {CollectionFiltersParams} from "@/types/collection.ts";
 
 export async function getCollection(token: string, filters: CollectionFiltersParams): Promise<PackCards[]> {
 
-    if (filters.is_shiny === true) {
-        const response = await fetch("/api/v1/collection/filter/me?way=asc&is_shiny=true", {
-            method: "GET",
+    const collectionParamsFormated = new URLSearchParams();
 
-            headers: {
-                Authorization: `Bearer ${token}`
-            },
-        })
-        if (!response.ok){
-            throw new Error(`cacaResponse status : ${response.status}`)
-        }
-
-        return await response.json();
+    if (filters.is_shiny !== undefined) {
+        collectionParamsFormated.append("is_shiny", String(filters.is_shiny))
     }
-    else {
-        const response = await fetch("/api/v1/collection/filter/me", {
-            method: "GET",
-
-            headers: {
-                Authorization: `Bearer ${token}`
-            },
-        })
-        if (!response.ok){
-            throw new Error(`Response status : ${response.status}`)
-        }
-
-        return await response.json();
+    if (filters.colors !== undefined) {
+        collectionParamsFormated.append("colors", String(filters.colors))
     }
+
+    const params = collectionParamsFormated.toString()
+
+    const finalUrl = "/api/v1/collection/filter/me" + `${params.length > 0 ? "?" + params : ""}`
+
+    console.log(`Fetching collection ${finalUrl}`);
+
+    const response = await fetch(finalUrl, {
+        method: "GET",
+
+        headers: {
+            Authorization: `Bearer ${token}`
+        },
+    })
+    if (!response.ok){
+        throw new Error(`Response status : ${response.status}`)
+    }
+    return await response.json();
 }

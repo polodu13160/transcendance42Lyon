@@ -1,8 +1,8 @@
-import { FaArrowDownShortWide } from "react-icons/fa6";
 import type {CollectionFiltersParams} from "@/types/collection.ts";
 import FilterButton from "@/components/ui/FilterButton.tsx";
+import FilterSelect from "@/components/ui/FilterSelect.tsx";
+// import type {}
 
-const buttonClass = "border-2 bg-panel border-input-border px-3 py-2 rounded-lg text-muted"
 
 interface FiltersProps {
     filters: CollectionFiltersParams
@@ -11,7 +11,6 @@ interface FiltersProps {
 
 export default function CollectionFilters(props: FiltersProps) {
 
-    const enabledButtonClass = "button-primary border-action border p-2 rounded cursor-pointer select-none font-bold w-25 transition-[color,background-color,transform] duration-200 ease-in-out active:scale-95"
 
     return(
         <div>
@@ -30,14 +29,23 @@ export default function CollectionFilters(props: FiltersProps) {
                 <FilterButton active={false} >View All</FilterButton>
                 <FilterButton active={props.filters.is_shiny === true} onClick={() => props.onFiltersChange({...props.filters, is_shiny: props.filters.is_shiny === true ? undefined : true})}>Shiny</FilterButton>
                 <FilterButton active={false}>Duplicates</FilterButton>
-                <div className="relative">
-                    <select className="border-2 bg-panel border-input-border px-3 py-2 rounded-lg text-muted appearance-none pr-8" >
-                        <option>Most recent</option>
-                        <option>A - Z</option>
-                        <option>Z - A</option>
-                    </select>
-                    <FaArrowDownShortWide className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted" />
-                </div>
+                <FilterSelect
+                    label="Rarity"
+                    option={[
+                        { value: "", label: "All rarity" },
+                        { value: "0", label: "Common" },
+                        { value: "1", label: "Uncommon" },
+                        { value: "2", label: "Rare" },
+                        { value: "3", label: "Epic" },
+                        { value: "4", label: "Legendary" },
+                    ]}
+                    currentValue={props.filters.colors === undefined ? "" : String(props.filters.colors)}
+                    onChange={(value) => props.onFiltersChange({
+                        ...props.filters,
+                        colors: value === "" ? undefined : Number(value),
+                        offset: 0,
+                    })}
+                />
             </div>
         </div>
     )
