@@ -10,7 +10,6 @@ export interface GameCardProps {
     def_: number,
     rarity: CardRarity,
     name: string,
-    rating: number,
     resume: string | null,
     image: string,
     isShiny: boolean,

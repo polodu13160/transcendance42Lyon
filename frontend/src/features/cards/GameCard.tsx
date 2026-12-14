@@ -1,10 +1,9 @@
-import { FaStar } from "react-icons/fa";
 import { GiBouncingSword } from "react-icons/gi";
 import { FaShieldAlt } from "react-icons/fa";
 import { cardThemes } from "./cardThemes";
 import { TiltCard } from "./TiltCard";
 import { GiPolarStar } from "react-icons/gi";
-import type { GameCardProps } from "../../types/card";
+import type { GameCardProps } from "@/types/card.ts";
 
 import "./CardEffects.css"
 import "./GameCardResponsive.css"
@@ -16,9 +15,23 @@ type CardDisplayProps = GameCardProps & {
     responsive?: boolean;
 };
 
-export default function GameCard({ atk, def_, rarity, name, rating, image , resume, isShiny, isGame, className = "w-75", responsive = false }: CardDisplayProps) {
+export default function GameCard({ atk, def_, rarity, name, image , resume, isShiny, isGame, className = "w-75", responsive = false }: CardDisplayProps) {
 
     const theme = cardThemes[rarity]
+
+    function gameType(type: number) {
+        switch (type) {
+            case 1:
+                return <span className="font-light text-muted">DLC</span>
+            case 8:
+                return <span className="font-light text-muted">Remake</span>
+            case 9:
+                return <span className="font-light text-muted">Remaster</span>
+            default:
+                return <span className="font-light text-muted">Game</span>
+
+        }
+    }
 
     return (
         <TiltCard max={8} className={responsive ? "w-full @container touch-pan-y!" : "w-fit"}>
@@ -59,23 +72,16 @@ export default function GameCard({ atk, def_, rarity, name, rating, image , resu
 
                         <div className="card-content flex-1 min-h-0 flex flex-col">
                             <h2
-                                className={`mx-4 mt-2 flex h-7 shrink-0 items-center justify-start whitespace-nowrap text-center font-bold text-white ${
+                                className={`mx-4 mt-2 h-10 leading-5  line-clamp-2 shrink-0 justify-start text-center font-bold text-white ${
                                     name.length > 30
-                                    ? "text-sm"
+                                    ? "text-base"
                                     : name.length > 20
                                         ? "text-base"
-                                        : "text-lg"
+                                        : "text-xl"
                                 }`}
                             >{name}</h2>
                             <div className="card-rating flex flex-row justify-start items-center ml-4">
-                                <FaStar className="text-[#FFC637]"/>
-                                <span className="ml-1 font-bold text-white text-xl">{rating}</span>
-                                <span className="mx-4 h-4 w-px bg-border"/>
-                                {
-                                    isGame
-                                    ? <span className="font-light text-muted">Game</span>
-                                    : <span className="font-light text-muted">DLC</span>
-                                }
+                                {gameType(isGame)}
                             </div>
                             <div className="card-description mt-2 h-12 shrink-0">
                                 <p className="mx-4 font-normal text-xs leading-4 italic text-white line-clamp-3">{resume}</p>
