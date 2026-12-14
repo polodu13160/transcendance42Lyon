@@ -41,21 +41,23 @@ export default function CollectionPage() {
             }
 
             try {
-                const collection : PackCards[] = await getCollection(token)
+                const collection : PackCards[] = await getCollection(token, collectionFilters)
                 console.log("collection", collection)
                 const entries: CollectionEntry[] = collection.map((entry) => ({
                     card: mapPackCards(entry),
+                    id: entry.card_user.id_getexchanges,
                     quantity: 1,
                     isFavorite: entry.card_user.is_favorite ?? false,
                 }));
                 setCollectionEntry(entries);
+                console.log("SHINY OUUUU", collectionFilters.is_shiny);
             } catch {
                 console.log("Error loading collection")
             }
 
         }
         loadCollection();
-    }, [])
+    }, [collectionFilters]);
 
     return (
         <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-4 pb-[calc(env(safe-area-inset-bottom)+6rem)] md:p-8">

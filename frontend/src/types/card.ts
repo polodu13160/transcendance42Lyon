@@ -24,6 +24,7 @@ export interface CollectionEntry {
     card: CollectionCard;
     quantity: number;
     isFavorite: boolean;
+    id: number;
 }
 
 
