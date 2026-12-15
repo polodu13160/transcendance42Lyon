@@ -8,7 +8,8 @@ from sqlalchemy_utils import create_database, database_exists
 from app.scripts.recover_igdb import run
 from app.models.base import engine, SessionLocal
 from prometheus_fastapi_instrumentator import Instrumentator
-from app.routes import routerAuth, routerCollections, routerMarkets, routerPacks, routerOAuth, routerGDPR
+from app.routes import routerAuth, routerCollections, routerMarkets, routerPacks, routerOAuth
+# from app.gdpr.export_datas_request import routerGDPR
 from app.routes.utils import routerUtils
 from app.routes.health import routerHealth
 # from app.routes.collections import routerCollection
@@ -38,7 +39,7 @@ async def lifespan(app: FastAPI):
             # if (ENVIRONMENT != 'PROD'):
             #     createUsersFactory(10)
         with SessionLocal() as db:
-            create_default_admin(db)
+            await create_default_admin(db)
         await check_market()
         yield
     except Exception as e:
@@ -85,7 +86,7 @@ app.include_router(router=routerUtils, prefix=prefix, tags=["utils"])
 app.include_router(router=routerHealth, tags=["health"])
 app.include_router(router=routerCollections, prefix=prefix, tags=["collection"])
 app.include_router(router=routerMarkets, prefix=prefix ,tags=["market"])
-app.include_router(router=routerGDPR, prefix=prefix ,tags=["gdpr"])
+# app.include_router(router=routerGDPR, prefix=prefix ,tags=["gdpr"])
 
 app.add_middleware(SessionMiddleware, secret_key=os.environ["SESSION_SECRET"], session_cookie="oauth_state", https_only=False)
 app.include_router(routerOAuth)
