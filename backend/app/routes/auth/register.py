@@ -57,7 +57,7 @@ from starlette.requests import Request
     "/register",
     dependencies=[Depends(check_auth)],
     summary="Register a new user account",
-    response_model=UserAuth,
+    response_model=UserPost,
     description="""
 Creates a new user account and returns a Bearer access token and user profile.
 
@@ -83,5 +83,5 @@ def register(body: UserRegister, db: Annotated[Session, Depends(get_db)], reques
             status_code=409,
             detail=msg)
     # send_verification_mail(db, user)  # décommenter quand les routes seront branchées
-    return UserAuth(user=user, access_token=token, token_type="bearer") # Le front doit rediriger vers verify_mail
+    return UserPost(user)
 
