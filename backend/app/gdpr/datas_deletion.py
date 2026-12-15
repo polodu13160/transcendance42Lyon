@@ -5,6 +5,7 @@ from app.models.base import get_db
 from typing import Annotated
 # from app.routes.gdpr.export_datas_request import routerGDPR
 from app.auth.sessions import delete_session
+from app.auth.auth import delete_user
 from app.models.classes.Users import Users
 # from app.routes.auth.auth import get_current_user, oauth2_scheme
 
@@ -15,3 +16,8 @@ from app.models.classes.Users import Users
 async def request_delete(db: Annotated[Session, Depends(get_db)], token: str, user: Users):
     print("test deletion\n")
     delete_session(token, db)
+    print("DELETE SESSION\n")
+    delete_user(user, db)
+    print("DELETE USER\n")
+
+

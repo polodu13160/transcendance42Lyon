@@ -113,8 +113,9 @@ def nicknameAuth(nickname: str, password: str, db:Session) ->tuple[Users, str]:
     # return user, None
     return user, token  # supprimer quand les routes seront branchées
 
-# def delete_user(user: Users, db: Session):
-#     user
+def delete_user(user: Users, db: Session):
+    db.delete(user)
+    db.commit()
 
 async def create_default_admin(db: Session):
     if db.scalar(select(Users).where(Users.nick_name == "admin")) is not None:
