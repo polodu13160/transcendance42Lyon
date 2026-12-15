@@ -10,8 +10,9 @@ from fastapi import HTTPException
 from sqlalchemy.exc import IntegrityError
 from app.auth.auth import create_user
 from app.schemas.User import UserPost
-from app.auth.two_factors.email_check import send_verification_mail
+# from app.auth.two_factors.email_check import send_verification_mail
 from starlette.requests import Request
+# import asyncio
 
 
 # async def fetch_data(session, url):

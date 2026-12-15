@@ -1,11 +1,11 @@
-from app.models.base import SessionLocal
-from app.models import Users, UserSession
+# from app.models.base import SessionLocal
+from app.models import Users
 from app.auth.sessions import create_session
 from argon2.exceptions import VerifyMismatchError
-from sqlalchemy.exc import IntegrityError
-from sqlalchemy import select, delete
-import zon
-from zon.error import ZonError
+# from sqlalchemy.exc import IntegrityError
+from sqlalchemy import select
+# import zon
+# from zon.error import ZonError
 from argon2 import PasswordHasher
 from sqlalchemy.orm import Session
 from app.core.env import URL_CRYPTO, PORT_CRYPTO
