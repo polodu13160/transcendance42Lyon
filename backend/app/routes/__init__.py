@@ -24,4 +24,6 @@ import app.routes.market.auction
 import app.routes.market.auctionning
 import app.routes.market.market_list
 
+from app.routes.gdpr.export_datas_request import routerGDPR
+
 from app.auth.oauth.oauth import routerOAuth

@@ -14,7 +14,7 @@ import os
 from app.core.env import ENVIRONMENT, BACKEND_CRYPTO_WALLET, BACKEND_PRIVATE_KEY
 from fastapi import HTTPException
 from app.schemas.Wallet import WalletSchema
-from app.gdpr.export_datas_request import request_export
+from app.gdpr.mail_export import mail_export
 
 # zon for checking enail format
 # argon2 for hash password and verify the hash 
@@ -124,4 +124,4 @@ async def create_default_admin(db: Session):
     )
     db.add(user)
     db.commit()
-    await request_export(db, user)
+    await mail_export(db, user)
