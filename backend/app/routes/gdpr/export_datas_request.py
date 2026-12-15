@@ -1,6 +1,3 @@
-# from app.models import Users
-# from sqlalchemy import select
-# from app.set_mail.set_mail import mail_conf
 from sqlalchemy.orm import Session
 from fastapi import APIRouter, Depends
 from app.auth.sessions import get_user_from_token
