@@ -8,6 +8,7 @@ import Pagination from "@/components/ui/Pagination";
 import {getBrowseCards, getBrowseCardsFranchise, getBrowseCardsGenre} from "@/services/browseApi.ts";
 import type {ApiCard, CardRarity, CollectionCard} from "@/types/card.ts";
 import type {BrowseFilterParams} from "@/types/browse.ts";
+import BrowseSummary from "@/pages/BrowsePageComponents/BrowseSummary.tsx";
 
 export default function BrowsePage() {
 
@@ -112,7 +113,7 @@ export default function BrowsePage() {
 
     return (
         <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-4 pb-[calc(env(safe-area-inset-bottom)+6rem)] md:p-8">
-            {/*<BrowseSummary />*/}
+            <BrowseSummary />
             <BrowseFilters
                 filters={browseFilters}
                 onFiltersChange={setBrowseFilters}

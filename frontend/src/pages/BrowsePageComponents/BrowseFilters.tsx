@@ -20,7 +20,7 @@ export default function BrowseFilters(props: FiltersProps) {
 
                 <SearchInput
                     label="Search in all cards"
-                    placeholder="Search for cards in my collection..."
+                    placeholder="Search for cards in database..."
                     value={props.filters.name ?? ""}
                     onSearchChange={(search) => props.onFiltersChange({
                         ...props.filters,
