@@ -23,6 +23,7 @@ import LoginForm from "../features/auth/LoginForm";
 import RegisterForm from "../features/auth/RegisterForm";
 
 import { verifyAuth } from "@/services/authApi";
+import BrowsePage from "../pages/BrowsePage";
 
 // Types
 type ModalType = "login" | "signup" | null;
@@ -66,7 +67,7 @@ export default function App() {
             }
         }
 
-        checkSavedToken();
+        void checkSavedToken();
     }, []);
 
     return (
@@ -99,7 +100,7 @@ export default function App() {
                             <Route path="/" element={<HomePage currentUser={currentUser} isCheckingAuth={isCheckingAuth} />} />
                             <Route path="/collection" element={<CollectionPage />} />
                             <Route path="/market" element={<MarketPage />} />
-                            <Route path="/browse-all" element={<Browse />} />
+                            <Route path="/browse-all" element={<BrowsePage />} />
                             <Route path="/profil" element={<ProfilPage />} />
                             <Route path="/settings" element={<SettingsPage />} />
                             <Route path="/trade" element={<TradePage />} />

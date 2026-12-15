@@ -10,6 +10,7 @@ import arrowImg from "../../assets/icons/arrow-left-right.svg";
 import settingsImg from "../../assets/icons/settings.svg"
 import playImg from "../../assets/icons/swords.svg"
 import trophyImg from "../../assets/icons/trophy.svg"
+import globeImg from "../../assets/icons/globe.svg"
 
 interface DesktopNavBarProps {
     onOpenLogin: () => void;
@@ -32,9 +33,9 @@ export default function DesktopNavBar(props: DesktopNavBarProps) {
 
                 <NavButton linkTo="/" imgSrc={packImg} pageName="Open Pack" />
                 <NavButton linkTo="/collection" imgSrc={collectionImg} pageName="Collection" />
+                <NavButton linkTo="/browse-all" imgSrc={globeImg} pageName="Browse All" />
                 <NavButton linkTo="/market" imgSrc={storeImg} pageName="Market" />
                 <NavButton linkTo="/trade" imgSrc={arrowImg} pageName="Trade" />
-                <NavButton linkTo="/play" imgSrc={playImg} pageName="Play" />
                 <NavButton linkTo="/leaderboard" imgSrc={trophyImg} pageName="Leader Board" />
 
                 <hr className="border-t border-accent-soft my-2 scale-90" />
