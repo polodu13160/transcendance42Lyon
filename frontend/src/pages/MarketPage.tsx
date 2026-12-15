@@ -13,7 +13,7 @@ export default function MarketPage() {
             <MarketSummary />
             <MarketFilters />
             <MarketGrid />
-            <Pagination actualPage={actualPage} totalPages={1} onPageChange={setActualPage} />
+            <Pagination actualPage={actualPage} hasNextPage={false} onPageChange={setActualPage} />
         </main>
     )
 }
