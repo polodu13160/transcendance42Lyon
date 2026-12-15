@@ -54,3 +54,11 @@ pub struct RankedScore {
 pub struct RefillRequest {
 	pub player: Address,
 }
+
+#[derive(Serialize)]
+pub struct AllRanks {
+	pub rank_1: usize,
+	pub rank_2: usize,
+	pub rank_3: usize,
+	pub rank_4: usize,
+}
