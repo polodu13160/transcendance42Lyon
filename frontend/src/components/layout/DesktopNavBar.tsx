@@ -8,7 +8,6 @@ import storeImg from "../../assets/icons/store.svg";
 import profilImg from "../../assets/icons/user-round.svg";
 import arrowImg from "../../assets/icons/arrow-left-right.svg";
 import settingsImg from "../../assets/icons/settings.svg"
-import playImg from "../../assets/icons/swords.svg"
 import trophyImg from "../../assets/icons/trophy.svg"
 import globeImg from "../../assets/icons/globe.svg"
 

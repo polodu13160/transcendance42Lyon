@@ -4,7 +4,7 @@ import { BrowserRouter, Routes, Route } from "react-router";
 // Pages
 import HomePage from "../pages/HomePage";
 import CollectionPage from "../pages/CollectionPage";
-import Browse from "../pages/BrowsePage";
+import BrowsePage from "../pages/BrowsePage";
 import MarketPage from "../pages/MarketPage";
 import TradePage from "../pages/TradePage";
 import SettingsPage from "../pages/SettingsPage";
@@ -23,7 +23,6 @@ import LoginForm from "../features/auth/LoginForm";
 import RegisterForm from "../features/auth/RegisterForm";
 
 import { verifyAuth } from "@/services/authApi";
-import BrowsePage from "../pages/BrowsePage";
 
 // Types
 type ModalType = "login" | "signup" | null;
