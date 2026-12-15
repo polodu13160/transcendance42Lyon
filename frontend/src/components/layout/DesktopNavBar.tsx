@@ -44,7 +44,7 @@ export default function DesktopNavBar(props: DesktopNavBarProps) {
             </nav>
 
             {
-                !props.isAuth &&
+                !props.isAuth ?
                 <div className="flex flex-col w-full gap-4 mt-auto">
 
                     <button
@@ -64,6 +64,16 @@ export default function DesktopNavBar(props: DesktopNavBarProps) {
                     </button>
 
                 </div>
+                    :
+                    <div className="flex flex-col w-full gap-4 mt-auto">
+                        <button
+                            type="button"
+                            onClick={props.onOpenSignup}
+                            className="flex w-full items-center justify-center rounded-xl p-3 text-sm button-primary transition-colors"
+                        >
+                            Log-out
+                        </button>
+                    </div>
             }
         </div>
     );
