@@ -1,9 +1,8 @@
 import type {CollectionFiltersParams} from "@/types/collection.ts";
 import FilterButton from "@/components/ui/FilterButton.tsx";
 import FilterSelect from "@/components/ui/FilterSelect.tsx";
-import {useEffect, useState} from "react";
-// import type {}
 
+import SearchInput from "@/components/ui/SearchInput";
 
 interface FiltersProps {
     filters: CollectionFiltersParams
@@ -14,35 +13,20 @@ interface FiltersProps {
 
 export default function CollectionFilters(props: FiltersProps) {
 
-    const [searchName, setSearchName] = useState<string>("")
-
-    useEffect(() => {
-
-        const research = searchName.trim() || undefined
-        if (research === props.filters.name)
-            return;
-        const sendNewName = setTimeout(() => {
-            props.onFiltersChange({
-                ...props.filters,
-                offset: 0,
-                name: research})
-        }, 300)
-
-        return () => clearTimeout(sendNewName)
-    }, [searchName, props.filters, props.onFiltersChange, props])
 
     return(
         <div>
             <div className="w-full">
 
-                <input
-                    className="text-foreground font-medium  w-full border-2 bg-panel border-input-border rounded-xl placeholder:text-muted p-4 focus:border-accent focus:outline-none focus:ring-0"
-                    type="search"
-                    name="search"
-                    id="collection-search"
+                <SearchInput
+                    label="Search in the collection"
                     placeholder="Search for cards in my collection..."
-                    value={searchName}
-                    onChange={(event) => {setSearchName(event.target.value)}}
+                    value={props.filters.name ?? ""}
+                    onSearchChange={(search) => props.onFiltersChange({
+                        ...props.filters,
+                        name: search || undefined,
+                        offset: 0,
+                    })}
                 />
 
             </div>
