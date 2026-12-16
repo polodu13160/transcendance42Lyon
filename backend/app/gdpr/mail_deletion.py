@@ -1,6 +1,4 @@
 from app.models.classes.Users import Users
-from sqlalchemy import select
-from sqlalchemy.orm import Session
 from app.set_mail.set_mail import mail_conf
 from fastapi_mail import FastMail, MessageSchema
 import os
@@ -8,7 +6,9 @@ from app.gdpr.gen_pdf import generate_del_pdf
 
 async def mail_deletion(user: Users):
 
-    pdf_del_path = generate_del_pdf(user)
+    name_pdf = "Deletion_" + user.first_name + "_" + user.last_name + ".pdf"
+
+    pdf_del_path = generate_del_pdf(user, name_pdf)
 
     try:
         template = """

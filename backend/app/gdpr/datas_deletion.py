@@ -15,11 +15,7 @@ from app.gdpr.mail_deletion import mail_deletion
 #     summary="Request for datas deletion"
 # )
 async def request_delete(db: Annotated[Session, Depends(get_db)], token: str, user: Users):
-    # print("test deletion\n")
     delete_session(token, db)
-    # print("DELETE SESSION\n")
     await mail_deletion(user)
     delete_user(user, db)
     print("DELETE USER\n")
-
-

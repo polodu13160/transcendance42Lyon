@@ -1,22 +1,16 @@
 from app.models.classes.Users import Users
-from sqlalchemy import select
-from sqlalchemy.orm import Session
 from app.set_mail.set_mail import mail_conf
 from fastapi_mail import FastMail, MessageSchema
 import os
 from app.gdpr.gen_pdf import generate_export_pdf
-from app.gdpr.gen_json import generate_export_json
-import tempfile
-from pathlib import Path
 
 async def mail_export(user: Users):
 
-    name = "Export_" + user.first_name + "_" + user.last_name + ".pdf"
-    # with tempfile.NamedTemporaryFile() as tmp:
-    #     pdf_export_path = Path(tmp) / name
+    name_pdf = "Export_" + user.first_name + "_" + user.last_name + ".pdf"
+    # name_json = "Export_" + user.first_name + "_" + user.last_name + ".json"
 
-    pdf_export_path = generate_export_pdf(user, name)
-    # json_export_path = generate_export_json(user, json_export_path)
+    pdf_export_path = generate_export_pdf(user, name_pdf)
+    # json_export_path = generate_export_json(user, name_json)
 
     try:
         template = """

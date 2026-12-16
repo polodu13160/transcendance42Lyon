@@ -2,7 +2,7 @@ import json
 import tempfile
 from app.models.classes.Users import Users
 
-def generate_export_json(user: Users)->str:
+def generate_export_json(user: Users, path_name: str)->str:
 
     user_data = {
         "Firstname":user.first_name,
@@ -12,11 +12,11 @@ def generate_export_json(user: Users)->str:
         "Email":user.user_email,
         "Wallet address":user.address_wallet
     }
-    with tempfile.NamedTemporaryFile(
-        mode="w",
-        suffix=".json",
-        encoding="utf-8",
-        delete=False
-    ) as file:
-        json.dump(user_data, file, indent=4, ensure_ascii=False)
-        return file.name
+    # with tempfile.NamedTemporaryFile(
+    #     mode="w",
+    #     suffix=".json",
+    #     encoding="utf-8",
+    #     delete=False
+    # ) as file:
+    json.dump(user_data, path_name, indent=4, ensure_ascii=False)
+    return path_name

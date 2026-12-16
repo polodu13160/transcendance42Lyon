@@ -1,16 +1,8 @@
-import tempfile
 from reportlab.lib.pagesizes import A4
 from reportlab.pdfgen import canvas
 from app.models.classes.Users import Users
-from pathlib import Path
 
 def generate_export_pdf(user: Users, file_path: str)->str:
-
-    # with tempfile.NamedTemporaryFile(
-    #     suffix=".pdf",
-    #     delete=False
-    # ) as file:
-    #     file_path = file.name
 
     pdf = canvas.Canvas(file_path, pagesize=A4)
     pdf.setFont("Helvetica-Bold", 18)
@@ -38,13 +30,7 @@ def generate_export_pdf(user: Users, file_path: str)->str:
     pdf.save()
     return file_path
 
-def generate_del_pdf(user: Users)->str:
-
-    with tempfile.NamedTemporaryFile(
-        suffix=".pdf",
-        delete=False
-    ) as file:
-        file_path = file.name
+def generate_del_pdf(user: Users, file_path: str)->str:
 
     pdf = canvas.Canvas(file_path, pagesize=A4)
     pdf.setFont("Helvetica-Bold", 18)
