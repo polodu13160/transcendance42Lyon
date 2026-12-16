@@ -43,11 +43,10 @@ export default function GameCard({ atk, def_, rarity, name, image , resume, isSh
                         {isShiny && (
                             <>
                                 <div className="shiny-waves" aria-hidden="true" />
-                                <div className="shiny-sweep" aria-hidden="true" />
                             </>
                         )}
                         {isShiny && (
-                            <div className="pointer-events-none absolute inset-0 z-20 overflow-hidden">
+                            <div className="pointer-events-none absolute inset-0 z-20 overflow-hidden" aria-hidden="true">
                                 <div className="shiny-sweep" />
                             </div>
                         )}

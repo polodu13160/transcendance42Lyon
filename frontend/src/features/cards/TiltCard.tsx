@@ -11,6 +11,9 @@ type TiltCardProps = {
     className?: string;
 };
 
+// Temporary performance comparison; restore together with the CSS overrides.
+const CARD_EFFECTS_ENABLED = false;
+
 // ── Styles ──────────────────────────────────────────────
 // Auto-injected on first import. Idempotent (guarded by
 // the element id) and SSR-safe (no-ops without document).
@@ -114,7 +117,7 @@ export function TiltCard({ children, max = 32, className = "w-fit" }: TiltCardPr
   };
 
   return (
-    <div ref={wrapRef} className={`t-tilt shrink-0 ${className}`} onPointerMove={onMove} onPointerLeave={onLeave}>
+    <div ref={wrapRef} className={`t-tilt shrink-0 ${className}`} onPointerMove={CARD_EFFECTS_ENABLED ? onMove : undefined} onPointerLeave={CARD_EFFECTS_ENABLED ? onLeave : undefined}>
       <div ref={cardRef} className="t-tilt-card">
         {children}
         <div className="t-tilt-glare" aria-hidden="true" />

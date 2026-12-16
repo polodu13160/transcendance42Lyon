@@ -1,4 +1,5 @@
 import NavButton from "../ui/NavButton";
+import NavSeparator from "../ui/NavSeparator";
 
 // Images
 import logo_dark from "../../assets/logo/logo_dark.svg";
@@ -21,6 +22,7 @@ export default function DesktopNavBar(props: DesktopNavBarProps) {
 
     return (
         <div className="flex flex-col items-center p-4 sticky top-0 w-60 h-dvh bg-surface shrink-0 z-9">
+            <NavSeparator />
 
             <img
                 src={logo_dark}
