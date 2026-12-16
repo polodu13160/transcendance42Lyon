@@ -61,7 +61,26 @@ fn get_player_rank(leaderboard: Vec<RankedScore>, player: Address) -> usize {
 }
 
 async fn rank_handler(State(state): State<SharedScores>, Path(player): Path<Address>) -> impl IntoResponse {
-
+	if let Ok(buy_lb) = create_current_leaderboard(&state, 1).await {
+		let buy_rank = get_player_rank(buy_lb, player);
+		if let Ok(sell_lb) = create_current_leaderboard(&state, 2).await {
+			let sell_rank = get_player_rank(sell_lb, player);
+			if let Ok(buy_lb_oot) = create_all_time_leaderboard(&state, 1).await {
+				let buy_rank_oot = get_player_rank(buy_lb_oot, player);
+				if let Ok(sell_lb_oot) = create_all_time_leaderboard(&state, 2).await {
+					let sell_rank_oot = get_player_rank(sell_lb_oot, player);
+					let rank_struct = AllRanks {
+						buy_rank,
+						sell_rank,
+						buy_rank_oot,
+						sell_rank_oot,
+					};
+					return (StatusCode::OK, Json(serde_json::json!(rank_struct)));
+				}
+			}
+		}
+	}
+	(StatusCode::INTERNAL_SERVER_ERROR, Json(serde_json::json!({"error": "Failed to get leaderboards"})))
 }
 
 async fn ping_handler(State(state): State<SharedScores>) -> impl IntoResponse {
