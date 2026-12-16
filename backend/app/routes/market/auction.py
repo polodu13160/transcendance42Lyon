@@ -10,14 +10,15 @@ from app.routes.market.market import routerMarkets
 from app.routes.market.market import get_existed_card
 from app.routes.auth.auth import get_current_user
 from app.schemas.Cards import Card_user_schema
-from app.core.func_call_api_crypto.func import transfert_crypto, EnumTransfertBackend
+from app.core.func_call_api_crypto.func import transfert_crypto, EnumTransfertBackend, value_account
 from app.routes.market.market import manager
+from fastapi import BackgroundTasks
 
 
 @routerMarkets.put(
     "/auction",
     summary="Check cards auctionning",
-    response_model=dict,
+    response_model=int,
     description="""
 bet card if min money
 
@@ -26,7 +27,7 @@ bet card if min money
 """,)
 def auctionning_card(value_bet: int,
                      card_get_exch: Annotated[Get_Exchanges, Depends(get_existed_card)], 
-                     current_user: Annotated[Users, Depends(get_current_user)],  db: Annotated[Session, Depends(get_db)],):
+                     current_user: Annotated[Users, Depends(get_current_user)],  db: Annotated[Session, Depends(get_db)], task : BackgroundTasks):
 
     if (card_get_exch.id_user == current_user.id_user):
         raise HTTPException(
@@ -49,17 +50,12 @@ def auctionning_card(value_bet: int,
             # crypto envoyer un retrait et si pas possible error 403
             card_get_exch.auction_bet = value_bet
             card_get_exch.id_user_auction = current_user.id_user
-            
-            if transfert_crypto(value_bet, current_user, EnumTransfertBackend.TAKE, None, None) == 1:
-                db.rollback()
-                raise HTTPException(
-                                        status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                                        detail="Crypto Backend is not Available",
-                            ) 
             manager.update_card(Card_user_schema(card=card_get_exch.card, card_user=card_get_exch))
+            task.add_task(transfert_crypto, value_bet , current_user, EnumTransfertBackend.TAKE, None, None)
             db.add(card_get_exch)
-            db.commit()        
-    return {"name_card": card_get_exch.card.name, "value_account_crypto": card_get_exch.auction_bet}  
+            db.commit()  
+            account_value = value_account(current_user)      
+    return {account_value - value_bet}  
 
 
 

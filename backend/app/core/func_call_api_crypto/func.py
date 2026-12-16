@@ -9,6 +9,7 @@ import enum
 import datetime
 
 from app.models.base import SessionLocal
+from fastapi import HTTPException, status
 
 
 
@@ -57,7 +58,7 @@ def check_and_update_avax_user(user: Users):
 
         
 
-def value_account(user: Users)->int | str:
+def value_account(user: Users)->int:
     try:
         response = requests.get(
             f"{URL_CRYPTO}:{PORT_CRYPTO}/api/token/balance/{user.address_wallet}",
@@ -65,9 +66,13 @@ def value_account(user: Users)->int | str:
         )
         response.raise_for_status()
     except requests.RequestException as e:
-        print("ddd")
-        return "error"
-    return int(response.json()["balance"])
+        print(e)
+        raise HTTPException(
+                    status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                    detail="Crypto error",
+                )
+
+    return int(response.json()['balance'])
 
 
 
