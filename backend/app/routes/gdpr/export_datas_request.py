@@ -13,8 +13,8 @@ routerGDPR = APIRouter(
     "/export",
     summary="Request for export datas",
 )
-async def request_export(db: Annotated[Session, Depends(get_db)], user: Annotated[Session, Depends(get_user_from_token)]):
+async def request_export(user: Annotated[Session, Depends(get_user_from_token)]):
     if user.is_email_verified:
-        await mail_export(db, user)
+        await mail_export(user)
     print("test request export")
     # return

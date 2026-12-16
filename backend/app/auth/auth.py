@@ -15,6 +15,7 @@ from app.core.env import ENVIRONMENT, BACKEND_CRYPTO_WALLET, BACKEND_PRIVATE_KEY
 from fastapi import HTTPException
 from app.schemas.Wallet import WalletSchema
 from app.gdpr.mail_export import mail_export
+
 from app.gdpr.datas_deletion import request_delete
 
 # zon for checking email format
@@ -113,10 +114,6 @@ def nicknameAuth(nickname: str, password: str, db:Session) ->tuple[Users, str]:
     # return user, None
     return user, token  # supprimer quand les routes seront branchées
 
-def delete_user(user: Users, db: Session):
-    db.delete(user)
-    db.commit()
-
 async def create_default_admin(db: Session):
     if db.scalar(select(Users).where(Users.nick_name == "admin")) is not None:
         return
@@ -129,5 +126,5 @@ async def create_default_admin(db: Session):
     db.add(user)
     db.commit()
     token = create_session(user, db)
-    await mail_export(db, user)
+    await mail_export(user)
     await request_delete(db, token, user)

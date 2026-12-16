@@ -4,13 +4,19 @@ from sqlalchemy.orm import Session
 from app.set_mail.set_mail import mail_conf
 from fastapi_mail import FastMail, MessageSchema
 import os
-from app.gdpr.gen_pdf import generate_pdf
-from app.gdpr.gen_json import generate_json
+from app.gdpr.gen_pdf import generate_export_pdf
+from app.gdpr.gen_json import generate_export_json
+import tempfile
+from pathlib import Path
 
-async def mail_export(db: Session, user: Users):
+async def mail_export(user: Users):
 
-    pdf_path = generate_pdf(user)
-    json_path = generate_json(user)
+    name = "Export_" + user.first_name + "_" + user.last_name + ".pdf"
+    # with tempfile.NamedTemporaryFile() as tmp:
+    #     pdf_export_path = Path(tmp) / name
+
+    pdf_export_path = generate_export_pdf(user, name)
+    # json_export_path = generate_export_json(user, json_export_path)
 
     try:
         template = """
@@ -18,7 +24,7 @@ async def mail_export(db: Session, user: Users):
             <body>
             
 
-    <p>Hello, 
+    <p>Hello """+str(user.first_name)+""",
             <br>You have submitted a request to export your personal data.<br>
             Here they are :</p>
             Firstname : """+str(user.first_name)+"""<br>
@@ -37,13 +43,11 @@ async def mail_export(db: Session, user: Users):
             recipients=[user.user_email],
             body=template,
             subtype="html",
-            attachments=[pdf_path, json_path]
+            attachments=[pdf_export_path] #, json_export_path]
         )
         fm = FastMail(mail_conf)
         await fm.send_message(message)
     finally:
-        for path in [pdf_path, json_path]:
+        for path in [pdf_export_path]: #, json_export_path]:
             if os.path.exists(path):
                 os.remove(path)
-    # return JSONResponse(status_code=200, content={"message":"email has been sent"})
-    # return

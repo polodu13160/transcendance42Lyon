@@ -2,7 +2,7 @@ import json
 import tempfile
 from app.models.classes.Users import Users
 
-def generate_json(user: Users)->str:
+def generate_export_json(user: Users)->str:
 
     user_data = {
         "Firstname":user.first_name,
