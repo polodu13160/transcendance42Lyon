@@ -6,8 +6,6 @@ services:
     build: ./backend/.
     env_file:
       - ./env_files/backend.env
-    ports:
-      - 127.0.0.1:8000:8000
     networks:
       - backend
       - monitoring
