@@ -57,8 +57,8 @@ pub struct RefillRequest {
 
 #[derive(Serialize)]
 pub struct AllRanks {
-	pub rank_1: usize,
-	pub rank_2: usize,
-	pub rank_3: usize,
-	pub rank_4: usize,
+	pub buy_rank: usize,
+	pub sell_rank: usize,
+	pub buy_rank_oot: usize,
+	pub sell_rank_oot: usize,
 }
