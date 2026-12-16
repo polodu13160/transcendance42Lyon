@@ -233,7 +233,13 @@ pub async fn record_score_handler(State(state): State<SharedScores>, Json(data):
 }
 
 async fn create_current_leaderboard(state: &SharedScores, tournament_type: u64) -> anyhow::Result<Vec<RankedScore>> {
-
+	let real_id = get_real_tournament_id(tournament_type).context("Bad tournament type")?;
+	check_existing_score(state, real_id).await?;
+	let leaderboard: Vec<TournamentScore> = {
+		let read_guard = state.scores.read().await;
+		read_guard.iter().filter(|s| s.tournament_id == real_id).cloned().collect()
+	};
+	Ok(sort_and_rank_leaderboard(leaderboard))
 }
 
 pub async fn get_current_leaderboard(State(state): State<SharedScores>, Path(tournament_type): Path<u64>) -> impl IntoResponse{
