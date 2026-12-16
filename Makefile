@@ -3,6 +3,12 @@ COMPOSE_DEV = docker compose -f docker-compose.dev.yml
 
 .PHONY: all dev dev_and_monitoring dev-stop dev-restart dev-logs backup restore up start stop down restart logs deleted-images deleted-container-volume
 
+update:
+	@if [ -z "$(c)" ]; then echo "Usage: make update s=<service>"; exit 1; fi
+	docker compose stop
+	docker compose build $(c) || (echo "$(c) don't existed"..."&& exit 1)
+	docker compose up -d
+
 all:
 	$(COMPOSE) up -d --build
 
