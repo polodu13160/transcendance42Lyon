@@ -1,6 +1,42 @@
+import { useState } from "react";
+import CardModal from "@/features/cards/CardModal";
+import type { GameCardProps } from "@/types/card";
+import sampleCards from "../../test_data/cardsData.json";
+
+const sample = sampleCards[0];
+
+const demoCard: GameCardProps = {
+    name: sample.name,
+    image: sample.image,
+    resume: sample.resume,
+    rarity: "rare",
+    isShiny: true,
+    isGame: 0,
+    atk: 8400,
+    def_: 7600,
+};
+
 export default function TradePage() {
+    const [variant, setVariant] = useState<"collection" | "market" | null>(null);
+
     return (
-        <div className="flex h-screen w-auto flex-col items-center justify-center gap-14">
+        <div className="flex gap-4 p-8">
+            <button onClick={() => setVariant("collection")}>Tester Collection</button>
+            <button onClick={() => setVariant("market")}>Tester Market</button>
+
+            {variant && (
+                <CardModal
+                    card={demoCard}
+                    variant={variant}
+                    onClose={() => setVariant(null)}
+                    detail={{
+
+                        genres: ["Open World", "Build"],
+                        franchise: "Steam",
+                        companies: ["steam", "kepler"]
+                    }}
+                />
+            )}
         </div>
-    )
+    );
 }
