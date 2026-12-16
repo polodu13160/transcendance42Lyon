@@ -1,15 +1,17 @@
-from app.models.base import SessionLocal
-from app.models import Users, UserSession
+# from app.models.base import SessionLocal
+from app.models import Users
 from app.auth.sessions import create_session
 from argon2.exceptions import VerifyMismatchError
-from sqlalchemy.exc import IntegrityError
-from sqlalchemy import select, delete
-import zon
-from zon.error import ZonError
+# from sqlalchemy.exc import IntegrityError
+from sqlalchemy import select
+# import zon
+# from zon.error import ZonError
 from argon2 import PasswordHasher
 from sqlalchemy.orm import Session
 from app.core.env import URL_CRYPTO, PORT_CRYPTO
 import requests
+import os
+from app.core.env import ENVIRONMENT, BACKEND_CRYPTO_WALLET, BACKEND_PRIVATE_KEY
 from fastapi import HTTPException
 from app.schemas.Wallet import WalletSchema
 
@@ -17,6 +19,14 @@ from app.schemas.Wallet import WalletSchema
 # argon2 for hash password and verify the hash 
 
 def create_wallet_user():
+    if ENVIRONMENT.upper() in {"DEV", "DEVELOPMENT", "LOCAL", "TEST"} and os.getenv("DEV_SHARED_WALLET", "false").lower() == "true":
+        address = os.getenv("DEV_WALLET_ADDRESS")
+        private_key = os.getenv("DEV_WALLET_PRIVATE_KEY")
+        if not address or not private_key:
+            raise HTTPException(503, "Configure DEV_WALLET_ADDRESS and DEV_WALLET_PRIVATE_KEY in .env")
+        if address.lower() == BACKEND_CRYPTO_WALLET.lower():
+            raise HTTPException(503, "The test wallet must differ from the site wallet")
+        return WalletSchema(address=address, private_key=private_key)
     try:
         response = requests.post(
             f"{URL_CRYPTO}:{PORT_CRYPTO}/api/token/createwallet",
@@ -100,3 +110,15 @@ def nicknameAuth(nickname: str, password: str, db:Session) ->tuple[Users, str]:
     token = create_session(user,db) # supprimer quand les routes seront branchées
     # return user, None
     return user, token  # supprimer quand les routes seront branchées
+
+
+def create_default_admin(db: Session):
+    if db.scalar(select(Users).where(Users.nick_name == "admin")) is not None:
+        return
+    db.add(Users(
+        first_name="Site", last_name="Admin", nick_name="admin",
+        user_email="admin@example.com", password_hash=PasswordHasher().hash("admin"),
+        is_email_verified=True, address_wallet=BACKEND_CRYPTO_WALLET,
+        key_private_wallet=BACKEND_PRIVATE_KEY,
+    ))
+    db.commit()

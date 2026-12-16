@@ -3,7 +3,7 @@ export default function CollectionSummary() {
         <div>
             <header className="mt-4">
                 <h1 className="text-4xl text-foreground font-bold">My collection</h1>
-                <p className="text-foreground text-base mt-2">Your games album. Each card tells an adventure.</p>
+                <p className="text-foreground text-base mt-2">Your games album.</p>
             </header>
 
             <div className="w-full rounded-2xl border border-border bg-panel p-4 md:p-6 mt-4">

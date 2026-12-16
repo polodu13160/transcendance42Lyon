@@ -2,34 +2,115 @@ import CollectionFilters from "./CollectionPageComponents/CollectionFilters"
 import CollectionGrid from "./CollectionPageComponents/CollectionGrid"
 import CollectionSummary from "./CollectionPageComponents/CollectionSummary"
 
-import cardsData from "../../test_data/cardsData.json";
-import type { CollectionCard, CollectionEntry } from "@/types/card";
-import { useState } from "react"
+import type { CollectionEntry } from "@/types/card";
+import {useEffect, useState} from "react"
 import Pagination from "@/components/ui/Pagination";
+import {getCollection, getCollectionFranchise, getCollectionGenre} from "@/services/collectionApi.ts";
+import type {PackCards} from "@/types/pack.ts";
+import {mapPackCards} from "@/lib/mapPackCards.ts";
 
+import type {CollectionFiltersParams } from "@/types/collection.ts";
 
 export default function CollectionPage() {
 
-    const cards = cardsData as unknown as CollectionCard[]
-
-    const testCollection: CollectionEntry[] = cards.slice(0, 20).map((card) => ({
-        card,
-        quantity: 4,
-        isFavorite: true
-    }));
-
     const [actualPage, setActualPage] = useState(1);
+    const [collectionFranchise, setCollectionFranchise] = useState<string[]>([]);
+    const [collectionGenres, setCollectionGenres] = useState<string[]>([]);
+    const [collectionEntry, setCollectionEntry] = useState<CollectionEntry[]>([]);
+    const [collectionFilters, setCollectionFilters] = useState<CollectionFiltersParams>({
+        colors: undefined,
+        franchise: undefined,
+        genre: undefined,
+        is_dlc: undefined,
+        is_shiny: undefined,
+        limit: 20,
+        name: undefined,
+        offset: 0,
+        way: "asc"
+    });
 
     function setPagination(index : number) {
-        setActualPage(index);
+        console.log(index);
+        setCollectionFilters({...collectionFilters, offset: index - 1});
     }
+
+    useEffect (() => {
+        async function loadFranchise() {
+            const token = localStorage.getItem("access_token")
+            if (!token) {
+                return
+            }
+            try {
+                const franchise : string[] = await getCollectionFranchise(token)
+                setCollectionFranchise(franchise)
+            } catch {
+                console.log("Error loading franchise")
+            }
+
+        }
+        async function loadGenres() {
+            const token = localStorage.getItem("access_token")
+            if (!token) {
+                return
+            }
+            try {
+                const genre : string[] = await getCollectionGenre(token)
+                setCollectionGenres(genre)
+            } catch {
+                console.log("Error loading genre")
+            }
+
+        }
+        void loadFranchise();
+        void loadGenres();
+    }, [])
+
+    useEffect(() => {
+        async function loadCollection() {
+
+            const token = localStorage.getItem("access_token")
+            if (!token) {
+                return
+            }
+
+            try {
+                const collection : PackCards[] = await getCollection(token, collectionFilters)
+                console.log("collection", collection)
+                const entries: CollectionEntry[] = collection.map((entry) => {
+                    const id = entry.card_user.id_getexchanges;
+
+                    if (id === null) {
+                        throw new Error("NO ID getexchanges found");
+                    }
+                    return {
+                        card: mapPackCards(entry),
+                        id,
+                        quantity: 1,
+                        isFavorite: entry.card_user.is_favorite ?? false,
+                    };
+                });
+                setCollectionEntry(entries);
+                setActualPage(collectionFilters.offset + 1);
+                console.log("SHINY OUUUU", collectionFilters.is_shiny);
+            } catch {
+                console.log("Error loading collection")
+            }
+
+        }
+        void loadCollection();
+    }, [collectionFilters]);
 
     return (
         <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-4 pb-[calc(env(safe-area-inset-bottom)+6rem)] md:p-8">
             <CollectionSummary />
-            <CollectionFilters />
-            <CollectionGrid cardPage={testCollection}/>
-            <Pagination actualPage={actualPage} totalPages={10} onPageChange={setPagination} />
+            <CollectionFilters
+                filters={collectionFilters}
+                onFiltersChange={setCollectionFilters}
+                franchise={collectionFranchise}
+                genres={collectionGenres}
+            />
+            <CollectionGrid cardPage={collectionEntry} />
+            <Pagination actualPage={actualPage} hasNextPage={collectionEntry.length === collectionFilters.limit} onPageChange={setPagination} />
         </main>
     )
 }

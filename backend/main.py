@@ -20,6 +20,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from events import check_market
 from starlette.middleware.sessions import SessionMiddleware
 import os
+from app.auth.auth import create_default_admin
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -36,6 +37,8 @@ async def lifespan(app: FastAPI):
             print("Bdd data cards created with success")
             # if (ENVIRONMENT != 'PROD'):
             #     createUsersFactory(10)
+        with SessionLocal() as db:
+            create_default_admin(db)
         await check_market()
         yield
     except Exception as e:

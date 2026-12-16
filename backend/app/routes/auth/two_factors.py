@@ -6,9 +6,21 @@ from app.routes.auth.auth import routerAuth
 from app.models.base import get_db
 from typing import Annotated
 from pydantic import BaseModel
+from datetime import datetime, timedelta, timezone
 
 class VerifyMailBody(BaseModel):
     code: int
+
+FA_TTL = timedelta(days=5)
+
+@routerAuth.get(
+        "/is_2FA_validated",
+        summary="Check if 2FA is validated",
+)
+def is_2FA_validated(user: Annotated[Session, Depends(get_user_from_token)]):
+    if (user._2fa_valid_untill <= datetime.now(timezone.utc)):
+        return False
+    return True
 
 @routerAuth.post(
         "/verify_2FA",
@@ -22,7 +34,7 @@ def verify_2FA(body: VerifyMailBody, db: Annotated[Session, Depends(get_db)], us
         or user.code_sent != body.code
     ):
         raise HTTPException(status_code=400, detail="invalid/expired verification code")
-        
+    user._2fa_valid_untill = datetime.now(timezone.utc) + FA_TTL        
     user.is_email_verified = True
     user.code_sent = None
     user.code_expire_at = None

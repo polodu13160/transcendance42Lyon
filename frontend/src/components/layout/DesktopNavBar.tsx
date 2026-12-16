@@ -1,4 +1,5 @@
 import NavButton from "../ui/NavButton";
+import NavSeparator from "../ui/NavSeparator";
 
 // Images
 import logo_dark from "../../assets/logo/logo_dark.svg";
@@ -8,8 +9,8 @@ import storeImg from "../../assets/icons/store.svg";
 import profilImg from "../../assets/icons/user-round.svg";
 import arrowImg from "../../assets/icons/arrow-left-right.svg";
 import settingsImg from "../../assets/icons/settings.svg"
-import playImg from "../../assets/icons/swords.svg"
 import trophyImg from "../../assets/icons/trophy.svg"
+import globeImg from "../../assets/icons/globe.svg"
 
 interface DesktopNavBarProps {
     onOpenLogin: () => void;
@@ -21,6 +22,7 @@ export default function DesktopNavBar(props: DesktopNavBarProps) {
 
     return (
         <div className="flex flex-col items-center p-4 sticky top-0 w-60 h-dvh bg-surface shrink-0 z-9">
+            <NavSeparator />
 
             <img
                 src={logo_dark}
@@ -32,9 +34,9 @@ export default function DesktopNavBar(props: DesktopNavBarProps) {
 
                 <NavButton linkTo="/" imgSrc={packImg} pageName="Open Pack" />
                 <NavButton linkTo="/collection" imgSrc={collectionImg} pageName="Collection" />
+                <NavButton linkTo="/browse-all" imgSrc={globeImg} pageName="Browse All" />
                 <NavButton linkTo="/market" imgSrc={storeImg} pageName="Market" />
                 <NavButton linkTo="/trade" imgSrc={arrowImg} pageName="Trade" />
-                <NavButton linkTo="/play" imgSrc={playImg} pageName="Play" />
                 <NavButton linkTo="/leaderboard" imgSrc={trophyImg} pageName="Leader Board" />
 
                 <hr className="border-t border-accent-soft my-2 scale-90" />
@@ -44,7 +46,7 @@ export default function DesktopNavBar(props: DesktopNavBarProps) {
             </nav>
 
             {
-                !props.isAuth &&
+                !props.isAuth ?
                 <div className="flex flex-col w-full gap-4 mt-auto">
 
                     <button
@@ -64,6 +66,16 @@ export default function DesktopNavBar(props: DesktopNavBarProps) {
                     </button>
 
                 </div>
+                    :
+                    <div className="flex flex-col w-full gap-4 mt-auto">
+                        <button
+                            type="button"
+                            onClick={props.onOpenSignup}
+                            className="flex w-full items-center justify-center rounded-xl p-3 text-sm button-primary transition-colors"
+                        >
+                            Log-out
+                        </button>
+                    </div>
             }
         </div>
     );

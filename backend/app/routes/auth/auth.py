@@ -1,21 +1,24 @@
 
-from pydantic import BaseModel, EmailStr, Field, ConfigDict,TypeAdapter,PrivateAttr, ValidationError, model_validator
+# from pydantic import BaseModel, EmailStr, Field, ConfigDict,TypeAdapter,PrivateAttr, ValidationError, model_validator
+from pydantic import EmailStr, TypeAdapter
 from typing import Annotated
 from fastapi import HTTPException, status
-from app.models import Users
-import datetime
-from app.schemas.User import UserAuth, UserRegister
-from app.auth.auth import mailAuth, nicknameAuth, create_user
+# from app.models import Users
+# import datetime
+# from app.schemas.User import UserAuth, UserRegister
+# from app.auth.auth import mailAuth, nicknameAuth, create_user
 from fastapi import APIRouter, Depends
-from sqlalchemy.exc import IntegrityError
-from app.models.base import SessionLocal
-from app.schemas.Error import HttpErrorSchema
-from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
-from app.auth.sessions import get_user_from_token, delete_session
+# from sqlalchemy.exc import IntegrityError
+# from app.models.base import SessionLocal
+# from app.schemas.Error import HttpErrorSchema
+from fastapi.security import OAuth2PasswordBearer
+# from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
+# from app.auth.sessions import get_user_from_token, delete_session
+from app.auth.sessions import get_user_from_token
 from sqlalchemy.orm import Session
-from sqlalchemy import select
+# from sqlalchemy import select
 from app.models.base import get_db
-from argon2.exceptions import VerifyMismatchError
+# from argon2.exceptions import VerifyMismatchError
 
 
 

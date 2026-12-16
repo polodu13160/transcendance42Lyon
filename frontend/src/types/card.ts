@@ -10,7 +10,6 @@ export interface GameCardProps {
     def_: number,
     rarity: CardRarity,
     name: string,
-    rating: number,
     resume: string | null,
     image: string,
     isShiny: boolean,
@@ -25,6 +24,7 @@ export interface CollectionEntry {
     card: CollectionCard;
     quantity: number;
     isFavorite: boolean;
+    id: number;
 }
 
 
