@@ -30,7 +30,7 @@ export default function RevealCard({
     const flipDuration = cardThemes[rarity].flipDuration
 
     function flipCard() {
-        if (flip === false) {
+        if (!flip) {
             setFlip(true)
             swapFunction?.()
         }

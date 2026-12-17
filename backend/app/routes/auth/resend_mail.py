@@ -11,4 +11,4 @@ from typing import Annotated
         summary="Verify code sent",
 )
 async def resend_verification_mail(db: Annotated[Session, Depends(get_db)], user: Annotated[Session, Depends(get_user_from_token)]):
-    return send_verification_mail(db, user)
+    return await send_verification_mail(db, user)
