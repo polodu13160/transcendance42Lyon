@@ -242,12 +242,18 @@ export default function HomePage({currentUser, isCheckingAuth}: HomePageProps) {
         }
         setIsOpeningPack(true);
         try {
+            setBoosterState("opening")
             const result = await openFreePack(token)
             console.log(result.pack)
             applyPackAvailability(result.get)
             const cardTab: CollectionCard[]  = result.pack.map((card) => mapPackCards(card));
-            setBoosterCards(cardTab);
-            setBoosterState("revealed")
+            // setBoosterState("opening")
+            setTimeout(() => {
+                setBoosterState("revealed")
+                setBoosterCards(cardTab)
+            }, 1000)
+            // setBoosterCards(cardTab);
+            // setBoosterState("revealed")
 
         } catch {
             return;
