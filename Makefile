@@ -4,7 +4,7 @@ ENV_DIR = env_files/
 POSTGRE_PASS = bdd/server/srcs/secrets/secretsPostGres_Password
 DISCORD_WEBHOOK = devops/alertmanager/discord_webhook
 
-.PHONY: all dev dev_and_monitoring dev-stop dev-restart dev-logs backup restore up start stop down restart logs deleted-images deleted-container-volume setup copy-envs check-setup
+.PHONY: all dev dev_and_monitoring dev-stop dev-restart dev-logs backup restore up start stop down restart logs deleted-images deleted-container-volume setup check-setup
 
 all: check-setup
 	$(COMPOSE) up -d --build
@@ -81,17 +81,20 @@ deleted-container-volume:
 # Posted by techtabu, modified by community. See post 'Timeline' for change history
 # Retrieved 2026-12-09, License - CC BY-SA 4.0
 
-setup: $(ENV_DIR) $(POSTGRE_PASS) $(DISCORD_WEBHOOK) copy-envs
+setup: $(ENV_DIR) $(POSTGRE_PASS) $(DISCORD_WEBHOOK)
 
 $(ENV_DIR):
 	@mkdir -p $@
-	@echo "Dossier des .env cree"
+	@mkdir -p $(ENV_DIR)/backend/
+	@mkdir -p $(ENV_DIR)/devops/
+	@mkdir -p $(ENV_DIR)/blockchain/
+	@echo "Dossier des .env cree, veuillez copier les trois fichiers .env dans les dossiers correspondants dans env_files/"
 
 $(POSTGRE_PASS):
 	@mkdir -p $(dir $@)
-	@openssl rand -hex 24 | tr -d '\n' > $@
+	@touch $@
 	@chmod 600 $@
-	@echo "Mot de passe PostGre genere dans $@"
+	@echo "Fichier $@ cree, veuillez mettre le password bdd à l'interieur."
 
 $(DISCORD_WEBHOOK):
 	@mkdir -p $(dir $@)
@@ -100,26 +103,26 @@ $(DISCORD_WEBHOOK):
 	@chmod 600 $@
 	@echo "Discord Webhook linked : $@"
 
-copy-envs: $(ENV_DIR)backend.env $(ENV_DIR)devops.env $(ENV_DIR)blockchain.env
+# copy-envs: $(ENV_DIR)backend.env $(ENV_DIR)devops.env $(ENV_DIR)blockchain.env
 
-$(ENV_DIR)backend.env: | $(ENV_DIR)
-	@cp backend/.env.example $@
-	@chmod 600 $@
-	@echo "$@ cree a partir de backend/env.example"
+# $(ENV_DIR)backend.env: | $(ENV_DIR)
+# 	@cp backend/.env.example $@
+# 	@chmod 600 $@
+# 	@echo "$@ cree a partir de backend/env.example"
 
-$(ENV_DIR)devops.env: | $(ENV_DIR)
-	@cp devops/.env.example $@
-	@chmod 600 $@
-	@echo "$@ cree a partir de devops/env.example"
+# $(ENV_DIR)devops.env: | $(ENV_DIR)
+# 	@cp devops/.env.example $@
+# 	@chmod 600 $@
+# 	@echo "$@ cree a partir de devops/env.example"
 
-$(ENV_DIR)blockchain.env: | $(ENV_DIR)
-	@cp blockchain/backend/.env.example $@
-	@chmod 600 $@
-	@echo "$@ cree a partir de blockchain/backend/env.example"
+# $(ENV_DIR)blockchain.env: | $(ENV_DIR)
+# 	@cp blockchain/backend/.env.example $@
+# 	@chmod 600 $@
+# 	@echo "$@ cree a partir de blockchain/backend/env.example"
 
 check-setup:
-	@if [ ! -f "$(POSTGRE_PASS)" ] || [ ! -f "$(DISCORD_WEBHOOK)" ] || [ ! -d "$(ENV_DIR)" ]; then \
-		echo "Certains fichiers de configuration manquants, lancer 'make setup' en remplissant correctement ces fichiers"; \
+	@if [ ! -f "$(POSTGRE_PASS)" ] || [ ! -f "$(DISCORD_WEBHOOK)" ] || [ ! -f "$(ENV_DIR)/backend/.env" ] || [ ! -f "$(ENV_DIR)/devops/.env" ] || [ ! -f "$(ENV_DIR)/blockchain/.env" ] || [ ! -s "$(POSTGRE_PASS)" ]; then \
+		echo "Certains fichiers de configuration manquants, lancer 'make setup' et remplissez correctement ces fichiers"; \
 		exit 1; \
 	fi
 
