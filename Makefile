@@ -43,7 +43,8 @@ restore:
 update-container:
 	@if [ -z "$(c)" ]; then echo "Usage: make update s=<service>"; exit 1; fi
 	docker compose stop
-	docker compose build $(c) || (echo "$(c) don't existed"..."&& exit 1)
+	docker compose -f docker-compose.devserv.yml up -d --build --force-recreate $(c)
+
 
 
 update-and-run:
