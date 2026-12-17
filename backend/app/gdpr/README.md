@@ -35,42 +35,6 @@ Deletion is **irreversible**. No email verification is required.
 
 If sending the email fails, the account is not deleted. The session may already be gone, so the user has to log in again and retry.
 
-## Frontend integration
-
-```js
-const API_URL = "http://localhost:8000/api/v1";
-
-async function gdprRequest(path, method, token) {
-  const params = new URLSearchParams({ token });
-  const res = await fetch(`${API_URL}/gdpr/${path}?${params}`, {
-    method,
-    credentials: "include",
-  });
-  if (!res.ok) {
-    throw new Error(`GDPR ${path} failed: ${res.status}`);
-  }
-}
-
-export const exportData = (token) => gdprRequest("export", "POST", token);
-export const deleteAccount = (token) => gdprRequest("delete", "DELETE", token);
-```
-
-Delete button example:
-
-```js
-async function onDeleteClick(token) {
-  if (!window.confirm("Delete your account? This cannot be undone.")) return;
-
-  try {
-    await deleteAccount(token);
-    // Clear the stored token and user state here
-    window.location.href = "/";
-  } catch (err) {
-    alert("Deletion failed. Please log in again and retry.");
-  }
-}
-```
-
 UI tips:
 
 - Disable the button while the request is running: PDF generation and email sending take a moment.

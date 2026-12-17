@@ -11,4 +11,4 @@ from app.models.base import get_db
         summary="Verify code sent",
 )
 async def resend_2FA_mail(db: Annotated[Session, Depends(get_db)], user: Annotated[Session, Depends(get_user_from_token)]):
-    return send_2FA_mail(db, user)
+    return await send_2FA_mail(db, user)
