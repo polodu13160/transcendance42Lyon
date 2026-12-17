@@ -2,8 +2,6 @@ import type { ReactNode } from "react";
 import type { GameCardProps } from "@/types/card";
 import Modal from "@/components/ui/Modal.tsx";
 import GameCard from "@/features/cards/GameCard.tsx";
-import Button from "@/components/ui/Button.tsx";
-import FilterButton from "@/components/ui/FilterButton.tsx";
 
 interface CardModalProps {
     card: GameCardProps;
@@ -19,7 +17,7 @@ interface CardDetails {
     companies: string[],
 }
 
-export default function CardModal({ card, onClose, variant, actions, detail }: CardModalProps ) {
+export default function CardModal({ card, onClose, detail }: CardModalProps ) {
     return (
         <Modal onClose={onClose}>
             <div className="grid grid-cols-[6rem_minmax(0,1fr)] items-start gap-x-4 gap-y-3 md:grid-cols-[11rem_minmax(0,1fr)] md:grid-rows-[auto_1fr] md:gap-x-6">
