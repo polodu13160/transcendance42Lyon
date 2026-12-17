@@ -50,7 +50,7 @@ class Completed_Franchises(BaseModel):
 class CollectionFilterParams(BaseModel):
     franchise: str | None = None
     name: str | None = None
-    way: EnumWay = EnumWay.asc           
+    way: EnumWay = EnumWay.desc           
     is_shiny: bool | None = None   
     is_dlc: bool | None = None
     genre: str | None = None
@@ -61,7 +61,7 @@ class CollectionFilterParams(BaseModel):
 class CollectionFilterParamsAllCards(BaseModel):
     franchise: str | None = None
     name: str | None = None
-    way: EnumWay = EnumWay.asc            
+    way: EnumWay = EnumWay.desc            
     is_dlc: bool | None = None
     genre: str | None = None
     colors: int | None = None       
