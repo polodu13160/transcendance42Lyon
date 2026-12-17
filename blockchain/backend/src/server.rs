@@ -351,7 +351,7 @@ pub async fn start_server(config: &Config, scores: SharedScores) -> anyhow::Resu
 	.route("/api/leaderboard/{tournament_id}", get(get_leaderboard))
 	.route("/api/leaderboard/current/{tournament_type}", get(get_current_leaderboard))
 	.route("/api/leaderboard/alltime/{tournament_type}", get(get_all_time_leaderboard))
-	.route("/ws/leaderboard", get(ws_handler))
+	.route("/api/leaderboard", get(ws_handler))
 	.route("/api/leaderboard/rank/{player}", get(rank_handler))
 	.route("/api/scores/record", post(record_score_handler))
 	.route("/api/token/balance/{player}", get(get_balance_handler))
