@@ -36,4 +36,34 @@ SECRET_KEY = os.environ.get("SECRET_KEY")
 if not SECRET_KEY:
     raise ValueError(".env is not good : SECRET_KEY is required")
 
+GITHUB_CLIENT_ID = os.environ.get("GITHUB_CLIENT_ID")
+if not GITHUB_CLIENT_ID:
+    raise ValueError(".env is not good : GITHUB_CLIENT_ID is required")
 
+GITHUB_CLIENT_SECRET = os.environ.get("GITHUB_CLIENT_SECRET")
+if not GITHUB_CLIENT_SECRET:
+    raise ValueError(".env is not good : GITHUB_CLIENT_SECRET is required")
+
+SESSION_SECRET = os.environ.get("SESSION_SECRET")
+if not SESSION_SECRET:
+    raise ValueError(".env is not good : SESSION_SECRET is required")
+
+EMAIL_USER = os.environ.get("EMAIL_USER")
+if not EMAIL_USER:
+    raise ValueError(".env is not good : EMAIL_USER is required")
+
+EMAIL_PASS = os.environ.get("EMAIL_PASS")
+if not EMAIL_PASS:
+    raise ValueError(".env is not good : EMAIL_PASS is required")
+
+SENDER_MAIL = os.environ.get("SENDER_MAIL")
+if not SENDER_MAIL:
+    raise ValueError(".env is not good : SENDER_MAIL is required")
+
+EMAIL_PORT = os.environ.get("EMAIL_PORT")
+if not EMAIL_PORT:
+    raise ValueError(".env is not good : EMAIL_PORT is required")
+
+SMTP_SERVER = os.environ.get("SMTP_SERVER")
+if not SMTP_SERVER:
+    raise ValueError(".env is not good : SMTP_SERVER is required")

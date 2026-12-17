@@ -3,29 +3,29 @@ from fastapi_mail import FastMail, MessageSchema, ConnectionConfig
 from starlette.responses import JSONResponse
 from app.models.classes.Users import Users
 from sqlalchemy.orm import Session
-import os
-from dotenv import load_dotenv
+# import os
+# from dotenv import load_dotenv
 import random
 from datetime import datetime, timedelta, timezone
-
-load_dotenv()
+from app.set_mail.set_mail import mail_conf
+# load_dotenv()
 
 CODE_TTL = timedelta(minutes=5)
 
 app = FastAPI()
 
-conf = ConnectionConfig(
-        MAIL_USERNAME=os.getenv("EMAIL_USER"),
-        MAIL_PASSWORD=os.getenv("EMAIL_PASS"),
-        MAIL_FROM=os.getenv("SENDER_MAIL"),
-        MAIL_FROM_NAME="my gatcha games",
-        MAIL_PORT=int(os.getenv("EMAIL_PORT")),
-        MAIL_SERVER=os.getenv("SMTP_SERVER"),
-        MAIL_STARTTLS=True,
-        MAIL_SSL_TLS=False,
-        USE_CREDENTIALS=True,
-        VALIDATE_CERTS=True
-    )
+# conf = ConnectionConfig(
+#         MAIL_USERNAME=os.getenv("EMAIL_USER"),
+#         MAIL_PASSWORD=os.getenv("EMAIL_PASS"),
+#         MAIL_FROM=os.getenv("SENDER_MAIL"),
+#         MAIL_FROM_NAME="my gatcha games",
+#         MAIL_PORT=int(os.getenv("EMAIL_PORT")),
+#         MAIL_SERVER=os.getenv("SMTP_SERVER"),
+#         MAIL_STARTTLS=True,
+#         MAIL_SSL_TLS=False,
+#         USE_CREDENTIALS=True,
+#         VALIDATE_CERTS=True
+#     )
 
 async def send_verification_mail(db: Session, user : Users):
     user.code_sent = random.randrange(100000, 999999)
@@ -50,7 +50,7 @@ async def send_verification_mail(db: Session, user : Users):
         body=template,
         subtype="html"
     )
-    fm = FastMail(conf)
+    fm = FastMail(mail_conf)
     await fm.send_message(message)
     db.add(user)
     db.commit()

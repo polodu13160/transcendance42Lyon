@@ -34,3 +34,4 @@ class Users(Base):
     code_sent: Mapped[str] = mapped_column(type_=String, nullable=True)
     code_expire_at: Mapped[datetime.datetime] = mapped_column(type_=DateTime(True), nullable=True)
     _2fa_valid_untill: Mapped[datetime.datetime | None] = mapped_column(type_=DateTime(True), nullable=True)
+    

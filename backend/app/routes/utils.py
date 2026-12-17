@@ -92,8 +92,8 @@ def my_franchises(
         .join(Get_Exchanges, Get_Exchanges.id_card == Cards.id_card)
         .where(
             Get_Exchanges.id_user == current_user.id_user,
-            Cards.name_franchise.is_not(None),
         )
+        .order_by(Cards.name_franchise.asc())
         .distinct()
     )
     return session.scalars(stmt).all()
@@ -189,7 +189,7 @@ def all_franchises(
     current_user: Annotated[Users, Depends(get_current_user)],
     session: Annotated[Session, Depends(get_db)],
 ):
-    stmt = select(Cards.name_franchise).where(Cards.name_franchise.is_not(None)).distinct()
+    stmt = select(Cards.name_franchise).distinct().order_by(Cards.name_franchise.asc())
     return session.scalars(stmt).all()
 
 

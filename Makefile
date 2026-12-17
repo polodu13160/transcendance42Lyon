@@ -1,5 +1,6 @@
 COMPOSE = docker compose -f docker-compose.yml
 COMPOSE_DEV = docker compose -f docker-compose.dev.yml
+COMPOSE_SERV = docker compose -f docker-compose.devserv.yml
 ENV_DIR = env_files/
 POSTGRE_PASS = bdd/server/srcs/secrets/secretsPostGres_Password
 DISCORD_WEBHOOK = devops/alertmanager/discord_webhook
@@ -11,6 +12,23 @@ all: check-setup
 
 dev: check-setup
 	$(COMPOSE_DEV) up -d --build
+run-server: check-setup
+	$(COMPOSE_SERV) --profile server up -d
+
+update-container-server-and-cut-all:
+	@if [ -z "$(c)" ]; then echo "Usage: make update-container-server-and-cut-all c=<service>"; exit 1; fi
+	$(COMPOSE_SERV) --profile server stop
+	$(COMPOSE_SERV) --profile server rm -f $(c)
+	$(COMPOSE_SERV) --profile server build $(c)
+	$(MAKE) run-server
+
+update-container-server:
+	@if [ -z "$(c)" ]; then echo "Usage: make update-container-server c=<service>"; exit 1; fi
+	$(COMPOSE_SERV) --profile server stop $(c)
+	$(COMPOSE_SERV) --profile server rm -f $(c)
+	$(COMPOSE_SERV) --profile server build $(c)
+	$(COMPOSE_SERV) --profile server up -d --no-deps $(c)
+
 
 dev_and_monitoring: check-setup
 	$(COMPOSE_DEV) --profile monitoring up -d --build
@@ -38,19 +56,6 @@ restore:
 		echo "Need to specify a FILE in order to restore the database"; \
 		exit 1; \
 	fi
-
-
-update-container:
-	@if [ -z "$(c)" ]; then echo "Usage: make update s=<service>"; exit 1; fi
-	docker compose stop
-	docker compose build $(c) || (echo "$(c) don't existed"..."&& exit 1)
-
-
-update-and-run:
-	@if [ -z "$(c)" ]; then echo "Usage: make update s=<service>"; exit 1; fi
-	docker compose stop
-	docker compose build $(c) || (echo "$(c) don't existed"..."&& exit 1)
-	docker compose up -d
 
 up: check-setup
 	$(COMPOSE) up -d

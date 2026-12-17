@@ -82,7 +82,7 @@ def unpack(user: Users, if_first_pack: bool, session: Session, task: BackgroundT
         value_total += card.value_exchange 
         cards_user.append(Card_user_schema(card=card, card_user=card_get_exchange))
 
-    user.date_free_pack = datetime.datetime.now(timezone.utc) + datetime.timedelta(seconds=20)
+    user.date_free_pack = datetime.datetime.now(timezone.utc) + datetime.timedelta(seconds=5)
     try:
         task.add_task(update_leaderboard, value_total, EnumLeaderBoard.BUY, user)
         session.flush()
