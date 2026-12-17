@@ -13,14 +13,22 @@ all: check-setup
 dev: check-setup
 	$(COMPOSE_DEV) up -d --build
 run-server: check-setup
-	$(COMPOSE_SERV) --profile server up -d backend nginx blockchain
+	$(COMPOSE_SERV) --profile server up -d
 
-update-container-server:
+update-container-server-and-cut-all:
 	@if [ -z "$(c)" ]; then echo "Usage: make update-container-server c=<service>"; exit 1; fi
 	$(COMPOSE_SERV) --profile server stop
 	$(COMPOSE_SERV) --profile server rm -f $(c)
 	$(COMPOSE_SERV) --profile server build $(c)
 	$(MAKE) run-server
+
+update-container-server:
+	@if [ -z "$(c)" ]; then echo "Usage: make update-container-server c=<service>"; exit 1; fi
+	$(COMPOSE_SERV) --profile server stop $(c)
+	$(COMPOSE_SERV) --profile server rm -f $(c)
+	$(COMPOSE_SERV) --profile server build $(c)
+	$(COMPOSE_SERV) --profile server up -d --no-deps $(c)
+
 
 dev_and_monitoring: check-setup
 	$(COMPOSE_DEV) --profile monitoring up -d --build
