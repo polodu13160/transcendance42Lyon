@@ -234,7 +234,7 @@ def run():
         progressBar: Progress
         with Progress() as progressBar:
             progressBar.console.log("[bold green]Start Request to IGDB")
-            value_range = 30
+            value_range = 5000
             
             with SessionLocal() as session:
                 lastid = session.scalar(select(Cards.id_card).where(Cards.game_type != 1)
