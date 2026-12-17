@@ -16,7 +16,7 @@ alerting:
 external-endpoints:
   - name: Backup
     group: Application
-    token: "token_gatus_api"
+    token: "${BEARER_GATUS_TOKEN}"
     heartbeat:
       interval: 390m
     alerts:

@@ -49,7 +49,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="Bdd", lifespan=lifespan)
 Instrumentator(
-    excluded_handlers=["/heath", "/health/ready"]
+    excluded_handlers=["/health", "/health/ready"]
 ).instrument(app).expose(app)
 
 
@@ -75,7 +75,7 @@ app.add_middleware(
 
 
 
-Instrumentator().instrument(app).expose(app)
+
 prefix = '/api/v1'
 
 app.include_router(router=routerAuth, prefix=prefix, tags=["auth"])
