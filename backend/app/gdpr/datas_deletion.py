@@ -18,4 +18,3 @@ async def request_delete(db: Annotated[Session, Depends(get_db)], token: str, us
     delete_session(token, db)
     await mail_deletion(user)
     delete_user(user, db)
-    print("DELETE USER\n")
