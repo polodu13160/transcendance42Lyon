@@ -1,7 +1,8 @@
 from typing import Annotated
 from fastapi import APIRouter, Depends
-from sqlalchemy import select
+from sqlalchemy import select, func
 from sqlalchemy.orm import Session
+from pydantic import BaseModel
 
 from app.models import Users, Cards, Get_Exchanges
 from app.models.base import get_db
@@ -191,6 +192,168 @@ def all_franchises(
 ):
     stmt = select(Cards.name_franchise).distinct().order_by(Cards.name_franchise.asc())
     return session.scalars(stmt).all()
+
+
+
+
+
+@routerUtils.get(
+    "/all/total_cards",
+    summary="total int of all card",
+    response_model=int,
+    description="""
+
+**Header required:**
+`Authorization: Bearer <TOKENSHASH>`
+""",
+)
+def total_cards(
+    current_user: Annotated[Users, Depends(get_current_user)],
+    session: Annotated[Session, Depends(get_db)],
+):
+    stmt = select(func.count("*")).select_from(Cards)
+    total = session.scalar(stmt)
+    return total
+
+
+
+@routerUtils.get(
+    "/me/total_cards",
+    summary="total int of card user",
+    response_model=int,
+    description="""
+
+**Header required:**
+`Authorization: Bearer <TOKENSHASH>`
+""",
+)
+def total_cards_user(
+    current_user: Annotated[Users, Depends(get_current_user)],
+    session: Annotated[Session, Depends(get_db)],
+):
+    stmt = select(func.count("*")).select_from(Cards).join(Get_Exchanges, 
+                                                           Get_Exchanges.id_card == Cards.id_card).filter(Get_Exchanges.id_user == current_user.id_user).where(Get_Exchanges.is_auction == False)
+    total = session.scalar(stmt)
+    return total
+
+@routerUtils.get(
+    "/me/duplicate_count",
+    summary="total int of card user",
+    response_model=int,
+    description="""
+
+**Header required:**
+`Authorization: Bearer <TOKENSHASH>`
+""",
+)
+def total_duplicate_cards_user(
+    current_user: Annotated[Users, Depends(get_current_user)],
+    session: Annotated[Session, Depends(get_db)],
+):
+   stmt = (
+    select(func.count(Get_Exchanges.id_card) - func.count(func.distinct(Get_Exchanges.id_card)))
+    .where(Get_Exchanges.id_user == current_user.id_user)
+    .where(Get_Exchanges.is_auction == False))
+   total = session.scalar(stmt)
+   return total
+
+
+
+GREEN = {"id": 1, "min_bayesian": 70, "value": 400} 
+    BLUE = {"id": 2, "min_bayesian": 73, "value": 800} 
+    PURPLE = {"id" : 3, "min_bayesian": 76, "value": 1300}
+    GOLD = {"id" : 4, "min_bayesian": 81, "value": 2300} 
+    GREY = {"id" : 0, "min_bayesian": None, "value": 200}
+    SHINY = {"id" : 5, "value_add": 500}
+
+class color_and_shiny(BaseModel):
+    grey: int  = 0
+    green: int = 0
+    blue: int = 0
+    purple: int  = 0
+    gold: int = 0
+    shiny: int = 0
+
+
+
+@routerUtils.get(
+    "/me/color_and_shiny_count",
+    summary="total int of card user",
+    response_model=color_and_shiny,
+    description="""
+
+**Header required:**
+`Authorization: Bearer <TOKENSHASH>`
+""",
+)
+def total_colors_and_shiny_user(
+    current_user: Annotated[Users, Depends(get_current_user)],
+    session: Annotated[Session, Depends(get_db)],
+):
+   stmt = (
+    select(Cards.colors ,func.count().label("total")).join(Get_Exchanges, Get_Exchanges.id_card == Cards.id_card)
+    .where(Get_Exchanges.id_user == current_user.id_user)
+    .where(Get_Exchanges.is_auction == False).group_by(Cards.colors))
+   total_color = session.execute(stmt).all()
+   stmt = (
+    select(func.count().label("total"))
+    .select_from(Get_Exchanges)
+    .where(Get_Exchanges.id_user == current_user.id_user)
+    .where(Get_Exchanges.is_auction == False)
+    .where(Get_Exchanges.is_shiny == True))
+   total: color_and_shiny = color_and_shiny()
+   total_shiny = session.scalar(stmt) or 0
+   total.shiny = total_shiny
+   for color,count in total_color:
+        if color == 0:
+           total.grey = count
+        elif color == 1:
+            total.green = count
+        elif color == 2:
+            total.blue = count
+        elif color ==3 :
+            total.purple = count
+        elif color ==4 :
+            total.gold = count
+   return total
+
+
+
+@routerUtils.get(
+    "/me/color_and_shiny_count",
+    summary="total int of card user",
+    response_model=color_and_shiny,
+    description="""
+
+**Header required:**
+`Authorization: Bearer <TOKENSHASH>`
+""",
+)
+def total_colors(
+    current_user: Annotated[Users, Depends(get_current_user)],
+    session: Annotated[Session, Depends(get_db)],
+):
+   stmt = (
+    select(Cards.colors ,func.count().label("total")).join(Get_Exchanges, Get_Exchanges.id_card == Cards.id_card)
+    .where(Get_Exchanges.id_user == current_user.id_user)
+    .where(Get_Exchanges.is_auction == False).group_by(Cards.colors))
+   total_color = session.execute(stmt).all()
+   total: color_and_shiny = color_and_shiny()
+   for color,count in total_color:
+        if color == 0:
+           total.grey = count
+        elif color == 1:
+            total.green = count
+        elif color == 2:
+            total.blue = count
+        elif color ==3 :
+            total.purple = count
+        elif color ==4 :
+            total.gold = count
+   return total
+
+
+
 
 
 @routerUtils.get(
