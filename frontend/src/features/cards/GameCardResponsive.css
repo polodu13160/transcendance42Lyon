@@ -45,6 +45,7 @@
 }
 
 .game-card-responsive .card-stats {
+  gap: 4cqw;
   margin: 5.333cqw;
   font-size: 5.333cqw;
   line-height: 1.5;
@@ -53,4 +54,8 @@
 .game-card-responsive .card-stats > div {
   gap: 1.333cqw;
   padding: 2.667cqw;
+}
+
+.game-card-responsive .card-stats > div > div {
+  gap: 1.333cqw;
 }

@@ -84,5 +84,5 @@ def register(body: UserRegister, db: Annotated[Session, Depends(get_db)], reques
             status_code=409,
             detail=msg)
     # send_verification_mail(db, user)  # décommenter quand les routes seront branchées
-    return UserPost(user)
+    return UserPost.model_validate(user)
 

@@ -148,3 +148,21 @@ body { margin: 0; }
     background: var(--color-action-pressed);
   }
 }
+
+/* Temporary performance comparison: pause particles and tilt, keep shiny effects. */
+.app-particles,
+.app-particles::before,
+.app-particles::after {
+  animation: none !important;
+}
+
+.t-tilt-card {
+  transform: none !important;
+  transform-style: flat !important;
+  transition: none !important;
+  will-change: auto !important;
+}
+
+.t-tilt-glare {
+  display: none !important;
+}

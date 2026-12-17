@@ -54,7 +54,4 @@ def sell_card(
     #                           EnumLeaderBoard.SELL, current_user)
     db.commit()
     account_value = value_account(current_user)
-    return {"card_name": card_name, 
-            "value_account_crypto": ((account_value + exchange_value)
-                                     if (type(account_value) is int)
-                                     else account_value)}
+    return {account_value + exchange_value}

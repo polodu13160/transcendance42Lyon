@@ -8,6 +8,7 @@ import datetime
 from datetime import timezone
 from app.routes.packs.packs import unpack, PackStatus, PackOpenResponse
 from app.routes.packs.packs import routerPacks
+from fastapi import BackgroundTasks
 
 
 @routerPacks.get(
@@ -25,12 +26,12 @@ Opens the authenticated user's daily free pack and grants 10 unique cards.
 `Authorization: Bearer <TOKENSHASH>`
 """,
 )
-def free_pack(current_user: Annotated[Users, Depends(get_current_user)], db: Annotated[Session, Depends(get_db)]):
+def free_pack(current_user: Annotated[Users, Depends(get_current_user)], db: Annotated[Session, Depends(get_db)], task: BackgroundTasks):
     cards = None
     if (current_user.date_free_pack == current_user.date_created):
-        cards = unpack(current_user, True, db)
+        cards = unpack(current_user, True, db, task)
     elif (current_user.date_free_pack < datetime.datetime.now(timezone.utc)):
-        cards = unpack(current_user, False, db)
+        cards = unpack(current_user, False, db, task)
     else:
         raise HTTPException(403, {'detail' :"user can not longer open free pack today", 
                                   'date_new_pack' : current_user.date_free_pack.strftime("%d/%m/%Y, %H:%M:%S")})  

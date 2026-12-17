@@ -1,8 +1,8 @@
 import type {CollectionFiltersParams} from "@/types/collection.ts";
 import FilterButton from "@/components/ui/FilterButton.tsx";
 import FilterSelect from "@/components/ui/FilterSelect.tsx";
-// import type {}
 
+import SearchInput from "@/components/ui/SearchInput";
 
 interface FiltersProps {
     filters: CollectionFiltersParams
@@ -18,12 +18,15 @@ export default function CollectionFilters(props: FiltersProps) {
         <div>
             <div className="w-full">
 
-                <input 
-                    className="text-foreground font-medium  w-full border-2 bg-panel border-input-border rounded-xl placeholder:text-muted p-4 focus:border-accent focus:outline-none focus:ring-0"
-                    type="search" 
-                    name="search"
-                    id="collection-search"
+                <SearchInput
+                    label="Search in the collection"
                     placeholder="Search for cards in my collection..."
+                    value={props.filters.name ?? ""}
+                    onSearchChange={(search) => props.onFiltersChange({
+                        ...props.filters,
+                        name: search || undefined,
+                        offset: 0,
+                    })}
                 />
 
             </div>

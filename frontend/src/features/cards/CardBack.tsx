@@ -23,7 +23,7 @@ export default function CardBack(props: CardBackProps) {
             />
 
             <div className="relative aspect-2/3 rounded-xl bg-accent-surface flex justify-center">
-                <img src={logoImg} draggable={false} className="scale-80 select-none" />
+                <img alt="Back image of the card" src={logoImg} draggable={false} className="scale-80 select-none" />
             </div>
 
         </div>

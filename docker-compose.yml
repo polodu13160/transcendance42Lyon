@@ -5,9 +5,7 @@ services:
     container_name: backend
     build: ./backend/.
     env_file:
-      - ./backend/.env
-    ports:
-      - 127.0.0.1:8000:8000
+      - ./env_files/backend.env
     networks:
       - backend
       - monitoring
@@ -86,7 +84,7 @@ services:
       additional_contexts:
         nginx-conf: ./devops/nginx
     ports:
-      - 127.0.0.1:8081:8080
+      - 80:8080
     depends_on:
       backend:
         condition: service_healthy
@@ -107,7 +105,7 @@ services:
       context: ./blockchain/backend
       dockerfile: Dockerfile
     env_file:
-      - ./blockchain/backend/.env
+      - ./env_files/blockchain.env
     networks:
       - backend
 
@@ -154,7 +152,7 @@ services:
     ports:
       - 127.0.0.1:3000:3000
     env_file:
-      - ./devops/.env
+      - ./env_files/devops.env
     environment:
       - GF_AUTH_ANONYMOUS_ENABLED=false
       - GF_USERS_ALLOW_SIGN_UP=false

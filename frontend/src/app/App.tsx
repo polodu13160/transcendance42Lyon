@@ -4,7 +4,7 @@ import { BrowserRouter, Routes, Route } from "react-router";
 // Pages
 import HomePage from "../pages/HomePage";
 import CollectionPage from "../pages/CollectionPage";
-import Browse from "../pages/BrowsePage";
+import BrowsePage from "../pages/BrowsePage";
 import MarketPage from "../pages/MarketPage";
 import TradePage from "../pages/TradePage";
 import SettingsPage from "../pages/SettingsPage";
@@ -66,7 +66,7 @@ export default function App() {
             }
         }
 
-        checkSavedToken();
+        void checkSavedToken();
     }, []);
 
     return (
@@ -99,7 +99,7 @@ export default function App() {
                             <Route path="/" element={<HomePage currentUser={currentUser} isCheckingAuth={isCheckingAuth} />} />
                             <Route path="/collection" element={<CollectionPage />} />
                             <Route path="/market" element={<MarketPage />} />
-                            <Route path="/browse-all" element={<Browse />} />
+                            <Route path="/browse-all" element={<BrowsePage />} />
                             <Route path="/profil" element={<ProfilPage />} />
                             <Route path="/settings" element={<SettingsPage />} />
                             <Route path="/trade" element={<TradePage />} />

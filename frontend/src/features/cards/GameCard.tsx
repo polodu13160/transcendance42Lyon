@@ -7,6 +7,7 @@ import type { GameCardProps } from "@/types/card.ts";
 
 import "./CardEffects.css"
 import "./GameCardResponsive.css"
+import { SiBoosty } from "react-icons/si";
 
 const shinyBorder = "animate-background bg-linear-to-br from-red-500 via-orange-500 select-none via-yellow-500 via-green-500 via-blue-500 via-indigo-500 to-purple-500 relative overflow-hidden rounded-2xl p-1.5 bg-size-[300%_200%] [animation-duration:2s]"
 
@@ -42,11 +43,10 @@ export default function GameCard({ atk, def_, rarity, name, image , resume, isSh
                         {isShiny && (
                             <>
                                 <div className="shiny-waves" aria-hidden="true" />
-                                <div className="shiny-sweep" aria-hidden="true" />
                             </>
                         )}
                         {isShiny && (
-                            <div className="pointer-events-none absolute inset-0 z-20 overflow-hidden">
+                            <div className="pointer-events-none absolute inset-0 z-20 overflow-hidden" aria-hidden="true">
                                 <div className="shiny-sweep" />
                             </div>
                         )}
@@ -83,15 +83,31 @@ export default function GameCard({ atk, def_, rarity, name, image , resume, isSh
                                 <p className="mx-4 font-normal text-xs leading-4 italic text-white line-clamp-3">{resume}</p>
                             </div>
 
-                            <div className="card-stats m-4 flex-1 flex flex-row justify-between items-center text-base font-bold text-white">
-                                <div className="border rounded-3xl p-2 flex flex-row gap-1 justify-center items-center">
-                                    <GiBouncingSword className="text-white" />
-                                    <span>{atk}</span>
-                                </div>
-                                <div className="border rounded-3xl p-2 flex flex-row gap-1 justify-center items-center">
-                                    <FaShieldAlt className="text-white" />
-                                    <span>{def_}</span>
-                                </div>
+                            <div className="card-stats m-4 flex-1 flex flex-row gap-3 justify-between items-center text-base font-bold text-white">
+                                {
+                                    isGame === 1 ?
+                                            <div className="flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-3xl border border-white/10 bg-black/15 p-2">
+                                                <div className="flex items-center justify-center gap-1">
+                                                    <SiBoosty className="shrink-0 text-accent" aria-hidden="true" />
+                                                    <span className="tabular-nums">{atk}</span>
+                                                </div>
+                                            </div>
+                                        :
+                                       <>
+                                            <div className="flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-3xl border border-white/10 bg-black/15 p-2">
+                                                <div className="flex items-center justify-center gap-1">
+                                                    <GiBouncingSword className="shrink-0 text-accent" aria-hidden="true" />
+                                                    <span className="tabular-nums">{atk}</span>
+                                                </div>
+                                            </div>
+                                            <div className="flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-3xl border border-white/10 bg-black/15 p-2">
+                                                <div className="flex items-center justify-center gap-1">
+                                                    <FaShieldAlt className="shrink-0 text-accent" aria-hidden="true" />
+                                                    <span className="tabular-nums">{def_}</span>
+                                                </div>
+                                            </div>
+                                       </>
+                                }
                             </div>
                         </div>
 

@@ -4,9 +4,11 @@ name: "transcendence"
 services:
   backend:
     container_name: backend
-    build: 
+    build:
       context: ./backend
       dockerfile: Dockerfile.dev
+    env_file:
+      - ./env_files/backend.env
     volumes:
       - ./backend:/backend
     ports:
@@ -138,7 +140,7 @@ services:
       context: ./blockchain/backend
       dockerfile: Dockerfile
     env_file:
-      - ./blockchain/backend/.env
+      - ./env_files/blockchain.env
     ports:
       - 127.0.0.1:4242:4242
     networks:
@@ -188,7 +190,7 @@ services:
     ports:
       - 127.0.0.1:3000:3000
     env_file:
-      - ./devops/.env
+      - ./env_files/devops.env
     environment:
       - GF_AUTH_ANONYMOUS_ENABLED=false
       - GF_USERS_ALLOW_SIGN_UP=false

@@ -1,5 +1,5 @@
 use crate::config::Config;
-use crate::structs::{TournamentScore, BlockchainEvent, RecordScoreRequest, MintRequest, BurnRequest, TransferRequest, RankedScore, RefillRequest};
+use crate::structs::{TournamentScore, BlockchainEvent, RecordScoreRequest, MintRequest, BurnRequest, TransferRequest, RankedScore, RefillRequest, AllRanks};
 use crate::leaderboard::{send_record_score, get_initial_scores};
 use crate::token::{get_token_balance, send_mint, check_burn_transaction, send_transfer};
 use crate::wallet::{generate_wallet, check_and_refill_avax};
@@ -51,6 +51,38 @@ fn get_real_tournament_id(tournament_type: u64) -> Option<u64> {
 	}
 }
 
+fn get_player_rank(leaderboard: Vec<RankedScore>, player: Address) -> usize {
+	for i in leaderboard.iter() {
+		if i.player == player {
+			return i.rank;
+		}
+	}
+	0
+}
+
+async fn rank_handler(State(state): State<SharedScores>, Path(player): Path<Address>) -> impl IntoResponse {
+	if let Ok(buy_lb) = create_current_leaderboard(&state, 1).await {
+		let buy_rank = get_player_rank(buy_lb, player);
+		if let Ok(sell_lb) = create_current_leaderboard(&state, 2).await {
+			let sell_rank = get_player_rank(sell_lb, player);
+			if let Ok(buy_lb_oot) = create_all_time_leaderboard(&state, 1).await {
+				let buy_rank_oot = get_player_rank(buy_lb_oot, player);
+				if let Ok(sell_lb_oot) = create_all_time_leaderboard(&state, 2).await {
+					let sell_rank_oot = get_player_rank(sell_lb_oot, player);
+					let rank_struct = AllRanks {
+						buy_rank,
+						sell_rank,
+						buy_rank_oot,
+						sell_rank_oot,
+					};
+					return (StatusCode::OK, Json(serde_json::json!(rank_struct)));
+				}
+			}
+		}
+	}
+	(StatusCode::INTERNAL_SERVER_ERROR, Json(serde_json::json!({"error": "Failed to get leaderboards"})))
+}
+
 async fn ping_handler(State(state): State<SharedScores>) -> impl IntoResponse {
 	if let Ok(signer) = state.config.backend_private_key.parse::<PrivateKeySigner>().context("Invalid backend private key") {
 		let back_addr = signer.address();
@@ -93,50 +125,57 @@ async fn refill_handler(State(state): State<SharedScores>, Json(data): Json<Refi
 	}
 }
 
-async fn get_all_time_leaderboard(State(state): State<SharedScores>, Path(tournament_type): Path<u64>) -> impl IntoResponse {
-	if tournament_type == 1 || tournament_type == 2 {
-		let mut valid_tournament_ids: Vec<u64> = Vec::new();
-		let mut year = 2026;
-		let mut month = 11;
-		let current_year = Utc::now().year();
-		let current_month = Utc::now().month();
-		while year < current_year || (year == current_year && month <= current_month) {
-			let id = (month as u64 * 10000 + year as u64) * 10 + tournament_type as u64;
-			match check_existing_score(&state, id).await {
-				Ok(()) => {
-					valid_tournament_ids.push(id);
-					month += 1;
-					if month > 12 {
-						month = 1;
-						year += 1;
-					}
-				}
-				Err(e) => {
-					return (StatusCode::INTERNAL_SERVER_ERROR, Json(serde_json::json!({"error": e.to_string() })));
+async fn create_all_time_leaderboard(state: &SharedScores, tournament_type: u64) -> anyhow::Result<Vec<RankedScore>> {
+	let mut valid_tournament_ids: Vec<u64> = Vec::new();
+	let mut year = 2026;
+	let mut month = 11;
+	let current_year = Utc::now().year();
+	let current_month = Utc::now().month();
+	while year < current_year || (year == current_year && month <= current_month) {
+		let id = (month as u64 * 10000 + year as u64) * 10 + tournament_type;
+		match check_existing_score(state, id).await {
+			Ok(()) => {
+				valid_tournament_ids.push(id);
+				month += 1;
+				if month > 12 {
+					month = 1;
+					year += 1;
 				}
 			}
-		}
-		let read_guard = state.scores.read().await;
-		let mut total_amounts: HashMap<Address, TournamentScore> = HashMap::new();
-		for s in read_guard.iter() {
-			if valid_tournament_ids.contains(&s.tournament_id) {
-				total_amounts.entry(s.player).and_modify(|existing| {
-					existing.card_count += s.card_count;
-					existing.timestamp = existing.timestamp.max(s.timestamp);
-				}).or_insert_with(|| TournamentScore {
-					tournament_id: s.tournament_id,
-					player: s.player,
-					card_count: s.card_count,
-					timestamp: s.timestamp,
-				});
+			Err(e) => {
+				return Err(e);
 			}
 		}
-		let leaderboard: Vec<TournamentScore> = total_amounts.into_values().collect();
-		let ranked_leaderboard = sort_and_rank_leaderboard(leaderboard);
-		(StatusCode::OK, Json(serde_json::json!(ranked_leaderboard)))
 	}
-	else {
-		(StatusCode::BAD_REQUEST, Json(serde_json::json!({"error": "Bad tournament type" })))
+	let read_guard = state.scores.read().await;
+	let mut total_amounts: HashMap<Address, TournamentScore> = HashMap::new();
+	for s in read_guard.iter() {
+		if valid_tournament_ids.contains(&s.tournament_id) {
+			total_amounts.entry(s.player).and_modify(|existing| {
+				existing.card_count += s.card_count;
+				existing.timestamp = existing.timestamp.max(s.timestamp);
+			}).or_insert_with(|| TournamentScore {
+				tournament_id: s.tournament_id,
+				player: s.player,
+				card_count: s.card_count,
+				timestamp: s.timestamp,
+			});
+		}
+	}
+	Ok(sort_and_rank_leaderboard(total_amounts.into_values().collect()))
+}
+
+async fn get_all_time_leaderboard(State(state): State<SharedScores>, Path(tournament_type): Path<u64>) -> impl IntoResponse {
+	if tournament_type != 1 && tournament_type != 2 {
+		return (StatusCode::BAD_REQUEST, Json(serde_json::json!({"error": "Bad tournament type" })));
+	}
+	match create_all_time_leaderboard(&state, tournament_type).await {
+		Ok(leaderboard) => {
+			(StatusCode::OK, Json(serde_json::json!(leaderboard)))
+		}
+		Err(e) => {
+			(StatusCode::INTERNAL_SERVER_ERROR, Json(serde_json::json!({"error": e.to_string() })))
+		}
 	}
 }
 
@@ -212,26 +251,26 @@ pub async fn record_score_handler(State(state): State<SharedScores>, Json(data):
 	}
 }
 
-pub async fn get_current_leaderboard(State(state): State<SharedScores>, Path(tournament_type): Path<u64>) -> impl IntoResponse{
-	match get_real_tournament_id(tournament_type) {
-		Some(real_id) => {
-			match check_existing_score(&state, real_id).await {
-				Ok(()) => {
-					let leaderboard: Vec<TournamentScore> = {
-						let read_guard = state.scores.read().await;
-						read_guard.iter().filter(|s| s.tournament_id == real_id).cloned().collect()
-					};
-					let ranked_leaderboard = sort_and_rank_leaderboard(leaderboard);
-					(StatusCode::OK, Json(serde_json::json!(ranked_leaderboard)))
-				}
-				Err(e) => {
-					(StatusCode::INTERNAL_SERVER_ERROR, Json(serde_json::json!({"error": e.to_string() })))
-				}
-			}
+async fn create_current_leaderboard(state: &SharedScores, tournament_type: u64) -> anyhow::Result<Vec<RankedScore>> {
+	let real_id = get_real_tournament_id(tournament_type).context("Bad tournament type")?;
+	check_existing_score(state, real_id).await?;
+	let leaderboard: Vec<TournamentScore> = {
+		let read_guard = state.scores.read().await;
+		read_guard.iter().filter(|s| s.tournament_id == real_id).cloned().collect()
+	};
+	Ok(sort_and_rank_leaderboard(leaderboard))
+}
 
+pub async fn get_current_leaderboard(State(state): State<SharedScores>, Path(tournament_type): Path<u64>) -> impl IntoResponse{
+	if tournament_type != 1 && tournament_type != 2 {
+		return (StatusCode::BAD_REQUEST, Json(serde_json::json!({"error": "Bad tournament type" })));
+	}
+	match create_current_leaderboard(&state, tournament_type).await {
+		Ok(leaderboard) => {
+			(StatusCode::OK, Json(serde_json::json!(leaderboard)))
 		}
-		None => {
-			(StatusCode::BAD_REQUEST, Json(serde_json::json!({ "error": "Bad tournament type id" })))
+		Err(e) => {
+			(StatusCode::INTERNAL_SERVER_ERROR, Json(serde_json::json!({ "error": e.to_string() })))
 		}
 	}
 }
@@ -312,7 +351,8 @@ pub async fn start_server(config: &Config, scores: SharedScores) -> anyhow::Resu
 	.route("/api/leaderboard/{tournament_id}", get(get_leaderboard))
 	.route("/api/leaderboard/current/{tournament_type}", get(get_current_leaderboard))
 	.route("/api/leaderboard/alltime/{tournament_type}", get(get_all_time_leaderboard))
-	.route("/ws/leaderboard", get(ws_handler))
+	.route("/api/leaderboard/ws", get(ws_handler))
+	.route("/api/leaderboard/rank/{player}", get(rank_handler))
 	.route("/api/scores/record", post(record_score_handler))
 	.route("/api/token/balance/{player}", get(get_balance_handler))
 	.route("/api/token/mint", post(mint_handler))
