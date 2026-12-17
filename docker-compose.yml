@@ -5,7 +5,7 @@ services:
     container_name: backend
     build: ./backend/.
     env_file:
-      - ./env_files/backend.env
+      - ./env_files/backend/.env
     networks:
       - backend
       - monitoring
@@ -105,7 +105,7 @@ services:
       context: ./blockchain/backend
       dockerfile: Dockerfile
     env_file:
-      - ./env_files/blockchain.env
+      - ./env_files/blockchain/.env
     networks:
       - backend
 
@@ -152,7 +152,7 @@ services:
     ports:
       - 127.0.0.1:3000:3000
     env_file:
-      - ./env_files/devops.env
+      - ./env_files/devops/.env
     environment:
       - GF_AUTH_ANONYMOUS_ENABLED=false
       - GF_USERS_ALLOW_SIGN_UP=false

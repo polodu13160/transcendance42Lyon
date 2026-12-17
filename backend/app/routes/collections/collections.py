@@ -50,8 +50,18 @@ class Completed_Franchises(BaseModel):
 class CollectionFilterParams(BaseModel):
     franchise: str | None = None
     name: str | None = None
-    way: EnumWay = EnumWay.asc           
+    way: EnumWay = EnumWay.desc           
     is_shiny: bool | None = None   
+    is_dlc: bool | None = None
+    genre: str | None = None
+    colors: int | None = None       
+    limit: int = Field(default=20, description="limit by page")
+    offset: int = 0
+
+class CollectionFilterParamsAllCards(BaseModel):
+    franchise: str | None = None
+    name: str | None = None
+    way: EnumWay = EnumWay.desc            
     is_dlc: bool | None = None
     genre: str | None = None
     colors: int | None = None       
@@ -74,9 +84,6 @@ def filter(sql, Filters: CollectionFilterParams):
         sql = sql.where(cast(Cards.genre, String).ilike(f"%{Filters.genre}%"))
     if Filters.colors is not None:
         sql = sql.where(Cards.colors == Filters.colors)
-
-    order_col = Cards.name_franchise.desc() if Filters.way == "desc" else Cards.name_franchise.asc()
-    sql = sql.order_by(order_col).limit(Filters.limit).offset(Filters.limit * Filters.offset)
     return sql
 
 
@@ -84,14 +91,16 @@ def filter(sql, Filters: CollectionFilterParams):
 def select_cards_user_with_filters(Filters: CollectionFilterParams, current_user: Users):
     sql = (select(Get_Exchanges, Cards).join(Cards, Cards.id_card == Get_Exchanges.id_card).where(Get_Exchanges.id_user == current_user.id_user).where(Get_Exchanges.is_auction == False))
     sql = filter(sql, Filters)
+    order_col = (Get_Exchanges.time_acquisition.desc(), Cards.id_card.asc())  if Filters.way == EnumWay.desc else (Get_Exchanges.time_acquisition.asc(), Cards.id_card.asc())
+    sql = sql.order_by(*order_col).limit(Filters.limit).offset(Filters.limit * Filters.offset)
     return sql
 
-def select_cards_with_filters( Filters: CollectionFilterParams):
+def select_cards_with_filters(Filters: CollectionFilterParams):
     sql = select(Cards)
     sql = filter(sql, Filters)
 
-    order_col = Cards.name_franchise.desc() if Filters.way == "desc" else Cards.name_franchise.asc()
-    sql = sql.order_by(order_col).limit(Filters.limit).offset(Filters.limit * Filters.offset)
+    order_col = (Cards.name_franchise.desc(), Cards.id_card.asc()) if Filters.way == EnumWay.desc else (Cards.name_franchise.asc(), Cards.id_card.asc())
+    sql = sql.order_by(*order_col).limit(Filters.limit).offset(Filters.limit * Filters.offset)
     return sql
 
 
