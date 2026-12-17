@@ -2,14 +2,15 @@ import { useState } from "react";
 import CardModal from "@/features/cards/CardModal";
 import type { GameCardProps } from "@/types/card";
 import sampleCards from "../../test_data/cardsData.json";
+import ButtonTest from "@/components/ui/Button.tsx";
 
-const sample = sampleCards[0];
+const sample = sampleCards[12];
 
 const demoCard: GameCardProps = {
     name: sample.name,
     image: sample.image,
     resume: sample.resume,
-    rarity: "rare",
+    rarity: "legendary",
     isShiny: true,
     isGame: 0,
     atk: 8400,
@@ -33,8 +34,14 @@ export default function TradePage() {
 
                         genres: ["Open World", "Build"],
                         franchise: "Steam",
-                        companies: ["steam", "kepler"]
+                        companies: ["steam", "kepler",]
                     }}
+                    actions={
+                        <>
+                            <ButtonTest text="Fast Sell"/>
+                            <ButtonTest text="Sell on market"/>
+                        </>
+                    }
                 />
             )}
         </div>
