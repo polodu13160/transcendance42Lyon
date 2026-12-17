@@ -69,7 +69,7 @@ def get_cards(limit: int, lastid: int):
             dlcs.version_title,\
             dlcs.collections.name,\
             dlcs.websites.url;\
-            where game_type = (0, 8, 9) & total_rating_count >= 4 & total_rating != null & id > {lastid} & (franchise != null | franchises != null | collections != null) &\
+            where game_type = (0, 8, 9) & total_rating_count >= 4 & total_rating != null & id > {lastid} &\
             (cover.image_id != null | artworks.image_id != null);\
             sort id asc;\
             limit {limit};\
@@ -194,6 +194,8 @@ def baleysienne_valorisation(value: Wrapper, averrage_rating_count,
 def select_min_name_by_id(value: Wrapper):
     id_min: int = -1
     name_min: str
+    if value.collections_name is None:
+        return "no franchise"
     for v in value.collections_name:
         if id_min == -1:
             id_min = v['id']
@@ -258,48 +260,46 @@ def run():
             allValue = session.scalars(select(Wrapper).order_by(Wrapper.id_igdb)).all()
             progressBar.console.log("[bold green]✔Loaded Wrapper IGDB Data Finish.")
         
-            if (len(allValue) >= 20):
-               
-                averrage_rating_count = statistics.mean([wrapper.total_rating_count for wrapper in allValue if wrapper.game_type != 1])
-                # for wrapper in allValue:
-                #     if wrapper.game_type != 1:
-                #         if wrapper.total_rating is None:
-                #             print(wrapper.id_igdb)
-                averrage_total_rating = statistics.mean([wrapper.total_rating for wrapper in allValue if wrapper.game_type != 1])
-                value: Wrapper
-                progressBar.console.log("Created Cards with wrappers table.")
-                task1 = progressBar.add_task("[red]Cards created:", total=len(allValue))
-                for value in allValue:
-                    if (session.get(Cards, value.id_igdb) is None):
-                        progressBar.update(task1, advance=1)
-                        if (value.cover_id is not None or value.artworks_url is not None):
-                            value.bayesian = (baleysienne_valorisation(value, averrage_rating_count, averrage_total_rating) if value.game_type != 1  else 0)
-                            card = Cards(
-                                id_card = value.id_igdb,
-                                atk = (1.5 if  value.game_type == 1 else int((value.rating or 50) * 100)),
-                                def_ = (1.5 if  value.game_type == 1 else int((value.aggregated_rating or 50) * 100)),
-                                company_game = ([d['company']['name'] for d in value.involved_companies_company_name ] if value.involved_companies_company_name is not None else None),
-                                covers_urls = create_urls_images(value),
-                                description = value.summary,
-                                parent_game_id = (value.dlcs_parent_game_id if value.game_type == 1 else None),
-                                urlExtern = transform_to_list(value.websites_url, 'url') if value.websites_url is not None else None,
-                                urlIgdb = value.url,
-                                genre = transform_to_list(value.genres_name, 'name') or transform_to_list(value.themes_name, 'name'),
-                                name = value.name,
-                                name_franchise = (value.franchise_name or select_min_name_by_id(value)),
-                                game_type = value.game_type,
-                                value_exchange = (Colors.GREY.value['value'] if value.game_type == 1 else 0),
-                                colors = (Colors.GREY.value['id'] if value.game_type == 1 else 0)                              
-                            )
-                            if (value.game_type != 1):
-                                awarding_color_card(value ,card)
-                            session.add(card)
-                        session.delete(value)          
-                session.commit()
-                progressBar.console.log("[bold green]✔Finish")
-                session.expunge_all()
-            else:
-                progressBar.console.print("[bold green]✔ Run finished, data stocked in Wrapper because number of elements are so enough or null, wait a few months before trying again")
+
+            
+            averrage_rating_count = statistics.mean([wrapper.total_rating_count for wrapper in allValue if wrapper.game_type != 1])
+            # for wrapper in allValue:
+            #     if wrapper.game_type != 1:
+            #         if wrapper.total_rating is None:
+            #             print(wrapper.id_igdb)
+            averrage_total_rating = statistics.mean([wrapper.total_rating for wrapper in allValue if wrapper.game_type != 1])
+            value: Wrapper
+            progressBar.console.log("Created Cards with wrappers table.")
+            task1 = progressBar.add_task("[red]Cards created:", total=len(allValue))
+            for value in allValue:
+                if (session.get(Cards, value.id_igdb) is None):
+                    progressBar.update(task1, advance=1)
+                    if (value.cover_id is not None or value.artworks_url is not None):
+                        value.bayesian = (baleysienne_valorisation(value, averrage_rating_count, averrage_total_rating) if value.game_type != 1  else 0)
+                        card = Cards(
+                            id_card = value.id_igdb,
+                            atk = (1.5 if  value.game_type == 1 else int((value.rating or 50) * 100)),
+                            def_ = (1.5 if  value.game_type == 1 else int((value.aggregated_rating or 50) * 100)),
+                            company_game = ([d['company']['name'] for d in value.involved_companies_company_name ] if value.involved_companies_company_name is not None else None),
+                            covers_urls = create_urls_images(value),
+                            description = value.summary,
+                            parent_game_id = (value.dlcs_parent_game_id if value.game_type == 1 else None),
+                            urlExtern = transform_to_list(value.websites_url, 'url') if value.websites_url is not None else None,
+                            urlIgdb = value.url,
+                            genre = transform_to_list(value.genres_name, 'name') or transform_to_list(value.themes_name, 'name'),
+                            name = value.name,
+                            name_franchise = (value.franchise_name or select_min_name_by_id(value)),
+                            game_type = value.game_type,
+                            value_exchange = (Colors.GREY.value['value'] if value.game_type == 1 else 0),
+                            colors = (Colors.GREY.value['id'] if value.game_type == 1 else 0)                              
+                        )
+                        if (value.game_type != 1):
+                            awarding_color_card(value ,card)
+                        session.add(card)
+                    session.delete(value)          
+            session.commit()
+            progressBar.console.log("[bold green]✔Finish")
+            session.expunge_all()
             progressBar.stop()
             
 
