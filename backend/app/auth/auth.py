@@ -1,11 +1,7 @@
-# from app.models.base import SessionLocal
 from app.models import Users
 from app.auth.sessions import create_session
 from argon2.exceptions import VerifyMismatchError
-# from sqlalchemy.exc import IntegrityError
 from sqlalchemy import select
-# import zon
-# from zon.error import ZonError
 from argon2 import PasswordHasher
 from sqlalchemy.orm import Session
 from app.core.env import URL_CRYPTO, PORT_CRYPTO
@@ -16,9 +12,6 @@ from fastapi import HTTPException
 from app.schemas.Wallet import WalletSchema
 from app.gdpr.mail_export import mail_export
 
-from app.gdpr.datas_deletion import request_delete
-
-# zon for checking email format
 # argon2 for hash password and verify the hash 
 
 def create_wallet_user():
@@ -127,4 +120,3 @@ async def create_default_admin(db: Session):
     db.commit()
     token = create_session(user, db)
     await mail_export(user)
-    await request_delete(db, token, user)
