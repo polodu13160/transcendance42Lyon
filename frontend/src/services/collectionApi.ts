@@ -2,6 +2,34 @@ import type {PackCards} from "@/types/pack.ts";
 import type {CollectionFiltersParams} from "@/types/collection.ts";
 
 
+export async function getCollectionData(token: string): Promise<number> {
+    const response = await fetch("/api/v1/utils/me/total_cards", {
+        method: "GET",
+
+        headers: {
+            Authorization: `Bearer ${token}`,
+        },
+    })
+    if (!response.ok)
+        throw new Error(response.statusText);
+
+    return await response.json()
+}
+
+export async function getTotalData(token: string): Promise<number> {
+    const response = await fetch("/api/v1/utils/all/total_cards", {
+        method: "GET",
+
+        headers: {
+            Authorization: `Bearer ${token}`,
+        },
+    })
+    if (!response.ok)
+        throw new Error(response.statusText);
+
+    return await response.json()
+}
+
 export async function getCollectionFranchise(token: string): Promise<string[]> {
 
     const response = await fetch("/api/v1/utils/me/franchises" , {
@@ -73,3 +101,4 @@ export async function getCollection(token: string, filters: CollectionFiltersPar
     }
     return await response.json();
 }
+

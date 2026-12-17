@@ -5,7 +5,12 @@ import CollectionSummary from "./CollectionPageComponents/CollectionSummary"
 import type { CollectionEntry } from "@/types/card";
 import {useEffect, useState} from "react"
 import Pagination from "@/components/ui/Pagination";
-import {getCollection, getCollectionFranchise, getCollectionGenre} from "@/services/collectionApi.ts";
+import {
+    getCollection,
+    getCollectionData,
+    getCollectionFranchise,
+    getCollectionGenre, getTotalData
+} from "@/services/collectionApi.ts";
 import type {PackCards} from "@/types/pack.ts";
 import {mapPackCards} from "@/lib/mapPackCards.ts";
 
@@ -14,6 +19,8 @@ import type {CollectionFiltersParams } from "@/types/collection.ts";
 export default function CollectionPage() {
 
     const [actualPage, setActualPage] = useState(1);
+    const [numberMeCards, setNumberMeCards] = useState<number>(0);
+    const [numberTotalCards, setNumberTotalCards] = useState<number>(0);
     const [collectionFranchise, setCollectionFranchise] = useState<string[]>([]);
     const [collectionGenres, setCollectionGenres] = useState<string[]>([]);
     const [collectionEntry, setCollectionEntry] = useState<CollectionEntry[]>([]);
@@ -61,6 +68,21 @@ export default function CollectionPage() {
             }
 
         }
+
+        async function loadNumberMeCards() {
+            const token = localStorage.getItem("access_token")
+            if (!token)
+                return
+            try {
+                const nbCards: number = await getCollectionData(token)
+                const nbTotalCards: number = await getTotalData(token)
+                setNumberTotalCards(nbTotalCards)
+                setNumberMeCards(nbCards)
+            } catch {
+                console.log("Error loading genre")
+            }
+        }
+        void loadNumberMeCards()
         void loadFranchise();
         void loadGenres();
     }, [])
@@ -102,7 +124,7 @@ export default function CollectionPage() {
 
     return (
         <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-4 pb-[calc(env(safe-area-inset-bottom)+6rem)] md:p-8">
-            <CollectionSummary />
+            <CollectionSummary numberMeCards={numberMeCards} numberTotalCard={numberTotalCards} />
             <CollectionFilters
                 filters={collectionFilters}
                 onFiltersChange={setCollectionFilters}
