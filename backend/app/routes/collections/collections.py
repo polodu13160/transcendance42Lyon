@@ -73,7 +73,7 @@ def filter(sql, Filters: CollectionFilterParamsAllCards | CollectionFilterParams
         sql = sql.where(Cards.name_franchise.ilike(f"{Filters.franchise}"))
     if Filters.name is not None:
         sql = sql.where(Cards.name.ilike(f"%{Filters.name}%"))
-    if hasattr(Filters, "is_shiny") is not None and Filters.is_shiny is not None:
+    if hasattr(Filters, "is_shiny") is True and Filters.is_shiny is not None:
         sql = sql.where(Get_Exchanges.is_shiny == Filters.is_shiny)
     if Filters.is_dlc is not None:
         if (Filters.is_dlc is True):
