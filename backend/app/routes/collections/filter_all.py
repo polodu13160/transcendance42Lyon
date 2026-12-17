@@ -7,7 +7,7 @@ from app.models import Users
 from app.models.base import get_db
 from app.routes.auth.auth import get_current_user
 from app.routes.collections.collections import (
-    CollectionFilterParams,
+    CollectionFilterParamsAllCards,
     routerCollections,
     select_cards_with_filters,
 )
@@ -35,7 +35,7 @@ Retrieves a paginated and sorted list of cards from the global catalog matching 
 `Authorization: Bearer <TOKENSHASH>`
 """,
 )
-def print_all_collection_filters(Filters: Annotated[CollectionFilterParams, Query()], 
+def print_all_collection_filters(Filters: Annotated[CollectionFilterParamsAllCards, Query()], 
                                  current_user: Annotated[Users, Depends(get_current_user)], 
                                  db: Annotated[Session, Depends(get_db)]):
     sql = select_cards_with_filters(Filters)
