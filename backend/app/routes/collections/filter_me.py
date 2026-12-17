@@ -25,7 +25,7 @@ Retrieves a paginated and sorted list of cards owned by the authenticated user m
 * **genre**: Filter by game genre.
 * **colors**: Filter by exact color ID.
 * **is_shiny / is_dlc**: Filter by card or ownership attributes.
-* **way**: Sort direction (`asc` or `desc`), ordered by franchise name.
+* **way**: Sort direction (`asc` or `desc`), ordered by date acquisition.
 * **limit**: Maximum number of cards returned per page (default: `20`).
 * **offset**: Page index multiplier (`limit * offset`, default: `0`).
 
