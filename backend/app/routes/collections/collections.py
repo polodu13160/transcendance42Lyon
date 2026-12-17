@@ -91,15 +91,15 @@ def filter(sql, Filters: CollectionFilterParams):
 def select_cards_user_with_filters(Filters: CollectionFilterParams, current_user: Users):
     sql = (select(Get_Exchanges, Cards).join(Cards, Cards.id_card == Get_Exchanges.id_card).where(Get_Exchanges.id_user == current_user.id_user).where(Get_Exchanges.is_auction == False))
     sql = filter(sql, Filters)
-    order_col = (Get_Exchanges.time_acquisition.desc(), Cards.id_card.asc())  if Filters.way == "desc" else (Get_Exchanges.time_acquisition.asc(), Cards.id_card.asc())
-    sql = sql.order_by(order_col).limit(Filters.limit).offset(Filters.limit * Filters.offset)
+    order_col = (Get_Exchanges.time_acquisition.desc(), Cards.id_card.asc())  if Filters.way == EnumWay.desc else (Get_Exchanges.time_acquisition.asc(), Cards.id_card.asc())
+    sql = sql.order_by(*order_col).limit(Filters.limit).offset(Filters.limit * Filters.offset)
     return sql
 
 def select_cards_with_filters(Filters: CollectionFilterParams):
     sql = select(Cards)
     sql = filter(sql, Filters)
 
-    order_col = (Cards.name_franchise.desc(), Cards.id_card.asc()) if Filters.way == "desc" else (Cards.name_franchise.asc(), Cards.id_card.asc())
+    order_col = (Cards.name_franchise.desc(), Cards.id_card.asc()) if Filters.way == EnumWay.desc else (Cards.name_franchise.asc(), Cards.id_card.asc())
     sql = sql.order_by(*order_col).limit(Filters.limit).offset(Filters.limit * Filters.offset)
     return sql
 
