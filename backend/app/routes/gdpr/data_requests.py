@@ -4,7 +4,6 @@ from app.auth.sessions import get_user_from_token
 from app.models.base import get_db
 from typing import Annotated
 from app.gdpr.mail_export import mail_export
-# from app.models.classes.Users import Users
 from app.auth.delete_user import delete_user
 from app.gdpr.mail_deletion import mail_deletion
 from app.auth.sessions import delete_session
