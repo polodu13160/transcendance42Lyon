@@ -62,3 +62,9 @@ pub struct AllRanks {
 	pub buy_rank_oot: usize,
 	pub sell_rank_oot: usize,
 }
+
+// #[derive(Serialize)]
+// pub struct TokenTransaction {
+// 	pub tx_hash: B256,
+// 	pub tx_type: string,
+// }
