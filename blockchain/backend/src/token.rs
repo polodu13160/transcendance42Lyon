@@ -5,7 +5,9 @@ use alloy::primitives::{Address, B256, U256};
 use alloy::signers::local::PrivateKeySigner;
 use alloy::network::EthereumWallet;
 use alloy::providers::{ProviderBuilder, Provider};
+use alloy::rpc::types::eth::{Filter, Log};
 use alloy::sol;
+use std::collections::HashSet;
 
 sol! {
 	#[sol(rpc)]
@@ -74,7 +76,7 @@ pub async fn check_burn_transaction(config: &Config, tx_hash: B256,player: Addre
 	}
 }
 
-pub async fn get_token_balance(config: &Config, player: Address) ->Result<U256> {
+pub async fn get_token_balance(config: &Config, player: Address) -> Result<U256> {
 	let rpc_url = config.rpc_http_url.parse().context("Wrong http url format")?;
 	let provider = ProviderBuilder::new().connect_http(rpc_url);
 	let contract = MyTokenContract::new(config.token_contract_address, provider);
@@ -91,4 +93,43 @@ pub async fn send_mint(config: &Config, player: Address, amount: U256) -> Result
 	let pending_tx = contract.mint(player, amount).send().await.context("Failed to send mint transaction")?;
 	let receipt = pending_tx.get_receipt().await.context("Failed to get mint transaction receipt")?;
 	Ok(receipt.transaction_hash)
+}
+
+pub async fn get_token_transactions(config: &Config, player: Address, nb_days: u64) -> Result<Vec<TokenTransaction>> {
+	let current_time = UTC::now().timestamp();
+	let time_limit = current_time.saturating_sub(nb_days * 86400);
+	let rpc_url = config.rpc_http_url.parse().context("Wrong http url format")?;
+	let provider = ProviderBuilder::new().connect_http(rpc_url);
+	let mut to_block = provider.get_block_number().await?;
+	let mut from_block = to_block.saturating_sub(1999).max(config.tkn_first_blk);
+
+	let mut vec: Vec<Log> = Vec::new();
+	let mut set: HashSet<(u64, u64)> = HashSet::new();
+	while from_block >= config.tkn_first_blk {
+		let from_filter = Filter::new().address(config.token_contract_address).event("Transfer(address,address,uint256)").from_block(from_block).to_block(to_block).topic1(player);
+		let to_filter = Filter::new().address(config.token_contract_address).event("Transfer(address,address,uint256)").from_block(from_block).to_block(to_block).topic2(player);
+		let (get_log_from, get_log_to) = tokio::try_join!(provider.get_logs(&from_filter), provider.get_logs(&to_filter))?;
+		let logs = get_log_from;
+		logs.append(&mut get_log_to);
+		logs.sort_by(|a, b| b.block_number.cmp(&a.block_number).then(b.log_index.cmp(&a.log_index)));
+		for log in logs {
+			if let (Some(blk_nb), Some(log_idx)) = (log.block_number, log.log_index){
+				if set.insert((blk_nb, log_idx)) {
+					vec.push(log);
+					if vec.len() >= transac_nb {
+						break;
+					}
+				}
+			}
+		}
+		if vec.len() >= transac_nb {
+			break;
+		}
+		if from_block <= config.tkn_first_blk {
+			break;
+		}
+		to_block = from_block - 1;
+		from_block = to_block.saturating_sub(1999).max(config.tkn_first_blk);
+	}
+	vec.truncate(transac_nb);
 }
