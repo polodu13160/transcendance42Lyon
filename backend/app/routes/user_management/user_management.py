@@ -21,4 +21,8 @@ def get_user_from_nickname(nickname: str, db: Annotated[Session, Depends(get_db)
         return None
     return user
 
-# @routerManage.
+# @routerManage.post(
+#     "/edit_nickname",
+#     summary="edit the nickname of a user",
+# )
+# def edit_nickname(db: Annotated[Session, Depends(get_db)], user: Annotated[Session, Depends(get_user_from_token)])
