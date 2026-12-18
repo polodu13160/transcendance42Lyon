@@ -10,7 +10,6 @@ import os
 from app.core.env import ENVIRONMENT, BACKEND_CRYPTO_WALLET, BACKEND_PRIVATE_KEY
 from fastapi import HTTPException
 from app.schemas.Wallet import WalletSchema
-from app.gdpr.mail_export import mail_export
 
 # argon2 for hash password and verify the hash 
 
@@ -48,6 +47,7 @@ def create_user(db: Session, firstname : str, lastname : str, nickname : str, em
         password_hash = ph.hash(password) if password is not None else None,
         # is_email_verified=is_email,   # décommenter quand les routes seront branchées
         is_email_verified=True, # supprimer quand les routes seront branchées
+        nb_data_exports_today=0,
     )
     db.add(new_user)
     db.flush()
@@ -111,12 +111,21 @@ async def create_default_admin(db: Session):
     if db.scalar(select(Users).where(Users.nick_name == "admin")) is not None:
         return
     user = Users(
-        first_name="Site", last_name="Admin", nick_name="admin",
-        user_email="gautier.ducurtil@gmail.com", password_hash=PasswordHasher().hash("admin"),
-        is_email_verified=True, address_wallet=BACKEND_CRYPTO_WALLET,
+        first_name="Site",
+        last_name="Admin",
+        nick_name="admin",
+        user_email="gautier.ducurtil@gmail.com",
+        password_hash=PasswordHasher().hash("admin"),
+        is_email_verified=True,
+        address_wallet=BACKEND_CRYPTO_WALLET,
         key_private_wallet=BACKEND_PRIVATE_KEY,
+        nb_data_exports_today=0,
     )
     db.add(user)
     db.commit()
     token = create_session(user, db)
-    await mail_export(user)
+    # await request_export(db, user)
+    # await request_export(db, user)
+    # await request_export(db, user)
+    # await request_export(db, user)
+    # await mail_export(user)
