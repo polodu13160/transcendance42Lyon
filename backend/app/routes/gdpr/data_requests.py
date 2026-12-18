@@ -21,9 +21,12 @@ routerGDPR = APIRouter(
     summary="Request for export datas",
 )
 async def request_export(db: Annotated[Session, Depends(get_db)], user: Annotated[Session, Depends(get_user_from_token)]):
-    if user.is_email_verified and user.nb_data_exports_today < 3:   
+    if user.is_email_verified and user.nb_data_exports_today < 3 or user.nb_data_exports_today is None:
         await mail_export(user)
-        user.nb_data_exports_today += 1
+        if user.nb_data_exports_today is None:
+            user.nb_data_exports_today = 1
+        else:
+            user.nb_data_exports_today += 1
         if user.nb_data_exports_today >= 3:
             user.date_of_third_export = datetime.now(timezone.utc)
         db.commit()
