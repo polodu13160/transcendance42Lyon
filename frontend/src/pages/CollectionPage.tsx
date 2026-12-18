@@ -9,7 +9,7 @@ import {
     getCollection,
     getCollectionData,
     getCollectionFranchise,
-    getCollectionGenre, getTotalData
+    getCollectionGenre, getColorsCount, getDuplicateCount, getTotalData
 } from "@/services/collectionApi.ts";
 import type {PackCards} from "@/types/pack.ts";
 import {mapPackCards} from "@/lib/mapPackCards.ts";
@@ -87,6 +87,8 @@ export default function CollectionPage() {
             try {
                 const nbCards: number = await getCollectionData(token)
                 const nbTotalCards: number = await getTotalData(token)
+                const nbDuplicates: number = await getDuplicateCount(token)
+                const nbShiny: number = await getColorsCount(token)
                 if (ignore) return;
                 setNumberTotalCards(nbTotalCards)
                 setNumberMeCards(nbCards)
