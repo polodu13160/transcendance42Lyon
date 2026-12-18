@@ -2,7 +2,6 @@ import { useState } from "react";
 import CardModal from "@/features/cards/CardModal";
 import type { GameCardProps } from "@/types/card";
 import sampleCards from "../../test_data/cardsData.json";
-import ButtonTest from "@/components/ui/Button.tsx";
 
 const sample = sampleCards[12];
 
@@ -38,8 +37,8 @@ export default function TradePage() {
                     }}
                     actions={
                         <>
-                            <ButtonTest text="Fast Sell"/>
-                            <ButtonTest text="Sell on market"/>
+                            <button type="button" disabled className="button-primary rounded-lg px-4 py-2 text-sm font-bold">Fast Sell</button>
+                            <button type="button" disabled className="button-primary rounded-lg px-4 py-2 text-sm font-bold">Sell on market</button>
                         </>
                     }
                 />
