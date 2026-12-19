@@ -1,16 +1,14 @@
 use crate::config::Config;
-use crate::structs::TokenTransaction;
+use crate::structs::{TokenTransaction, RoutescanResponse};
 use crate::wallet::refill_avax;
 use anyhow::{Context, Result};
 use alloy::primitives::{Address, B256, U256};
+use alloy::primitives::utils::format_ether;
 use alloy::signers::local::PrivateKeySigner;
 use alloy::network::EthereumWallet;
 use alloy::providers::{ProviderBuilder, Provider};
-use alloy::rpc::types::eth::{Filter, Log};
 use alloy::sol;
 use chrono::Utc;
-use std::collections::HashSet;
-use std::collections::HashMap;
 
 sol! {
 	#[sol(rpc)]
@@ -100,88 +98,37 @@ pub async fn send_mint(config: &Config, player: Address, amount: U256) -> Result
 
 pub async fn get_token_transactions(config: &Config, player: Address, nb_days: u64) -> Result<Vec<TokenTransaction>> {
 	let current_time = Utc::now().timestamp().max(0) as u64;
-	let time_limit = current_time.saturating_sub(nb_days * 86400);
-	let rpc_url = config.rpc_http_url.parse().context("Wrong http url format")?;
-	let provider = ProviderBuilder::new().connect_http(rpc_url);
-	let mut to_block = provider.get_block_number().await?;
-	let mut from_block = to_block.saturating_sub(1999).max(config.tkn_first_blk);
-
-	let mut vec: Vec<Log> = Vec::new();
-	let mut set: HashSet<(u64, u64)> = HashSet::new();
-	let mut timestamps: HashMap<u64, u64> = HashMap::new();
-	while from_block >= config.tkn_first_blk {
-		let from_filter = Filter::new().address(config.token_contract_address).event("Transfer(address,address,uint256)").from_block(from_block).to_block(to_block).topic1(player.into_word());
-		let to_filter = Filter::new().address(config.token_contract_address).event("Transfer(address,address,uint256)").from_block(from_block).to_block(to_block).topic2(player.into_word());
-		let (get_log_from, mut get_log_to) = tokio::try_join!(provider.get_logs(&from_filter), provider.get_logs(&to_filter))?;
-		let mut logs = get_log_from;
-		let mut limit_reached: bool = false;
-		logs.append(&mut get_log_to);
-		logs.sort_by(|a, b| b.block_number.cmp(&a.block_number).then(b.log_index.cmp(&a.log_index)));
-		for log in logs {
-			if let (Some(blk_nb), Some(log_idx)) = (log.block_number, log.log_index){
-				if set.insert((blk_nb, log_idx)) {
-					let block_timestamp = {
-						if let Some(block_timestamp) = log.block_timestamp {
-							timestamps.insert(blk_nb, block_timestamp);
-							block_timestamp
-						}
-						else if let Some(block_timestamp) = timestamps.get(&blk_nb){
-							*block_timestamp
-						}
-						else {
-							let block = provider.get_block_by_number(blk_nb.into()).await?.context("Block not found")?;
-							let block_timestamp = block.header.timestamp;
-							timestamps.insert(blk_nb, block_timestamp);
-							block_timestamp
-						}
-					};
-					if block_timestamp < time_limit {
-						limit_reached = true;
-						break;
-					}
-					vec.push(log);
-				}
-			}
-		}
-		if limit_reached == true{
-			break;
-		}
-		if from_block <= config.tkn_first_blk {
-			break;
-		}
-		if let Some(current_from_block) = provider.get_block_by_number(from_block.into()).await? {
-			let timestamp_from_block = current_from_block.header.timestamp;
-			if timestamp_from_block < time_limit {
-				break;
-			}
-		}
-		to_block = from_block - 1;
-		from_block = to_block.saturating_sub(1999).max(config.tkn_first_blk);
-	}
+	let time_limit = current_time.saturating_sub(nb_days.saturating_mul(86400));
+	let routescan_url = format!("https://api.routescan.io/v2/network/testnet/evm/43113/etherscan/api?module=account&action=tokentx&contractaddress={:#x}&address={:#x}&sort=desc", config.token_contract_address, player);
+	let response = reqwest::get(&routescan_url).await.context("Failed to call Routescan")?.error_for_status()?;
+	let data = response.json::<RoutescanResponse>().await.context("Failed to parse Routescan repsonse")?;
 	let mut tkn_vec: Vec<TokenTransaction> = Vec::new();
-	for log in vec {
-		let tx_hash = log.transaction_hash.context("Tx hash not found")?;
-		let blk_nb = log.block_number.context("Block number not found")?;
-		let timestamp = *timestamps.get(&blk_nb).context("Timestamp not found")?;
-		if let Ok(decoded) = log.log_decode::<MyTokenContract::Transfer>() {
-			let data_log = decoded.inner.data;
-			let amount = data_log.value;
-			let tx_type = {
-				if data_log.from == player {
-					1
-				}
-				else {
-					2
-				}
-			};
-			let transaction = TokenTransaction {
-				tx_hash: tx_hash,
-				tx_type: tx_type,
-				amount: amount,
-				timestamp: timestamp,
-			};
-			tkn_vec.push(transaction);
+	for tx in data.result {
+		let timestamp = tx.timestamp.parse::<u64>().context("Invalid timestamp")?;
+		if timestamp < time_limit {
+			break;
 		}
+		let amount = tx.value.parse::<U256>().context("Invalid value")?;
+		let tmp_amount = format_ether(amount);
+		let mut real_amount = tmp_amount.trim_end_matches('0').trim_end_matches('.');
+		if real_amount.is_empty() {
+			real_amount = "0";
+		}
+		let tx_type = {
+			if tx.from == player {
+				1
+			}
+			else {
+				2
+			}
+		};
+		let transaction = TokenTransaction {
+			tx_hash: tx.hash,
+			tx_type: tx_type,
+			amount: real_amount.to_string(),
+			timestamp: timestamp,
+		};
+		tkn_vec.push(transaction);
 	}
 	Ok(tkn_vec)
 }
