@@ -5,9 +5,9 @@ from app.models.base import get_db
 from typing import Annotated
 from app.gdpr.mail_export import mail_export
 # from app.models.classes.Users import Users
-from app.auth.delete_user import delete_user
 from app.gdpr.mail_deletion import mail_deletion
-from app.auth.sessions import delete_session
+from app.auth.delete_user import delete_user
+from app.auth.sessions import delete_all_sessions
 from datetime import datetime, timezone, timedelta
 
 DELTA_EXPORT = timedelta(days=1)
@@ -41,6 +41,10 @@ async def request_export(db: Annotated[Session, Depends(get_db)], user: Annotate
     summary="Request for datas deletion"
 )
 async def request_delete(db: Annotated[Session, Depends(get_db)], token: str, user: Annotated[Session, Depends(get_user_from_token)]):
-    delete_session(token, db)
-    await mail_deletion(user)
+    delete_all_sessions(token, db)
     delete_user(user, db)
+    await mail_deletion(user)
+    #il faut que ca renvoie une erreur gaducurt sinon ca va push et si ca push alors que erruer paul sera pas content 
+    db.commit()
+
+
