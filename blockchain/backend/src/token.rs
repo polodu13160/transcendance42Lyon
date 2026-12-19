@@ -112,7 +112,7 @@ pub async fn get_token_transactions(config: &Config, player: Address, nb_days: u
 	while from_block >= config.tkn_first_blk {
 		let from_filter = Filter::new().address(config.token_contract_address).event("Transfer(address,address,uint256)").from_block(from_block).to_block(to_block).topic1(player.into_word());
 		let to_filter = Filter::new().address(config.token_contract_address).event("Transfer(address,address,uint256)").from_block(from_block).to_block(to_block).topic2(player.into_word());
-		let (mut get_log_from, mut get_log_to) = tokio::try_join!(provider.get_logs(&from_filter), provider.get_logs(&to_filter))?;
+		let (get_log_from, mut get_log_to) = tokio::try_join!(provider.get_logs(&from_filter), provider.get_logs(&to_filter))?;
 		let mut logs = get_log_from;
 		let mut limit_reached: bool = false;
 		logs.append(&mut get_log_to);
@@ -120,32 +120,26 @@ pub async fn get_token_transactions(config: &Config, player: Address, nb_days: u
 		for log in logs {
 			if let (Some(blk_nb), Some(log_idx)) = (log.block_number, log.log_index){
 				if set.insert((blk_nb, log_idx)) {
-					if let Some(block_timestamp) = log.block_timestamp {
-						if block_timestamp < time_limit {
-							limit_reached = true;
-							break;
-						}
-						vec.push(log);
-						timestamps.insert(blk_nb, block_timestamp);
-					}
-					else if let Some(block_timestamp) = timestamps.get(&blk_nb){
-						if *block_timestamp < time_limit {
-							limit_reached = true;
-							break;
-						}
-						vec.push(log);
-					}
-					else {
-						if let Some(block) = provider.get_block_by_number(blk_nb.into()).await? {
-							let block_timestamp = block.header.timestamp;
-							if block_timestamp < time_limit {
-								limit_reached = true;
-								break;
-							}
-							vec.push(log);
+					let block_timestamp = {
+						if let Some(block_timestamp) = log.block_timestamp {
 							timestamps.insert(blk_nb, block_timestamp);
+							block_timestamp
 						}
+						else if let Some(block_timestamp) = timestamps.get(&blk_nb){
+							*block_timestamp
+						}
+						else {
+							let block = provider.get_block_by_number(blk_nb.into()).await?.context("Block not found")?;
+							let block_timestamp = block.header.timestamp;
+							timestamps.insert(blk_nb, block_timestamp);
+							block_timestamp
+						}
+					};
+					if block_timestamp < time_limit {
+						limit_reached = true;
+						break;
 					}
+					vec.push(log);
 				}
 			}
 		}
@@ -164,4 +158,30 @@ pub async fn get_token_transactions(config: &Config, player: Address, nb_days: u
 		to_block = from_block - 1;
 		from_block = to_block.saturating_sub(1999).max(config.tkn_first_blk);
 	}
+	let mut tkn_vec: Vec<TokenTransaction> = Vec::new();
+	for log in vec {
+		let tx_hash = log.transaction_hash.context("Tx hash not found")?;
+		let blk_nb = log.block_number.context("Block number not found")?;
+		let timestamp = *timestamps.get(&blk_nb).context("Timestamp not found")?;
+		if let Ok(decoded) = log.log_decode::<MyTokenContract::Transfer>() {
+			let data_log = decoded.inner.data;
+			let amount = data_log.value;
+			let tx_type = {
+				if data_log.from == player {
+					1
+				}
+				else {
+					2
+				}
+			};
+			let transaction = TokenTransaction {
+				tx_hash: tx_hash,
+				tx_type: tx_type,
+				amount: amount,
+				timestamp: timestamp,
+			};
+			tkn_vec.push(transaction);
+		}
+	}
+	Ok(tkn_vec)
 }
