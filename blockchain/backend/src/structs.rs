@@ -70,3 +70,9 @@ pub struct TokenTransaction {
 	pub amount: U256,
 	pub timestamp: u64,
 }
+
+#[derive(Deserialize)]
+pub struct GetTransactionsRequest {
+	pub player: Address,
+	pub nb_days: u64,
+}
