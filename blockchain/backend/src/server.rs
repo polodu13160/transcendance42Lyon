@@ -360,6 +360,7 @@ pub async fn start_server(config: &Config, scores: SharedScores) -> anyhow::Resu
 	.route("/api/token/transfer", post(transfer_handler))
 	.route("/api/token/createwallet", post(new_wallet_handler))
 	.route("/api/token/avaxcheck", post(refill_handler))
+	.route("/api/token/transactions", get(get_transactions_handler))
 	.route("/api/blockchain/backend/ping", get(ping_handler))
 	.layer(CorsLayer::permissive())
 	.with_state(scores);
