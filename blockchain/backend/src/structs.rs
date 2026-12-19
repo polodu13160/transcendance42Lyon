@@ -74,15 +74,12 @@ pub struct TokenTransaction {
 #[derive(Deserialize)]
 pub struct RoutescanResponse{
 	pub result: Vec<DataTransaction>,
-	pub status: String,
-	pub message: String
 }
 
 #[derive(Deserialize)]
 pub struct DataTransaction {
 	pub hash: B256,
 	pub from: Address,
-	pub to: Address,
 	pub value: String,
 	#[serde(rename = "timeStamp")]
 	pub timestamp: String,
