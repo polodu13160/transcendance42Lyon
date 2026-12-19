@@ -60,11 +60,13 @@ export default function BoosterOpening(props: openingProps) {
         >
             {props.cardsPack.map((card, index) => {
                 if (index <= visibleIndex) {
+                    const hiddenBehindShiny = index < visibleIndex && dragOn && props.cardsPack[visibleIndex]?.isShiny;
                     return (
                         <SwipeCard
                             key={index}
                             card={card}
                             index={index}
+                            hiddenBehindShiny={hiddenBehindShiny}
                             drag={dragIsActive(index)}
                             dragEnd={dragEnd}
                             swapFunction={changeDragActive}

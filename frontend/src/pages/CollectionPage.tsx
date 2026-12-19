@@ -5,18 +5,30 @@ import CollectionSummary from "./CollectionPageComponents/CollectionSummary"
 import type { CollectionEntry } from "@/types/card";
 import {useEffect, useState} from "react"
 import Pagination from "@/components/ui/Pagination";
-import {getCollection, getCollectionFranchise, getCollectionGenre} from "@/services/collectionApi.ts";
+import {
+    getCollection,
+    getCollectionData,
+    getCollectionFranchise,
+    getCollectionGenre, getColorsCount, getDuplicateCount, getTotalData
+} from "@/services/collectionApi.ts";
 import type {PackCards} from "@/types/pack.ts";
 import {mapPackCards} from "@/lib/mapPackCards.ts";
 
 import type {CollectionFiltersParams } from "@/types/collection.ts";
+import CardModal from "@/features/cards/CardModal.tsx";
+import FastSellButton from "@/components/ui/FastSellButton.tsx";
 
 export default function CollectionPage() {
 
     const [actualPage, setActualPage] = useState(1);
+    const [numberMeCards, setNumberMeCards] = useState<number>(0);
+    const [numberTotalCards, setNumberTotalCards] = useState<number>(0);
     const [collectionFranchise, setCollectionFranchise] = useState<string[]>([]);
     const [collectionGenres, setCollectionGenres] = useState<string[]>([]);
     const [collectionEntry, setCollectionEntry] = useState<CollectionEntry[]>([]);
+    const [selectedEntry, setSelectedEntry] = useState<CollectionEntry | null>(null);
+    const [collectionRevision, setCollectionRevision] = useState(0);
+    const token = localStorage.getItem("access_token");
     const [collectionFilters, setCollectionFilters] = useState<CollectionFiltersParams>({
         colors: undefined,
         franchise: undefined,
@@ -61,21 +73,43 @@ export default function CollectionPage() {
             }
 
         }
+
         void loadFranchise();
         void loadGenres();
     }, [])
 
     useEffect(() => {
-        async function loadCollection() {
+        let ignore = false;
 
-            const token = localStorage.getItem("access_token")
+        async function loadCardCounts() {
+            if (!token)
+                return
+            try {
+                const nbCards: number = await getCollectionData(token)
+                const nbTotalCards: number = await getTotalData(token)
+                const nbDuplicates: number = await getDuplicateCount(token)
+                const nbShiny: number = await getColorsCount(token)
+                if (ignore) return;
+                setNumberTotalCards(nbTotalCards)
+                setNumberMeCards(nbCards)
+            } catch {
+                console.log("Error loading card counts")
+            }
+        }
+        void loadCardCounts();
+        return () => { ignore = true; };
+    }, [token, collectionRevision]);
+
+    useEffect(() => {
+        let ignore = false;
+        async function loadCollection() {
             if (!token) {
                 return
             }
 
             try {
                 const collection : PackCards[] = await getCollection(token, collectionFilters)
-                console.log("collection", collection)
+                if (ignore) return;
                 const entries: CollectionEntry[] = collection.map((entry) => {
                     const id = entry.card_user.id_getexchanges;
 
@@ -85,31 +119,62 @@ export default function CollectionPage() {
                     return {
                         card: mapPackCards(entry),
                         id,
+                        valueExchange: entry.card.value_exchange,
+                        detail: {
+                            genres: entry.card.genre ?? [],
+                            franchise: entry.card.name_franchise,
+                            companies: entry.card.company_game ?? [],
+                        },
                         quantity: 1,
                         isFavorite: entry.card_user.is_favorite ?? false,
                     };
                 });
                 setCollectionEntry(entries);
                 setActualPage(collectionFilters.offset + 1);
-                console.log("SHINY OUUUU", collectionFilters.is_shiny);
             } catch {
                 console.log("Error loading collection")
             }
 
         }
         void loadCollection();
-    }, [collectionFilters]);
+        return () => { ignore = true; };
+    }, [token, collectionFilters, collectionRevision]);
+
+    function handleCardSold(id: number) {
+        setSelectedEntry((current) => current?.id === id ? null : current);
+        setCollectionEntry((entries) => entries.filter((entry) => entry.id !== id));
+        if (collectionEntry.length === 1 && collectionEntry[0]?.id === id && collectionFilters.offset > 0) {
+            setCollectionFilters((filters) => ({...filters, offset: filters.offset - 1}));
+        }
+        setCollectionRevision((revision) => revision + 1);
+    }
 
     return (
         <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-4 pb-[calc(env(safe-area-inset-bottom)+6rem)] md:p-8">
-            <CollectionSummary />
+            <CollectionSummary numberMeCards={numberMeCards} numberTotalCard={numberTotalCards} />
             <CollectionFilters
                 filters={collectionFilters}
                 onFiltersChange={setCollectionFilters}
                 franchise={collectionFranchise}
                 genres={collectionGenres}
             />
-            <CollectionGrid cardPage={collectionEntry} />
+            <CollectionGrid cardPage={collectionEntry} onSelect={setSelectedEntry}/>
+            {selectedEntry && token && (
+                <CardModal
+                    card={selectedEntry.card}
+                    variant="collection"
+                    detail={selectedEntry.detail}
+                    onClose={() => setSelectedEntry(null)}
+                    actions={
+                        <FastSellButton
+                            id_card={selectedEntry.id}
+                            card_value={selectedEntry.valueExchange}
+                            token={token}
+                            onSold={() => handleCardSold(selectedEntry.id)}
+                        />
+                    }
+                />
+            )}
             <Pagination actualPage={actualPage} hasNextPage={collectionEntry.length === collectionFilters.limit} onPageChange={setPagination} />
         </main>
     )

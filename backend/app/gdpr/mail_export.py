@@ -7,10 +7,8 @@ from app.gdpr.gen_pdf import generate_export_pdf
 async def mail_export(user: Users):
 
     name_pdf = "Export_" + user.first_name + "_" + user.last_name + ".pdf"
-    # name_json = "Export_" + user.first_name + "_" + user.last_name + ".json"
 
     pdf_export_path = generate_export_pdf(user, name_pdf)
-    # json_export_path = generate_export_json(user, name_json)
 
     try:
         template = """
@@ -37,11 +35,11 @@ async def mail_export(user: Users):
             recipients=[user.user_email],
             body=template,
             subtype="html",
-            attachments=[pdf_export_path] #, json_export_path]
+            attachments=[pdf_export_path]
         )
         fm = FastMail(mail_conf)
         await fm.send_message(message)
     finally:
-        for path in [pdf_export_path]: #, json_export_path]:
+        for path in [pdf_export_path]:
             if os.path.exists(path):
                 os.remove(path)

@@ -7,6 +7,7 @@ import CardBack from "../cards/CardBack";
 interface SwipeCardProps {
 
     isActive: boolean
+    hiddenBehindShiny: boolean
     card: GameCardProps
     index: number
     drag: false | "x"
@@ -14,7 +15,7 @@ interface SwipeCardProps {
     swapFunction: () => void;
 }
 
-export default function SwipeCard({card, index, drag, dragEnd, swapFunction, isActive}: SwipeCardProps) {
+export default function SwipeCard({card, index, drag, dragEnd, swapFunction, isActive, hiddenBehindShiny}: SwipeCardProps) {
 
     const variants: Variants = {
         initial: { opacity: 0, scale: 0.96, y: 18 },
@@ -40,7 +41,7 @@ export default function SwipeCard({card, index, drag, dragEnd, swapFunction, isA
 
     return (
         <motion.div
-            className={index === 0 ? "" : "absolute top-0"}
+            className={`${index === 0 ? "" : "absolute top-0"} ${hiddenBehindShiny ? "invisible" : ""}`}
             drag={drag}
             dragMomentum={false} 
             dragConstraints={{
@@ -54,13 +55,13 @@ export default function SwipeCard({card, index, drag, dragEnd, swapFunction, isA
             initial={isActive ? "initial" : false}
             animate="visible"
             exit="exit"
-            style={{x: motionValue, rotate: rotate}}
+            style={{x: motionValue, rotate}}
             dragSnapToOrigin
         >
             <RevealCard
                 rarity={card.rarity}
                 isActive={isActive}
-                front={<GameCard {...card} />}
+                front={card.isShiny ? <GameCard {...card} className="w-full" responsive /> : <GameCard {...card} />}
                 back={<CardBack rarity={card.rarity} isActive={false} />}
                 swapFunction={swapFunction}
                 isShiny={card.isShiny}

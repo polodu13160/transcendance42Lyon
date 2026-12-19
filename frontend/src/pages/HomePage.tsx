@@ -242,12 +242,18 @@ export default function HomePage({currentUser, isCheckingAuth}: HomePageProps) {
         }
         setIsOpeningPack(true);
         try {
+            setBoosterState("opening")
             const result = await openFreePack(token)
             console.log(result.pack)
             applyPackAvailability(result.get)
             const cardTab: CollectionCard[]  = result.pack.map((card) => mapPackCards(card));
-            setBoosterCards(cardTab);
-            setBoosterState("revealed")
+            // setBoosterState("opening")
+            setTimeout(() => {
+                setBoosterState("revealed")
+                setBoosterCards(cardTab)
+            }, 1000)
+            // setBoosterCards(cardTab);
+            // setBoosterState("revealed")
 
         } catch {
             return;
@@ -273,7 +279,7 @@ export default function HomePage({currentUser, isCheckingAuth}: HomePageProps) {
     return (
         <div className={`home-page relative flex min-h-dvh flex-col items-center gap-6 overflow-visible px-4 pt-[calc(env(safe-area-inset-top)+2rem)] pb-[calc(env(safe-area-inset-bottom)+5.5rem)] md:p-8 ${boosterState === "resume" ? "home-results justify-center" : "justify-center overscroll-none"}`}>
 
-            <div className="booster-stage relative z-10 flex w-full items-center justify-center">
+            <div className="booster-stage @container relative z-10 flex w-full items-center justify-center">
                 {renderHomePage()}
             </div>
 

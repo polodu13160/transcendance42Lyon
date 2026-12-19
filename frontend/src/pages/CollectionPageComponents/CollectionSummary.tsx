@@ -1,4 +1,9 @@
-export default function CollectionSummary() {
+interface CollectionSummaryProps {
+    numberMeCards : number,
+    numberTotalCard: number
+}
+
+export default function CollectionSummary({ numberMeCards, numberTotalCard }: CollectionSummaryProps) {
     return (
         <div>
             <header className="mt-4">
@@ -8,10 +13,10 @@ export default function CollectionSummary() {
 
             <div className="w-full rounded-2xl border border-border bg-panel p-4 md:p-6 mt-4">
                 <p className="text-xl text-foreground font-bold">Statistics</p>
-                <h2 className="text-3xl text-foreground mt-3">100 / 14809 cards discovered.</h2>
+                <h2 className="text-3xl text-foreground mt-3">{numberMeCards} / {numberTotalCard} cards discovered.</h2>
 
                 <div className="mt-4 h-2 overflow-hidden rounded-full bg-accent-surface">
-                    <div className="h-full rounded-full bg-accent" style={{ width: `${(100 / 14809) * 100}%`}}></div>
+                    <div className="h-full rounded-full bg-accent" style={{ width: `${(numberMeCards / numberTotalCard) * 100}%`}}></div>
                 </div>
 
                 <p className="text-xs italic text-muted mt-4">X% of cards discovered | XXXXX cards left to complete the collection.</p>
