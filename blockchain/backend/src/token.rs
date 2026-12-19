@@ -1,4 +1,5 @@
 use crate::config::Config;
+use crate::structs::TokenTransaction;
 use crate::wallet::refill_avax;
 use anyhow::{Context, Result};
 use alloy::primitives::{Address, B256, U256};
@@ -7,7 +8,9 @@ use alloy::network::EthereumWallet;
 use alloy::providers::{ProviderBuilder, Provider};
 use alloy::rpc::types::eth::{Filter, Log};
 use alloy::sol;
+use chrono::Utc;
 use std::collections::HashSet;
+use std::collections::HashMap;
 
 sol! {
 	#[sol(rpc)]
@@ -96,7 +99,7 @@ pub async fn send_mint(config: &Config, player: Address, amount: U256) -> Result
 }
 
 pub async fn get_token_transactions(config: &Config, player: Address, nb_days: u64) -> Result<Vec<TokenTransaction>> {
-	let current_time = UTC::now().timestamp();
+	let current_time = Utc::now().timestamp().max(0) as u64;
 	let time_limit = current_time.saturating_sub(nb_days * 86400);
 	let rpc_url = config.rpc_http_url.parse().context("Wrong http url format")?;
 	let provider = ProviderBuilder::new().connect_http(rpc_url);
@@ -105,31 +108,60 @@ pub async fn get_token_transactions(config: &Config, player: Address, nb_days: u
 
 	let mut vec: Vec<Log> = Vec::new();
 	let mut set: HashSet<(u64, u64)> = HashSet::new();
+	let mut timestamps: HashMap<u64, u64> = HashMap::new();
 	while from_block >= config.tkn_first_blk {
-		let from_filter = Filter::new().address(config.token_contract_address).event("Transfer(address,address,uint256)").from_block(from_block).to_block(to_block).topic1(player);
-		let to_filter = Filter::new().address(config.token_contract_address).event("Transfer(address,address,uint256)").from_block(from_block).to_block(to_block).topic2(player);
-		let (get_log_from, get_log_to) = tokio::try_join!(provider.get_logs(&from_filter), provider.get_logs(&to_filter))?;
-		let logs = get_log_from;
+		let from_filter = Filter::new().address(config.token_contract_address).event("Transfer(address,address,uint256)").from_block(from_block).to_block(to_block).topic1(player.into_word());
+		let to_filter = Filter::new().address(config.token_contract_address).event("Transfer(address,address,uint256)").from_block(from_block).to_block(to_block).topic2(player.into_word());
+		let (mut get_log_from, mut get_log_to) = tokio::try_join!(provider.get_logs(&from_filter), provider.get_logs(&to_filter))?;
+		let mut logs = get_log_from;
+		let mut limit_reached: bool = false;
 		logs.append(&mut get_log_to);
 		logs.sort_by(|a, b| b.block_number.cmp(&a.block_number).then(b.log_index.cmp(&a.log_index)));
 		for log in logs {
 			if let (Some(blk_nb), Some(log_idx)) = (log.block_number, log.log_index){
 				if set.insert((blk_nb, log_idx)) {
-					vec.push(log);
-					if vec.len() >= transac_nb {
-						break;
+					if let Some(block_timestamp) = log.block_timestamp {
+						if block_timestamp < time_limit {
+							limit_reached = true;
+							break;
+						}
+						vec.push(log);
+						timestamps.insert(blk_nb, block_timestamp);
+					}
+					else if let Some(block_timestamp) = timestamps.get(&blk_nb){
+						if *block_timestamp < time_limit {
+							limit_reached = true;
+							break;
+						}
+						vec.push(log);
+					}
+					else {
+						if let Some(block) = provider.get_block_by_number(blk_nb.into()).await? {
+							let block_timestamp = block.header.timestamp;
+							if block_timestamp < time_limit {
+								limit_reached = true;
+								break;
+							}
+							vec.push(log);
+							timestamps.insert(blk_nb, block_timestamp);
+						}
 					}
 				}
 			}
 		}
-		if vec.len() >= transac_nb {
+		if limit_reached == true{
 			break;
 		}
 		if from_block <= config.tkn_first_blk {
 			break;
 		}
+		if let Some(current_from_block) = provider.get_block_by_number(from_block.into()).await? {
+			let timestamp_from_block = current_from_block.header.timestamp;
+			if timestamp_from_block < time_limit {
+				break;
+			}
+		}
 		to_block = from_block - 1;
 		from_block = to_block.saturating_sub(1999).max(config.tkn_first_blk);
 	}
-	vec.truncate(transac_nb);
 }
