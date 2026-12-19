@@ -67,12 +67,23 @@ pub struct AllRanks {
 pub struct TokenTransaction {
 	pub tx_hash: B256,
 	pub tx_type: u64,
-	pub amount: U256,
+	pub amount: String,
 	pub timestamp: u64,
 }
 
 #[derive(Deserialize)]
-pub struct GetTransactionsRequest {
-	pub player: Address,
-	pub nb_days: u64,
+pub struct RoutescanResponse{
+	pub result: Vec<DataTransaction>,
+	pub status: String,
+	pub message: String
+}
+
+#[derive(Deserialize)]
+pub struct DataTransaction {
+	pub hash: B256,
+	pub from: Address,
+	pub to: Address,
+	pub value: String,
+	#[serde(rename = "timeStamp")]
+	pub timestamp: String,
 }
