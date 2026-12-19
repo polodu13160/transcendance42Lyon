@@ -1,6 +1,6 @@
 // import type { GameCardProps } from "@/types/card";
 import type { GameCardProps } from "@/types/card";
-import GameCard from "./GameCard";
+import PortraitCard from "./PortraitCard";
 import { motion } from "motion/react"
 
 
@@ -23,9 +23,7 @@ export default function CardsResult(props: CardsResultProps) {
         >
             {props.cards.map((card, index) => (
                 <div key={index} className="h-[222px] w-[150px] shrink-0 md:h-[311px] md:w-[210px]">
-                    <div className="origin-top-left scale-50 md:scale-[0.7]">
-                        <GameCard {...card} />
-                    </div>
+                    <PortraitCard card={card} />
                 </div>
             ))}
         </motion.div>

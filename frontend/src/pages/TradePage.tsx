@@ -1,4 +1,5 @@
 import { useState } from "react";
+import GameCard from "@/features/cards/GameCard";
 import CardModal from "@/features/cards/CardModal";
 import type { GameCardProps } from "@/types/card";
 import sampleCards from "../../test_data/cardsData.json";
@@ -20,9 +21,15 @@ export default function TradePage() {
     const [variant, setVariant] = useState<"collection" | "market" | null>(null);
 
     return (
-        <div className="flex gap-4 p-8">
-            <button onClick={() => setVariant("collection")}>Tester Collection</button>
-            <button onClick={() => setVariant("market")}>Tester Market</button>
+        <div className="flex flex-col items-center gap-6 p-4 sm:p-8">
+            <div className="w-full max-w-[30rem]">
+                <GameCard {...demoCard} className="w-full" responsive />
+            </div>
+            <div className="flex gap-4">
+                <button onClick={() => setVariant("collection")}>Tester Collection</button>
+                <button onClick={() => setVariant("market")}>Tester Market</button>
+
+            </div>
 
             {variant && (
                 <CardModal

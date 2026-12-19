@@ -2,21 +2,30 @@ import { GiBouncingSword } from "react-icons/gi";
 import { FaShieldAlt } from "react-icons/fa";
 import { cardThemes } from "./cardThemes";
 import { TiltCard } from "./TiltCard";
-import { GiPolarStar } from "react-icons/gi";
+import CardShiny from "./CardShiny";
 import type { GameCardProps } from "@/types/card.ts";
 
 import "./CardEffects.css"
 import "./GameCardResponsive.css"
 import { SiBoosty } from "react-icons/si";
 
-const shinyBorder = "animate-background bg-linear-to-br from-red-500 via-orange-500 select-none via-yellow-500 via-green-500 via-blue-500 via-indigo-500 to-purple-500 relative overflow-hidden rounded-2xl p-1.5 bg-size-[300%_200%] [animation-duration:2s]"
-
 type CardDisplayProps = GameCardProps & {
     className?: string;
     responsive?: boolean;
 };
 
-export default function GameCard({ atk, def_, rarity, name, image , resume, isShiny, isGame, className = "w-75", responsive = false }: CardDisplayProps) {
+export default function GameCard(props: CardDisplayProps) {
+    const { atk, def_, rarity, name, image, resume, isGame, className = "w-75", responsive = false } = props;
+
+    if (props.isShiny) {
+        return (
+            <TiltCard max={8} className={responsive ? "w-full touch-pan-y!" : "w-fit"}>
+                <div className={className}>
+                    <CardShiny {...props} />
+                </div>
+            </TiltCard>
+        );
+    }
 
     const theme = cardThemes[rarity]
 
@@ -32,24 +41,8 @@ export default function GameCard({ atk, def_, rarity, name, image , resume, isSh
 
     return (
         <TiltCard max={8} className={responsive ? "w-full @container touch-pan-y!" : "w-fit"}>
-                <div style={{ fontFamily: '"Ubuntu", sans-serif' }} className={`${className} ${responsive ? "game-card-responsive" : ""} ${!isShiny ?
-                                 `${theme.cardBorder} relative overflow-hidden rounded-2xl p-1.5 select-none`
-                                : shinyBorder
-                                }`}>
-                    <div className={ !isShiny ?
-                            `relative z-10 flex aspect-2/3 flex-col overflow-hidden rounded-xl ${theme.backGround}`
-                            : `relative z-10 flex aspect-2/3 flex-col overflow-hidden rounded-xl ${theme.shinyBack} `
-                        }>
-                        {isShiny && (
-                            <>
-                                <div className="shiny-waves" aria-hidden="true" />
-                            </>
-                        )}
-                        {isShiny && (
-                            <div className="pointer-events-none absolute inset-0 z-20 overflow-hidden" aria-hidden="true">
-                                <div className="shiny-sweep" />
-                            </div>
-                        )}
+                <div style={{ fontFamily: '"Ubuntu", sans-serif' }} className={`${className} ${responsive ? "game-card-responsive" : ""} ${theme.cardBorder} relative overflow-hidden rounded-2xl p-1.5 select-none`}>
+                    <div className={`relative z-10 flex aspect-2/3 flex-col overflow-hidden rounded-xl ${theme.backGround}`}>
                         <div className={`relative z-5 flex-1 min-h-0 overflow-hidden m-0.5 rounded-xl border shadow-xl  border-border`}>
                             <img
                                 src={image}
@@ -59,10 +52,6 @@ export default function GameCard({ atk, def_, rarity, name, image , resume, isSh
                             />
                             <div className={`card-rarity z-10 absolute flex flex-row justify-center items-center bottom-2 gap-1 right-2 bg-surface-raised py-1 px-2 rounded-lg border ${theme.badge} font-bold text-base`}>
                                 <span>{theme.rarityName}</span>
-                                {   
-                                    isShiny &&
-                                    <GiPolarStar className="text-white"/>
-                                }
                             </div>
                         </div>
 
