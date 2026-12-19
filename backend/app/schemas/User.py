@@ -18,7 +18,6 @@ Password= Annotated[str ,Field(min_length=3, description="password")]
 no = Annotated[str, Field(pattern=r"^[^@]*$")]
 
 
-
 class UserPost(BaseModel):
     id_user:int
     last_name:str
@@ -27,6 +26,8 @@ class UserPost(BaseModel):
     date_created:datetime.datetime
     address_wallet: str | None  
     date_free_pack: datetime.datetime
+    address_wallet: str
+    
     user_email: str
     model_config = ConfigDict(from_attributes=True)
 
