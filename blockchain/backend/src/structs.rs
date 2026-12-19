@@ -67,5 +67,6 @@ pub struct AllRanks {
 pub struct TokenTransaction {
 	pub tx_hash: B256,
 	pub tx_type: u64,
-	pub amount: u64,
+	pub amount: U256,
+	pub timestamp: u64,
 }
