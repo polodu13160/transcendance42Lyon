@@ -66,8 +66,6 @@ async fn get_transactions_handler(State(state): State<SharedScores>, Path(data):
 			(StatusCode::OK, Json(serde_json::json!(transac_vec)))
 		}
 		Err(e) => {
-			(StatusCode::INTERNAL_SERVER_ERROR, Json(serde_json::json!({"error": e.to_string() })))
-		}
 	}
 }
 
