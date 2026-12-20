@@ -340,11 +340,19 @@ pub async fn burn_handler(State(state): State<SharedScores>, Json(data): Json<Bu
 	}
 }
 
-pub async fn ws_handler(ws: WebSocketUpgrade, State(scores): State<SharedScores>) -> impl IntoResponse {
-	ws.on_upgrade(|socket| handle_socket(socket, scores))
+pub async fn leaderboard_ws_handler(ws: WebSocketUpgrade, State(scores): State<SharedScores>) -> impl IntoResponse {
+	ws.on_upgrade(|socket| handle_leaderboard_socket(socket, scores))
 }
 
-pub async fn handle_socket(mut socket: WebSocket, scores: SharedScores) {
+pub async fn wallet_ws_handler(ws: WebSocketUpgrade, State(state): State<SharedScores>, Path(player): Path<Address>) -> impl IntoResponse {
+
+}
+
+pub async fn handle_wallet_socket(mut socket: WebSocket, state: SharedScores, player: Address) {
+
+}
+
+pub async fn handle_leaderboard_socket(mut socket: WebSocket, scores: SharedScores) {
 	let mut receiver = scores.transmitter.subscribe();
 	while let Ok(event) = receiver.recv().await {
 		if let Ok(event_str) = serde_json::to_string(&event) {
@@ -362,7 +370,7 @@ pub async fn start_server(config: &Config, scores: SharedScores) -> anyhow::Resu
 	.route("/api/leaderboard/{tournament_id}", get(get_leaderboard))
 	.route("/api/leaderboard/current/{tournament_type}", get(get_current_leaderboard))
 	.route("/api/leaderboard/alltime/{tournament_type}", get(get_all_time_leaderboard))
-	.route("/api/leaderboard/ws", get(ws_handler))
+	.route("/api/leaderboard/ws", get(leaderboard_ws_handler))
 	.route("/api/leaderboard/rank/{player}", get(rank_handler))
 	.route("/api/scores/record", post(record_score_handler))
 	.route("/api/token/balance/{player}", get(get_balance_handler))
@@ -372,6 +380,7 @@ pub async fn start_server(config: &Config, scores: SharedScores) -> anyhow::Resu
 	.route("/api/token/createwallet", post(new_wallet_handler))
 	.route("/api/token/avaxcheck", post(refill_handler))
 	.route("/api/token/transactions/{player}/{nb_days}", get(get_transactions_handler))
+	.route("/api/token/wallet/ws/{player}", get(wallet_ws_handler))
 	.route("/api/blockchain/backend/ping", get(ping_handler))
 	.layer(CorsLayer::permissive())
 	.with_state(scores);
