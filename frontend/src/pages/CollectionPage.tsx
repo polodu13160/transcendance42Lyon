@@ -17,6 +17,7 @@ import {mapPackCards} from "@/lib/mapPackCards.ts";
 import type {CollectionFiltersParams } from "@/types/collection.ts";
 import CardModal from "@/features/cards/CardModal.tsx";
 import FastSellButton from "@/components/ui/FastSellButton.tsx";
+import MarketSellButton from "@/components/ui/MarketSellButton.tsx";
 
 export default function CollectionPage() {
 
@@ -166,12 +167,19 @@ export default function CollectionPage() {
                     detail={selectedEntry.detail}
                     onClose={() => setSelectedEntry(null)}
                     actions={
-                        <FastSellButton
-                            id_card={selectedEntry.id}
-                            card_value={selectedEntry.valueExchange}
-                            token={token}
-                            onSold={() => handleCardSold(selectedEntry.id)}
-                        />
+                        <>
+                            <FastSellButton
+                                id_card={selectedEntry.id}
+                                card_value={selectedEntry.valueExchange}
+                                token={token}
+                                onSold={() => handleCardSold(selectedEntry.id)}
+                            />
+                            <MarketSellButton
+                                id_getexchange={String(selectedEntry.id)}
+                                token={token}
+                                onListed={() => handleCardSold(selectedEntry.id)}
+                            />
+                        </>
                     }
                 />
             )}
