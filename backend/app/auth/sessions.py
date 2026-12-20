@@ -45,3 +45,11 @@ def delete_all_sessions(db: Session, user: Users)-> None:
     sessions = db.scalars(select(UserSession).where(UserSession.user_id == user)).all()
     for i in sessions:
         db.delete(i)
+
+def delete_session(token: str, db: Session)-> None:
+    sess = db.scalars(
+                select(UserSession).where(UserSession.token_hash == hashlib.sha256(token.encode()).hexdigest())
+    ).first()
+    if sess:
+        db.delete(sess)
+        db.commit()
