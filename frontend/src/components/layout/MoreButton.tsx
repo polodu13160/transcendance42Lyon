@@ -12,6 +12,9 @@ interface MoreButtonProps {
     pageName: string;
     onOpenLogin: () => void;
     onOpenSignup: () => void;
+    isAuth: boolean;
+    onLogout: () => void;
+    isLoggingOut: boolean;
 }
 
 // en gros on recup la page actuelle avec useLocation
@@ -105,26 +108,39 @@ export default function MoreButton(props: MoreButtonProps) {
                             </NavLink>
 
                             <hr className="w-full border-border" />
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    setMenuState({ isOpen: false, pathname: location.pathname });
-                                    props.onOpenLogin();
-                                }}
-                                className="w-full rounded-lg px-3 py-2 text-left font-medium text-foreground transition hover:bg-accent-surface"
-                            >
-                                Login
-                            </button>
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    setMenuState({ isOpen: false, pathname: location.pathname });
-                                    props.onOpenSignup();
-                                }}
-                                className="button-primary w-full rounded-lg px-3 py-2 text-left font-semibold transition"
-                            >
-                                Sign-Up
-                            </button>
+                            {props.isAuth ? (
+                                <button
+                                    type="button"
+                                    onClick={props.onLogout}
+                                    disabled={props.isLoggingOut}
+                                    className="button-primary w-full rounded-lg px-3 py-2 text-left font-semibold transition disabled:opacity-50"
+                                >
+                                    {props.isLoggingOut ? "Logging out…" : "Log-out"}
+                                </button>
+                            ) : (
+                                <>
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setMenuState({ isOpen: false, pathname: location.pathname });
+                                            props.onOpenLogin();
+                                        }}
+                                        className="w-full rounded-lg px-3 py-2 text-left font-medium text-foreground transition hover:bg-accent-surface"
+                                    >
+                                        Login
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setMenuState({ isOpen: false, pathname: location.pathname });
+                                            props.onOpenSignup();
+                                        }}
+                                        className="button-primary w-full rounded-lg px-3 py-2 text-left font-semibold transition"
+                                    >
+                                        Sign-Up
+                                    </button>
+                                </>
+                            )}
 
                         </div> 
                     : null

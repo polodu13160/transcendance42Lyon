@@ -15,7 +15,9 @@ import globeImg from "../../assets/icons/globe.svg"
 interface DesktopNavBarProps {
     onOpenLogin: () => void;
     onOpenSignup: () => void;
-    isAuth: boolean
+    isAuth: boolean;
+    onLogout: () => void;
+    isLoggingOut: boolean;
 }
 
 export default function DesktopNavBar(props: DesktopNavBarProps) {
@@ -70,10 +72,11 @@ export default function DesktopNavBar(props: DesktopNavBarProps) {
                     <div className="flex flex-col w-full gap-4 mt-auto">
                         <button
                             type="button"
-                            onClick={props.onOpenSignup}
-                            className="flex w-full items-center justify-center rounded-xl p-3 text-sm button-primary transition-colors"
+                            onClick={props.onLogout}
+                            disabled={props.isLoggingOut}
+                            className="flex w-full items-center justify-center rounded-xl p-3 text-sm button-primary transition-colors disabled:opacity-50"
                         >
-                            Log-out
+                            {props.isLoggingOut ? "Logging out…" : "Log-out"}
                         </button>
                     </div>
             }
