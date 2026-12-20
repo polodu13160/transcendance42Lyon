@@ -5,7 +5,7 @@ import type { GameCardProps } from "@/types/card";
 import { cardThemes } from "./cardThemes";
 import "./CardEffects.css";
 
-export default function CardShiny({ name, image, rarity, isGame, atk, def_ , resume}: GameCardProps) {
+export default function CardShiny({ name, image, rarity, isGame, atk, def_ }: GameCardProps) {
     const theme = cardThemes[rarity];
     const isDlc = isGame === 1;
 

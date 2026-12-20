@@ -1,3 +1,19 @@
+import type {CollectionFiltersParams} from "@/types/collection.ts";
+
+export function connectMarket(token: string, filters: CollectionFiltersParams): WebSocket {
+    const url = new URL("/api/v1/market/ws/list", window.location.origin);
+    url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
+    url.searchParams.set("token", token);
+
+    for (const [name, value] of Object.entries(filters)) {
+        if (value !== undefined) {
+            url.searchParams.set(name, String(value));
+        }
+    }
+
+    return new WebSocket(url);
+}
+
 export async function sellOnMarketApi(token: string, id_exchange: string, sellPrice: string) {
 
     if (!id_exchange || !token || !sellPrice)
