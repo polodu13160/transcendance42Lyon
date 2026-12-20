@@ -1,4 +1,4 @@
-import {useEffect, useState} from "react"
+import {useEffect, useLayoutEffect, useState} from "react"
 import type { CollectionCard } from "../types/card";
 import { motion } from "motion/react"
 import type { PackAvailability } from "@/types/pack";
@@ -21,8 +21,8 @@ export type BoosterTiming = "idle" | "opening" | "revealed" | "resume"
 const enabledButtonClass = "button-primary border-action border p-2 rounded cursor-pointer select-none font-bold w-48 transition-[color,background-color,transform] duration-200 ease-in-out active:scale-95"
 const disabledButtonClass = "text-muted bg-accent-surface/40 border border-accent-surface p-2 rounded cursor-not-allowed select-none font-bold w-48 opacity-50"
 
-const boosterAnimated = "scale-120 m-5 booster-shake brightness-50"
-const boosterWait = "scale-120 m-5"
+const boosterAnimated = "booster-preview md:scale-120 md:m-5 booster-shake brightness-50"
+const boosterWait = "booster-preview md:scale-120 md:m-5"
 
 interface HomePageProps {
     currentUser : User | null
@@ -39,6 +39,12 @@ export default function HomePage({currentUser, isCheckingAuth}: HomePageProps) {
     const [errorPackAvailability, setErrorPackAvailability] = useState<boolean>(false)
     const [packRefreshCount, setPackRefreshCount] = useState<number>(0);
     const [isOpeningPack, setIsOpeningPack] = useState<boolean>(false);
+
+    useLayoutEffect(() => {
+        if (boosterState === "idle" && window.matchMedia("(max-width: 767px)").matches) {
+            window.scrollTo({top: 0, behavior: "instant"});
+        }
+    }, [boosterState]);
 
     function applyPackAvailability(result: PackAvailability): void {
         setPackAvailability(result)
@@ -279,7 +285,7 @@ export default function HomePage({currentUser, isCheckingAuth}: HomePageProps) {
     return (
         <div className={`home-page relative flex min-h-dvh flex-col items-center gap-6 overflow-visible px-4 pt-[calc(env(safe-area-inset-top)+2rem)] pb-[calc(env(safe-area-inset-bottom)+5.5rem)] md:p-8 ${boosterState === "resume" ? "home-results justify-center" : "justify-center overscroll-none"}`}>
 
-            <div className="booster-stage @container relative z-10 flex w-full items-center justify-center">
+            <div className={`booster-stage @container relative z-10 flex w-full items-center justify-center ${boosterState === "idle" || boosterState === "opening" ? "booster-preview-stage" : ""}`}>
                 {renderHomePage()}
             </div>
 

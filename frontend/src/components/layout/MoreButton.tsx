@@ -1,4 +1,4 @@
-import { NavLink, useLocation } from "react-router";
+import { NavLink } from "react-router";
 import { useState } from "react";
 
 import profilImg from "../../assets/icons/user-round.svg"
@@ -14,30 +14,8 @@ interface MoreButtonProps {
     isLoggingOut: boolean;
 }
 
-// en gros on recup la page actuelle avec useLocation
-// menuState garde si le menu est ouvert et sur quelle page on l'a ouvert
-// dropDown verifie si le menu est ouvert ET si on est tjr sur la meme page
-// qd on clique sur More ca inverse l'etat du menu
-// si on change de page les url correspondent plus donc le menu se ferme tout seul
-
 export default function MoreButton(props: MoreButtonProps) {
-
-    const location = useLocation();
-
-    const [menuState, setMenuState] = useState({
-        isOpen: false,
-        pathname: location.pathname,
-    });
-
-    const dropDown =
-        menuState.isOpen && menuState.pathname === location.pathname;
-
-    function changeDropState(): void {
-        setMenuState(({
-            isOpen: !dropDown,
-            pathname: location.pathname,
-        }));
-    }
+    const [dropDown, setDropDown] = useState(false);
 
     function getNavLinkClass({isActive}: {isActive : boolean}) {
 
@@ -60,7 +38,7 @@ export default function MoreButton(props: MoreButtonProps) {
     return (
 
         <div className="relative w-full">
-            <button onClick={changeDropState} className={getMoreClass()}>
+            <button type="button" aria-expanded={dropDown} onClick={() => setDropDown((open) => !open)} className={getMoreClass()}>
                 <img
                     className="w-6 h-6 shrink-0"
                     src={props.imgSrc}
@@ -71,7 +49,7 @@ export default function MoreButton(props: MoreButtonProps) {
             {
                     dropDown 
                     ?   <div className="items-start p-2 text-accent text-[14px] bg-surface-raised border-4 border-border gap-2 rounded-xl w-[min(72vw,18rem)] flex flex-col absolute bottom-full right-0 shadow-xl">
-                            <NavLink to="/profil" className={getNavLinkClass}>
+                            <NavLink to="/profil" className={getNavLinkClass} onClick={() => setDropDown(false)}>
                                 <img
                                     className="w-6 h-6 shrink-0"
                                     src={profilImg}
@@ -103,7 +81,7 @@ export default function MoreButton(props: MoreButtonProps) {
                                     <button
                                         type="button"
                                         onClick={() => {
-                                            setMenuState({ isOpen: false, pathname: location.pathname });
+                                            setDropDown(false);
                                             props.onOpenLogin();
                                         }}
                                         className="w-full rounded-lg px-3 py-2 text-left font-medium text-foreground transition hover:bg-accent-surface"
@@ -113,7 +91,7 @@ export default function MoreButton(props: MoreButtonProps) {
                                     <button
                                         type="button"
                                         onClick={() => {
-                                            setMenuState({ isOpen: false, pathname: location.pathname });
+                                            setDropDown(false);
                                             props.onOpenSignup();
                                         }}
                                         className="button-primary w-full rounded-lg px-3 py-2 text-left font-semibold transition"

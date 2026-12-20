@@ -10,6 +10,7 @@ import {connectMarket} from "@/services/MarketApi.ts"
 import type {CollectionFiltersParams} from "@/types/collection.ts"
 import type {PackCards} from "@/types/pack.ts"
 import {useEffect, useState} from "react"
+import {getCurrentWalletApi} from "@/services/blockchainApi.ts";
 
 interface MarketResult {
     filters: CollectionFiltersParams;
@@ -34,12 +35,36 @@ export default function MarketPage() {
     const [selectedId, setSelectedId] = useState<number | null>(null);
     const [now, setNow] = useState(() => Date.now());
 
+    const walletAddress = localStorage.getItem("address_wallet");
+    const [walletBalance, setWalletBalance] = useState<string | null>(null);
+
     const currentResult = marketResult?.filters === marketFilters ? marketResult : null;
     const cardPage = currentResult?.cards ?? [];
     const selectedEntry = selectedId === null
         ? undefined
         : cardPage.find((entry) => entry.card_user.id_getexchanges === selectedId);
     const selectedDeadline = Date.parse(selectedEntry?.card_user.time_limit_auction ?? "");
+
+    useEffect(() => {
+        if (!walletAddress)
+            return;
+
+        let ignore = false;
+
+        async function loadWalletBalance(address: string) {
+            try {
+                const {balance} = await getCurrentWalletApi(address);
+                if (!ignore)
+                    setWalletBalance(balance);
+            } catch (error) {
+                if (!ignore)
+                    console.error("probleme wallet", error);
+            }
+        }
+
+        void loadWalletBalance(walletAddress);
+        return () => { ignore = true; };
+    }, [walletAddress]);
 
     useEffect(() => {
         const interval = window.setInterval(() => setNow(Date.now()), 1000);
@@ -89,7 +114,7 @@ export default function MarketPage() {
 
     return (
         <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-4 pb-[calc(env(safe-area-inset-bottom)+6rem)] md:p-8">
-            <MarketSummary />
+            <MarketSummary walletBalance={walletBalance}/>
             <MarketFilters filters={marketFilters} onFiltersChange={handleFiltersChange} />
             {!token && <p className="text-muted">Sign in to view the market.</p>}
             {token && !currentResult && <p role="status" className="text-muted">Loading the market…</p>}

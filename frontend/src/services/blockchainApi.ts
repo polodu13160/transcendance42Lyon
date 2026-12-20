@@ -2,7 +2,7 @@ import type { LeaderboardEntry } from "@/types/leaderboard"
 
 export async function getLeaderboard(tournamentType : number): Promise<LeaderboardEntry[]> {
     
-    const response = await fetch(`http://localhost:4242/api/leaderboard/alltime/${tournamentType}`)
+    const response = await fetch(`/api/leaderboard/alltime/${tournamentType}`)
 
     if (!response.ok) {
         throw new Error("Error leaderboard API")
@@ -14,7 +14,7 @@ export async function getLeaderboard(tournamentType : number): Promise<Leaderboa
 
 export async function getCurrentLeaderboard(tournamentType : number): Promise<LeaderboardEntry[]> {
     
-    const response = await fetch(`http://localhost:4242/api/leaderboard/current/${tournamentType}`)
+    const response = await fetch(`/api/leaderboard/current/${tournamentType}`)
 
     if (!response.ok) {
         throw new Error("Error leaderboard API")
@@ -22,4 +22,16 @@ export async function getCurrentLeaderboard(tournamentType : number): Promise<Le
 
     const data : LeaderboardEntry[] = await response.json()
     return data
+}
+
+
+export async function getCurrentWalletApi(adress: string) {
+
+    const response = await fetch(`/api/token/balance/` + adress)
+
+    if (!response.ok) {
+        throw new Error("Error leaderboard API")
+    }
+
+    return await response.json()
 }
