@@ -9,7 +9,7 @@ import {
     getCollection,
     getCollectionData,
     getCollectionFranchise,
-    getCollectionGenre, getColorsCount, getDuplicateCount, getTotalData
+    getCollectionGenre, getTotalData
 } from "@/services/collectionApi.ts";
 import type {PackCards} from "@/types/pack.ts";
 import {mapPackCards} from "@/lib/mapPackCards.ts";
