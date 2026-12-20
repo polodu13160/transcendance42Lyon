@@ -48,9 +48,14 @@ def auctionning_card(value_bet: int,
             )
         else:
             # crypto envoyer un retrait et si pas possible error 403
+            if card_get_exch.id_user_auction != None:
+                user_last = db.get(Users, card_get_exch.id_user_auction)
+                if user_last != None:
+                    task.add_task(transfert_crypto, value_bet, user_last, EnumTransfertBackend.GIVE, None, None)
             card_get_exch.auction_bet = value_bet
             card_get_exch.id_user_auction = current_user.id_user
             task.add_task(manager.update_card,Card_user_schema(card=card_get_exch.card, card_user=card_get_exch))
+            
             task.add_task(transfert_crypto, value_bet , current_user, EnumTransfertBackend.TAKE, None, None)
             db.add(card_get_exch)
             db.commit()  
