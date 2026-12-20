@@ -11,6 +11,7 @@ pub struct Config {
 	pub token_contract_address: Address,
 	pub server_port : u16,
 	pub backend_private_key : String,
+	pub tkn_first_blk : u64,
 }
 
 impl Config {
@@ -22,6 +23,7 @@ impl Config {
 		let token_contract_address = env::var("TOKEN_CONTRACT_ADDRESS").context("Env var TOKEN_CONTRACT_ADDRESS not found")?.parse::<Address>().context("Invalid format for TOKEN_CONTRACT_ADDRESS")?;
 		let server_port = env::var("SERVER_PORT").context("Env var SERVER_PORT not found")?.parse::<u16>().context("Invalid format for SERVER_PORT")?;
 		let backend_private_key = env::var("BACKEND_PRIVATE_KEY").context("Env var BACKEND_PRIVATE_KEY not found")?;
+		let tkn_first_blk = env::var("TOKEN_FIRST_BLOCK").context("Env var TOKEN_FIRST_BLOCK not found")?.parse::<u64>().context("Invalid format for TOKEN_FIRST_BLOCK")?;
 		Ok(Self{
 			rpc_ws_url,
 			rpc_http_url,
@@ -29,6 +31,7 @@ impl Config {
 			token_contract_address,
 			server_port,
 			backend_private_key,
+			tkn_first_blk,
 		})
 	}
 }
