@@ -2,9 +2,6 @@ import { NavLink, useLocation } from "react-router";
 import { useState } from "react";
 
 import profilImg from "../../assets/icons/user-round.svg"
-import bookImg from "../../assets/icons/book-open.svg"
-import settingsImg from "../../assets/icons/settings.svg"
-import playImg from "../../assets/icons/swords.svg"
 
 interface MoreButtonProps {
 
@@ -74,22 +71,6 @@ export default function MoreButton(props: MoreButtonProps) {
             {
                     dropDown 
                     ?   <div className="items-start p-2 text-accent text-[14px] bg-surface-raised border-4 border-border gap-2 rounded-xl w-[min(72vw,18rem)] flex flex-col absolute bottom-full right-0 shadow-xl">
-                            <NavLink to="/play" className={getNavLinkClass}>
-                                <img
-                                    className="w-6 h-6 shrink-0"
-                                    src={playImg}
-                                    alt=""
-                                />
-                                <span>Play</span>
-                            </NavLink>
-                            <NavLink to="/browse-all" className={getNavLinkClass}>
-                                <img
-                                    className="w-6 h-6 shrink-0"
-                                    src={bookImg}
-                                    alt=""
-                                />
-                                <span>Browse All</span>
-                            </NavLink>
                             <NavLink to="/profil" className={getNavLinkClass}>
                                 <img
                                     className="w-6 h-6 shrink-0"
@@ -98,14 +79,14 @@ export default function MoreButton(props: MoreButtonProps) {
                                 />
                                 <span>Profil</span>
                             </NavLink>
-                            <NavLink to="/settings" className={getNavLinkClass}>
-                                <img
-                                    className="w-6 h-6 shrink-0"
-                                    src={settingsImg}
-                                    alt=""
-                                />
-                                <span>Settings</span>
-                            </NavLink>
+                            {/*<NavLink to="/settings" className={getNavLinkClass}>*/}
+                            {/*    <img*/}
+                            {/*        className="w-6 h-6 shrink-0"*/}
+                            {/*        src={settingsImg}*/}
+                            {/*        alt=""*/}
+                            {/*    />*/}
+                            {/*    <span>Settings</span>*/}
+                            {/*</NavLink>*/}
 
                             <hr className="w-full border-border" />
                             {props.isAuth ? (

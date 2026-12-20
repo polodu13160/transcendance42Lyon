@@ -8,7 +8,8 @@ import packImg from "../../assets/icons/pack_dark.svg";
 import collectionImg from "../../assets/icons/collection_night.svg";
 import storeImg from "../../assets/icons/store.svg";
 import circleImg from "../../assets/icons/circle_plus.svg"
-import arrowImg from "../../assets/icons/arrow-left-right.svg";
+import bookImg from "../../assets/icons/book-open.svg"
+
 
 interface MobileNavBarProps {
     onOpenLogin: () => void;
@@ -24,12 +25,12 @@ export default function MobileNavBar(props: MobileNavBarProps) {
             <NavSeparator horizontal />
             <nav className="flex w-full gap-2">
                 <div className="flex-1 min-w-0">
+                    <NavButton linkTo="/browse-all" imgSrc={bookImg} pageName="Browse All" />
+                </div>
+                <div className="flex-1 min-w-0">
                     <NavButton linkTo="/collection" imgSrc={collectionImg} pageName="Collection" />
                 </div>
 
-                <div className="flex-1 min-w-0">
-                    <NavButton linkTo="/trade" imgSrc={arrowImg} pageName="Trade" />
-                </div>
 
                 <div className="flex-1 min-w-0">
                     <NavButton linkTo="/" imgSrc={packImg} pageName="Open Pack" />
