@@ -27,7 +27,7 @@ Toggles the `is_favorite` flag (`true`/`false`) for a specific card instance in 
 ) 
 def set_like_or_unlike_card_user(id_getexchange: int ,db: Annotated[Session, Depends(get_db)], current_user: Annotated[Users, Depends(get_current_user)]
 ):
-   card_exchange = db.get(Get_Exchanges, id_getexchange)
+    card_exchange = db.get(Get_Exchanges, id_getexchange)
     if card_exchange is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
