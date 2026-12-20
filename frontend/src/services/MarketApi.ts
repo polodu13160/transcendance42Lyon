@@ -14,6 +14,28 @@ export function connectMarket(token: string, filters: CollectionFiltersParams): 
     return new WebSocket(url);
 }
 
+export async function placeBidApi(token: string, id_getexchange: number, value_bet: number): Promise<void> {
+    const params = new URLSearchParams({
+        id_getexchange: String(id_getexchange),
+        value_bet: String(value_bet),
+    });
+
+    const response = await fetch(`/api/v1/market/auction?${params}`, {
+        method: "PUT",
+        headers: {
+            Authorization: `Bearer ${token}`,
+        },
+    });
+
+    if (!response.ok) {
+        const body = await response.json().catch(() => null);
+        const fallback = response.status >= 500
+            ? "Unable to confirm your bid. Check the current price before trying again."
+            : "Unable to place your bid.";
+        throw new Error(typeof body?.detail === "string" ? body.detail : fallback);
+    }
+}
+
 export async function sellOnMarketApi(token: string, id_exchange: string, sellPrice: string) {
 
     if (!id_exchange || !token || !sellPrice)

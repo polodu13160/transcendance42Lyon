@@ -55,7 +55,7 @@ def auctionning_card(value_bet: int,
             db.add(card_get_exch)
             db.commit()  
             account_value = value_account(current_user)      
-    return {account_value - value_bet}  
+    return account_value - value_bet
 
 
 

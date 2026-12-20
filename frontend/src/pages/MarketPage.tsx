@@ -1,7 +1,9 @@
 import MarketSummary from "./MarketPageComponents/MarketSummary"
 import MarketFilters from "./MarketPageComponents/MarketFilters"
 import MarketGrid from "./MarketPageComponents/MarketGrid"
+import AuctionTimer from "./MarketPageComponents/AuctionTimer"
 import Pagination from "@/components/ui/Pagination"
+import MarketBidButton from "@/components/ui/MarketBidButton.tsx"
 import CardModal from "@/features/cards/CardModal.tsx"
 import {mapPackCards} from "@/lib/mapPackCards.ts"
 import {connectMarket} from "@/services/MarketApi.ts"
@@ -30,12 +32,19 @@ export default function MarketPage() {
     });
     const [marketResult, setMarketResult] = useState<MarketResult | null>(null);
     const [selectedId, setSelectedId] = useState<number | null>(null);
+    const [now, setNow] = useState(() => Date.now());
 
     const currentResult = marketResult?.filters === marketFilters ? marketResult : null;
     const cardPage = currentResult?.cards ?? [];
     const selectedEntry = selectedId === null
         ? undefined
         : cardPage.find((entry) => entry.card_user.id_getexchanges === selectedId);
+    const selectedDeadline = Date.parse(selectedEntry?.card_user.time_limit_auction ?? "");
+
+    useEffect(() => {
+        const interval = window.setInterval(() => setNow(Date.now()), 1000);
+        return () => window.clearInterval(interval);
+    }, []);
 
     useEffect(() => {
         if (!token) return;
@@ -45,7 +54,8 @@ export default function MarketPage() {
         socket.onmessage = (event: MessageEvent<string>) => {
             try {
                 const cards: PackCards[] = JSON.parse(event.data);
-                if (!Array.isArray(cards)) throw new Error("Invalid market response");
+                if (!Array.isArray(cards))
+                    throw new Error("Invalid market response");
                 setMarketResult({filters: marketFilters, cards});
             } catch {
                 setMarketResult({filters: marketFilters, cards: [], error: "Unable to read the market list."});
@@ -87,7 +97,7 @@ export default function MarketPage() {
             {currentResult && !currentResult.error && cardPage.length === 0 && (
                 <p className="text-muted">No auctions found.</p>
             )}
-            <MarketGrid cardPage={cardPage} onSelect={setSelectedId} />
+            <MarketGrid cardPage={cardPage} now={now} onSelect={setSelectedId} />
             {selectedEntry && (
                 <CardModal
                     card={mapPackCards(selectedEntry)}
@@ -98,10 +108,23 @@ export default function MarketPage() {
                         franchise: selectedEntry.card.name_franchise,
                         companies: selectedEntry.card.company_game ?? [],
                     }}
-                    actions={selectedEntry.card_user.auction_bet !== null && (
-                        <p className="font-bold text-foreground">
-                            Current price · {selectedEntry.card_user.auction_bet} GC
-                        </p>
+                    actions={selectedEntry.card_user.auction_bet !== null && selectedId !== null && token && (
+                        <div className="flex w-full flex-wrap items-start justify-between gap-3">
+                            <p className="py-2 font-bold text-foreground">
+                                Current price · {selectedEntry.card_user.auction_bet} GC
+                            </p>
+                            <div className="flex flex-wrap items-baseline gap-3">
+                                <AuctionTimer deadline={selectedDeadline} now={now} />
+                                <MarketBidButton
+                                    key={selectedId}
+                                    id_getexchange={selectedId}
+                                    currentPrice={selectedEntry.card_user.auction_bet}
+                                    deadline={selectedDeadline}
+                                    isExpired={now >= selectedDeadline}
+                                    token={token}
+                                />
+                            </div>
+                        </div>
                     )}
                 />
             )}
