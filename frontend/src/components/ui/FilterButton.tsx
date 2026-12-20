@@ -10,7 +10,7 @@ interface FilterButtonProps {
 
 export default function FilterButton({children, active, onClick, disabled}: FilterButtonProps) {
 
-    const baseClass = "inline-flex items-center justify-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium select-none transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-40 disabled:cursor-not-allowed"
+    const baseClass = "inline-flex items-center justify-center gap-2 rounded-lg border px-3 py-2 text-[13px] md:text-sm font-medium select-none transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-40 disabled:cursor-not-allowed"
 
     const activeClass = "bg-accent border-panel text-background hover:bg-accent-soft";
 

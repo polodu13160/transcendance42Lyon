@@ -51,6 +51,7 @@ export default function CollectionFilters(props: FiltersProps) {
                 />
                 <FilterSelect
                     label="Franchises"
+                    className="w-36 max-w-full sm:w-44"
                     option={[
                         { value: "", label: "All franchises" },
                         ...props.franchise.map((data) => ({
@@ -67,6 +68,7 @@ export default function CollectionFilters(props: FiltersProps) {
                 />
                 <FilterSelect
                     label="Genres"
+                    className="w-36 max-w-full sm:w-44"
                     option={[
                         { value: "", label: "All Genres" },
                         ...props.genres.map((data) => ({
