@@ -345,24 +345,106 @@ pub async fn leaderboard_ws_handler(ws: WebSocketUpgrade, State(scores): State<S
 }
 
 pub async fn wallet_ws_handler(ws: WebSocketUpgrade, State(state): State<SharedScores>, Path(player): Path<Address>) -> impl IntoResponse {
-
+	ws.on_upgrade(move |socket| handle_wallet_socket(socket, state, player))
 }
 
 pub async fn handle_wallet_socket(mut socket: WebSocket, state: SharedScores, player: Address) {
-
+	let mut receiver = state.transmitter.subscribe();
+	match get_token_balance(&state.config, player).await {
+		Ok(balance) => {
+			let tmp_balance = format_ether(balance);
+			let real_balance = tmp_balance.trim_end_matches('0').trim_end_matches('.');
+			let msg_tmp = serde_json::json!({"player": format!("{:#x}", player), "balance": real_balance.to_string() }).to_string();
+			let msg = Message::Text((msg_tmp).into());
+			if socket.send(msg).await.is_err() {
+				return;
+			}
+		}
+		Err(e) => {
+			let msg_tmp = serde_json::json!({"error": e.to_string() }).to_string();
+			let msg = Message::Text((msg_tmp).into());
+			if socket.send(msg).await.is_err() {
+				return;
+			}
+		}
+	}
+	loop {
+		tokio::select! {
+			res = receiver.recv() => {
+				match res {
+					Ok(BlockchainEvent::WalletTransactions{from, to}) => {
+						if from == player || to == player {
+							match get_token_balance(&state.config, player).await {
+								Ok(balance) => {
+									let tmp_balance = format_ether(balance);
+									let real_balance = tmp_balance.trim_end_matches('0').trim_end_matches('.');
+									let msg_tmp = serde_json::json!({"player": format!("{:#x}", player), "balance": real_balance.to_string() }).to_string();
+									let msg = Message::Text((msg_tmp).into());
+									if socket.send(msg).await.is_err() {
+										break;
+									}
+								}
+								Err(e) => {
+									let msg_tmp = serde_json::json!({"error": e.to_string() }).to_string();
+									let msg = Message::Text((msg_tmp).into());
+									if socket.send(msg).await.is_err() {
+										break;
+									}
+								}
+							}
+						}
+					}
+					Ok(BlockchainEvent::ScoreRecorded(_)) => {}
+					Err(tokio::sync::broadcast::error::RecvError::Lagged(_)) => {
+						match get_token_balance(&state.config, player).await {
+							Ok(balance) => {
+								let tmp_balance = format_ether(balance);
+								let real_balance = tmp_balance.trim_end_matches('0').trim_end_matches('.');
+								let msg_tmp = serde_json::json!({"player": format!("{:#x}", player), "balance": real_balance.to_string() }).to_string();
+								let msg = Message::Text((msg_tmp).into());
+								if socket.send(msg).await.is_err() {
+									break;
+								}
+							}
+							Err(e) => {
+								let msg_tmp = serde_json::json!({"error": e.to_string() }).to_string();
+								let msg = Message::Text((msg_tmp).into());
+								if socket.send(msg).await.is_err() {
+									break;
+								}
+							}
+						}
+					}
+					Err(tokio::sync::broadcast::error::RecvError::Closed) => {
+							break;
+					}
+				}
+			}
+			msg = socket.recv() => {
+				match msg {
+					None | Some(Err(_)) | Some(Ok(Message::Close(_))) => {
+						break;
+					}
+					Some(Ok(_)) => {}
+				}
+			}
+		}
+	}
 }
 
 pub async fn handle_leaderboard_socket(mut socket: WebSocket, scores: SharedScores) {
 	let mut receiver = scores.transmitter.subscribe();
 	while let Ok(event) = receiver.recv().await {
-		if let Ok(event_str) = serde_json::to_string(&event) {
-			let msg = Message::Text((event_str).into());
-			if socket.send(msg).await.is_err() {
-				break;
+		if let BlockchainEvent::ScoreRecorded(_) = &event {
+			if let Ok(event_str) = serde_json::to_string(&event) {
+				let msg = Message::Text((event_str).into());
+				if socket.send(msg).await.is_err() {
+					break;
+				}
 			}
 		}
 	}
-	eprintln!("Failed to connect receiver to transmitter in Event's WebSocket");
+	// eprintln!("Failed to connect receiver to transmitter in Event's WebSocket");
 }
 
 pub async fn start_server(config: &Config, scores: SharedScores) -> anyhow::Result<()> {
