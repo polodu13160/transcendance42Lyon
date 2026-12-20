@@ -15,7 +15,7 @@ dev: check-setup
 run-server: check-setup
 	$(COMPOSE_SERV) --profile server up -d
 
-run-server-all-update
+run-server-all-update:
 	$(COMPOSE_SERV) --profile server up -d --build
 
 update-container-server-and-cut-all:
