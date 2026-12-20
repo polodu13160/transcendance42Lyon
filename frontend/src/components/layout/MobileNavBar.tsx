@@ -13,6 +13,9 @@ import arrowImg from "../../assets/icons/arrow-left-right.svg";
 interface MobileNavBarProps {
     onOpenLogin: () => void;
     onOpenSignup: () => void;
+    isAuth: boolean;
+    onLogout: () => void;
+    isLoggingOut: boolean;
 }
 
 export default function MobileNavBar(props: MobileNavBarProps) {
@@ -40,8 +43,7 @@ export default function MobileNavBar(props: MobileNavBarProps) {
                     <MoreButton
                         imgSrc={circleImg}
                         pageName="More"
-                        onOpenLogin={props.onOpenLogin}
-                        onOpenSignup={props.onOpenSignup}
+                        {...props}
                     />
                 </div>
             </nav>
