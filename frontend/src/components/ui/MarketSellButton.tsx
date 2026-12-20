@@ -22,7 +22,7 @@ export default function MarketSellButton({id_getexchange, token, onListed}: Mark
             if (priceToNb < 1 || priceToNb > 1000000) {
                 return;
             }
-            const response = await sellOnMarketApi(token, id_getexchange, price);
+            await sellOnMarketApi(token, id_getexchange, price);
             onListed()
         } catch {
             console.error()
