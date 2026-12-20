@@ -75,8 +75,7 @@ async fn rank_handler(State(state): State<SharedScores>, Path(player): Path<Addr
 		if let Ok(sell_lb) = create_current_leaderboard(&state, 2).await {
 			let sell_rank = get_player_rank(sell_lb, player);
 			if let Ok(buy_lb_oot) = create_all_time_leaderboard(&state, 1).await {
-				let buy_rank_oot = get_player_rank(buy_lb_oot, player);
-				if let Ok(sell_lb_oot) = create_all_time_leaderboard(&state, 2).await {
+
 					let sell_rank_oot = get_player_rank(sell_lb_oot, player);
 					let rank_struct = AllRanks {
 						buy_rank,
