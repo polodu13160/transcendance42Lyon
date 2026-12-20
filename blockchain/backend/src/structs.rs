@@ -12,6 +12,7 @@ pub struct TournamentScore {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum BlockchainEvent {
 	ScoreRecorded(TournamentScore),
+	WalletTransactions{from: Address, to: Address},
 }
 
 #[derive(Deserialize)]
