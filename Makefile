@@ -15,6 +15,9 @@ dev: check-setup
 run-server: check-setup
 	$(COMPOSE_SERV) --profile server up -d
 
+run-server-all-update
+	$(COMPOSE_SERV) --profile server up -d --build
+
 update-container-server-and-cut-all:
 	@if [ -z "$(c)" ]; then echo "Usage: make update-container-server-and-cut-all c=<service>"; exit 1; fi
 	$(COMPOSE_SERV) --profile server stop
