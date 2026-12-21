@@ -4,4 +4,5 @@ export interface LeaderboardEntry {
     player: string,
     card_count: number,
     timestamp: number
+    name?: string | null
 }

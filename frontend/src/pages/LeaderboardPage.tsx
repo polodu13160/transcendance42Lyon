@@ -2,6 +2,7 @@ import { getLeaderboard, getCurrentLeaderboard } from "@/services/blockchainApi"
 import LeaderboardPanel from "./LeaderboardPageComponents/LeaderboardPanel"
 import type {LeaderboardEntry} from "@/types/leaderboard"
 import { useEffect, useState } from "react"
+import {getLeaderboardNameList} from "@/services/leaderboardApi.ts";
 
 type LeaderboardPeriod = "current" | "allTime"
 
@@ -13,7 +14,9 @@ export default function LeaderboardPage() {
     
 
 
-    const currentPlayerAddress = "0x60e541ff5230f7756c660faaa361681ccdf2658e"
+    const currentPlayerAddress = localStorage.getItem("address_wallet")
+
+
 
 
     useEffect(() => {
@@ -23,8 +26,23 @@ export default function LeaderboardPage() {
             const leaderFunction = period === "current" ? getCurrentLeaderboard : getLeaderboard
             const buyersData = await leaderFunction(1);
             const sellersData = await leaderFunction(2);
-            setBuyersLeaderboard(buyersData)
-            setSellersLeaderboard(sellersData)
+
+            const token = localStorage.getItem("access_token");
+
+            async function withNames(entries: LeaderboardEntry[]) {
+                if (!token || entries.length === 0)
+                    return entries;
+
+                const names = await getLeaderboardNameList(token, entries.map((entry) => entry.player));
+                console.log("Leaderboard nicknames", names, { requested: entries.length, received: names.length });
+                if (names.length !== entries.length)
+                    return entries;
+
+                return entries.map((entry, index) => ({ ...entry, name: names[index] }));
+            }
+
+            setBuyersLeaderboard(await withNames(buyersData));
+            setSellersLeaderboard(await withNames(sellersData));
         }
 
         loadLeaderboard()
