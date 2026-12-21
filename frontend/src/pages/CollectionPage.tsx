@@ -9,7 +9,7 @@ import {
     getCollection,
     getCollectionData,
     getCollectionFranchise,
-    getCollectionGenre, getTotalData
+    getCollectionGenre, getColorsCount, getDuplicateCount, getTotalData
 } from "@/services/collectionApi.ts";
 import type {PackCards} from "@/types/pack.ts";
 import {mapPackCards} from "@/lib/mapPackCards.ts";
@@ -24,6 +24,8 @@ export default function CollectionPage() {
     const [actualPage, setActualPage] = useState(1);
     const [numberMeCards, setNumberMeCards] = useState<number>(0);
     const [numberTotalCards, setNumberTotalCards] = useState<number>(0);
+    const [shinyCards, setShinyCards] = useState<number>(0);
+    const [numberDuplicatesCards, setNumberDuplicatesCards] = useState<number>(0);
     const [collectionFranchise, setCollectionFranchise] = useState<string[]>([]);
     const [collectionGenres, setCollectionGenres] = useState<string[]>([]);
     const [collectionEntry, setCollectionEntry] = useState<CollectionEntry[]>([]);
@@ -88,11 +90,13 @@ export default function CollectionPage() {
             try {
                 const nbCards: number = await getCollectionData(token)
                 const nbTotalCards: number = await getTotalData(token)
-                // const nbDuplicates: number = await getDuplicateCount(token)
-                // const nbShiny: number = await getColorsCount(token)
+                const nbDuplicates: number = await getDuplicateCount(token)
+                const nbShiny: number = await getColorsCount(token)
                 if (ignore) return;
                 setNumberTotalCards(nbTotalCards)
                 setNumberMeCards(nbCards)
+                setNumberDuplicatesCards(nbDuplicates)
+                setShinyCards(nbShiny)
             } catch {
                 console.log("Error loading card counts")
             }
@@ -152,7 +156,7 @@ export default function CollectionPage() {
 
     return (
         <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-4 pb-[calc(env(safe-area-inset-bottom)+6rem)] md:p-8">
-            <CollectionSummary numberMeCards={numberMeCards} numberTotalCard={numberTotalCards} />
+            <CollectionSummary numberMeCards={numberMeCards} numberTotalCard={numberTotalCards} numberDuplicatesCard={numberDuplicatesCards} numberShinyCard={shinyCards} />
             <CollectionFilters
                 filters={collectionFilters}
                 onFiltersChange={setCollectionFilters}
