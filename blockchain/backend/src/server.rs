@@ -2,7 +2,7 @@ use crate::config::Config;
 use crate::structs::{TournamentScore, BlockchainEvent, RecordScoreRequest, MintRequest, BurnRequest, TransferRequest, RankedScore, RefillRequest, AllRanks};
 use crate::leaderboard::{send_record_score, get_initial_scores};
 use crate::token::{get_token_balance, send_mint, check_burn_transaction, send_transfer, get_token_transactions};
-use crate::wallet::{generate_wallet, check_and_refill_avax};
+use crate::wallet::{generate_wallet, check_and_refill_avax, send_wallet_status};
 use alloy::primitives::{Address, utils::format_ether, utils::parse_ether};
 use alloy::signers::local::PrivateKeySigner;
 use anyhow::Context;
@@ -350,26 +350,8 @@ pub async fn wallet_ws_handler(ws: WebSocketUpgrade, State(state): State<SharedS
 	ws.on_upgrade(move |socket| handle_wallet_socket(socket, state, player))
 }
 
-pub async fn handle_wallet_socket(mut socket: WebSocket, state: SharedScores, player: Address) {
+pub async fn wallet_ws_handler_loop(mut socket: WebSocket, state: &Config, player: Address) {
 	let mut receiver = state.transmitter.subscribe();
-	match get_token_balance(&state.config, player).await {
-		Ok(balance) => {
-			let tmp_balance = format_ether(balance);
-			let real_balance = tmp_balance.trim_end_matches('0').trim_end_matches('.');
-			let msg_tmp = serde_json::json!({"player": format!("{:#x}", player), "balance": real_balance.to_string() }).to_string();
-			let msg = Message::Text((msg_tmp).into());
-			if socket.send(msg).await.is_err() {
-				return;
-			}
-		}
-		Err(e) => {
-			let msg_tmp = serde_json::json!({"error": e.to_string() }).to_string();
-			let msg = Message::Text((msg_tmp).into());
-			if socket.send(msg).await.is_err() {
-				return;
-			}
-		}
-	}
 	loop {
 		tokio::select! {
 			res = receiver.recv() => {
@@ -432,6 +414,34 @@ pub async fn handle_wallet_socket(mut socket: WebSocket, state: SharedScores, pl
 			}
 		}
 	}
+}
+
+pub async fn handle_wallet_socket(mut socket: WebSocket, state: SharedScores, player: Address) {
+	let mut write_guard = state.connected_wallets.write().await;
+	let count = write_guard.entry(player).and_modify(|c| *c += 1).or_insert(1);
+	drop(write_guard);
+	if count == 1 {
+		send_wallet_status(state, player, true).await;
+	}
+	match get_token_balance(&state.config, player).await {
+		Ok(balance) => {
+			let tmp_balance = format_ether(balance);
+			let real_balance = tmp_balance.trim_end_matches('0').trim_end_matches('.');
+			let msg_tmp = serde_json::json!({"player": format!("{:#x}", player), "balance": real_balance.to_string() }).to_string();
+			let msg = Message::Text((msg_tmp).into());
+			if socket.send(msg).await.is_err() {
+				return;
+			}
+		}
+		Err(e) => {
+			let msg_tmp = serde_json::json!({"error": e.to_string() }).to_string();
+			let msg = Message::Text((msg_tmp).into());
+			if socket.send(msg).await.is_err() {
+				return;
+			}
+		}
+	}
+	wallet_ws_handler_loop(socket, &state, player).await;
 }
 
 pub async fn handle_leaderboard_socket(mut socket: WebSocket, scores: SharedScores) {
