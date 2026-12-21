@@ -42,7 +42,9 @@ def wallet_to_nickname(wallets: list[str], current_user: Annotated[Users, Depend
     #api crypto
     list_username: list[str] = []
     for wallet in wallets: 
-        wallet_user = db.get(Users ,Users.address_wallet)
+        wallet_user = db.scalar(
+            select(Users).where(Users.address_wallet == wallet)
+        )
         if wallet_user is not None:
             list_username.append(wallet_user.nick_name)
     return list_username
