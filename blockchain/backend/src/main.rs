@@ -6,6 +6,7 @@ mod leaderboard;
 mod token;
 mod wallet;
 use crate::listener::listener;
+use alloy::primitives::Address;
 use config::Config;
 use std::sync::Arc;
 use std::collections::HashSet;
@@ -29,7 +30,7 @@ async fn main() -> anyhow::Result<()> {
 	let listener_config = config.clone();
 	let listener_transmit = transmitter.clone();
 	let listener_scores  = scores.clone();
-	let http_client = reqwest::Client::builder()::.timeout(Duration::from_secs(3)).build()?;
+	let http_client = reqwest::Client::builder().timeout(Duration::from_secs(3)).build()?;
 	tokio::spawn(async move {
 		if let Err(e) = listener(listener_config, listener_transmit, listener_scores).await {
 			eprintln!("Error on listener: {e}");
