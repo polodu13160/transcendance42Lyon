@@ -62,3 +62,25 @@ pub struct AllRanks {
 	pub buy_rank_oot: usize,
 	pub sell_rank_oot: usize,
 }
+
+#[derive(Serialize)]
+pub struct TokenTransaction {
+	pub tx_hash: B256,
+	pub tx_type: u64,
+	pub amount: String,
+	pub timestamp: u64,
+}
+
+#[derive(Deserialize)]
+pub struct RoutescanResponse{
+	pub result: Vec<DataTransaction>,
+}
+
+#[derive(Deserialize)]
+pub struct DataTransaction {
+	pub hash: B256,
+	pub from: Address,
+	pub value: String,
+	#[serde(rename = "timeStamp")]
+	pub timestamp: String,
+}

@@ -5,7 +5,7 @@ export interface User {
     first_name: string,
     nick_name: string,
     date_created: string,
-    id_wallet: number | null,
+    address_wallet: string | null,
     date_free_pack: string,
     user_email: string,
 }

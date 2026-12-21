@@ -1,11 +1,14 @@
 use crate::config::Config;
+use crate::structs::{TokenTransaction, RoutescanResponse};
 use crate::wallet::refill_avax;
 use anyhow::{Context, Result};
 use alloy::primitives::{Address, B256, U256};
+use alloy::primitives::utils::format_ether;
 use alloy::signers::local::PrivateKeySigner;
 use alloy::network::EthereumWallet;
 use alloy::providers::{ProviderBuilder, Provider};
 use alloy::sol;
+use chrono::Utc;
 
 sol! {
 	#[sol(rpc)]
@@ -74,7 +77,7 @@ pub async fn check_burn_transaction(config: &Config, tx_hash: B256,player: Addre
 	}
 }
 
-pub async fn get_token_balance(config: &Config, player: Address) ->Result<U256> {
+pub async fn get_token_balance(config: &Config, player: Address) -> Result<U256> {
 	let rpc_url = config.rpc_http_url.parse().context("Wrong http url format")?;
 	let provider = ProviderBuilder::new().connect_http(rpc_url);
 	let contract = MyTokenContract::new(config.token_contract_address, provider);
@@ -91,4 +94,41 @@ pub async fn send_mint(config: &Config, player: Address, amount: U256) -> Result
 	let pending_tx = contract.mint(player, amount).send().await.context("Failed to send mint transaction")?;
 	let receipt = pending_tx.get_receipt().await.context("Failed to get mint transaction receipt")?;
 	Ok(receipt.transaction_hash)
+}
+
+pub async fn get_token_transactions(config: &Config, player: Address, nb_days: u64) -> Result<Vec<TokenTransaction>> {
+	let current_time = Utc::now().timestamp().max(0) as u64;
+	let time_limit = current_time.saturating_sub(nb_days.saturating_mul(86400));
+	let routescan_url = format!("https://api.routescan.io/v2/network/testnet/evm/43113/etherscan/api?module=account&action=tokentx&contractaddress={:#x}&address={:#x}&sort=desc", config.token_contract_address, player);
+	let response = reqwest::get(&routescan_url).await.context("Failed to call Routescan")?.error_for_status()?;
+	let data = response.json::<RoutescanResponse>().await.context("Failed to parse Routescan repsonse")?;
+	let mut tkn_vec: Vec<TokenTransaction> = Vec::new();
+	for tx in data.result {
+		let timestamp = tx.timestamp.parse::<u64>().context("Invalid timestamp")?;
+		if timestamp < time_limit {
+			break;
+		}
+		let amount = tx.value.parse::<U256>().context("Invalid value")?;
+		let tmp_amount = format_ether(amount);
+		let mut real_amount = tmp_amount.trim_end_matches('0').trim_end_matches('.');
+		if real_amount.is_empty() {
+			real_amount = "0";
+		}
+		let tx_type = {
+			if tx.from == player {
+				1
+			}
+			else {
+				2
+			}
+		};
+		let transaction = TokenTransaction {
+			tx_hash: tx.hash,
+			tx_type: tx_type,
+			amount: real_amount.to_string(),
+			timestamp: timestamp,
+		};
+		tkn_vec.push(transaction);
+	}
+	Ok(tkn_vec)
 }

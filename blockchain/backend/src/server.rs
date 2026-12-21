@@ -1,7 +1,7 @@
 use crate::config::Config;
 use crate::structs::{TournamentScore, BlockchainEvent, RecordScoreRequest, MintRequest, BurnRequest, TransferRequest, RankedScore, RefillRequest, AllRanks};
 use crate::leaderboard::{send_record_score, get_initial_scores};
-use crate::token::{get_token_balance, send_mint, check_burn_transaction, send_transfer};
+use crate::token::{get_token_balance, send_mint, check_burn_transaction, send_transfer, get_token_transactions};
 use crate::wallet::{generate_wallet, check_and_refill_avax};
 use alloy::primitives::{Address, utils::format_ether, utils::parse_ether};
 use alloy::signers::local::PrivateKeySigner;
@@ -58,6 +58,17 @@ fn get_player_rank(leaderboard: Vec<RankedScore>, player: Address) -> usize {
 		}
 	}
 	0
+}
+
+async fn get_transactions_handler(State(state): State<SharedScores>, Path(data): Path<(Address, u64)>) -> impl IntoResponse {
+	match get_token_transactions(&state.config, data.0, data.1).await {
+		Ok(transac_vec) => {
+			(StatusCode::OK, Json(serde_json::json!(transac_vec)))
+		}
+		Err(e) => {
+			(StatusCode::INTERNAL_SERVER_ERROR, Json(serde_json::json!({"error": e.to_string() })))
+		}
+	}
 }
 
 async fn rank_handler(State(state): State<SharedScores>, Path(player): Path<Address>) -> impl IntoResponse {
@@ -360,6 +371,7 @@ pub async fn start_server(config: &Config, scores: SharedScores) -> anyhow::Resu
 	.route("/api/token/transfer", post(transfer_handler))
 	.route("/api/token/createwallet", post(new_wallet_handler))
 	.route("/api/token/avaxcheck", post(refill_handler))
+	.route("/api/token/transactions/{player}/{nb_days}", get(get_transactions_handler))
 	.route("/api/blockchain/backend/ping", get(ping_handler))
 	.layer(CorsLayer::permissive())
 	.with_state(scores);

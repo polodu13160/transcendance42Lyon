@@ -17,6 +17,17 @@
   min-height: 0;
 }
 
+@media (max-width: 767px) {
+  .booster-preview-stage {
+    min-height: 0;
+  }
+
+  .booster-preview {
+    width: auto;
+    max-height: max(0px, calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 13rem));
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .booster-shake {
     animation: none;

@@ -61,3 +61,16 @@ export async function verifyAuth(token: string): Promise<UserAuth> {
 
     return data
 }
+
+export async function logout(token: string): Promise<void> {
+    const response = await fetch("/api/v1/auth/logout", {
+        method: "DELETE",
+        headers: {
+            Authorization: `Bearer ${token}`,
+        },
+    });
+
+    if (!response.ok && response.status !== 401) {
+        throw new Error("Unable to log out. Please try again.");
+    }
+}

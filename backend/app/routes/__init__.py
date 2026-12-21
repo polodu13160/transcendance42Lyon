@@ -13,6 +13,7 @@ import app.routes.collections.completed_franchises
 import app.routes.collections.filter_all
 import app.routes.collections.filter_me
 import app.routes.collections.sell_card
+import app.routes.collections.favorites
 
 from app.routes.packs.packs import routerPacks
 import app.routes.packs.buy_pack
@@ -27,3 +28,11 @@ import app.routes.market.market_list
 # from app.routes.gdpr.data_requests import routerGDPR
 
 from app.routes.oauth2.oauth2 import routerOAuth
+
+from app.routes.profile.profile import routerProfile
+import app.routes.profile.connected
+
+from app.routes.wallet.wallet_to_name import routerWallet, wallet_to_nickname
+
+
+

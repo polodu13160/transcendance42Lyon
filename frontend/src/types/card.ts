@@ -22,6 +22,12 @@ export type CollectionCard = GameCardProps & {
 
 export interface CollectionEntry {
     card: CollectionCard;
+    valueExchange: number;
+    detail: {
+        genres: string[];
+        franchise: string | null;
+        companies: string[];
+    };
     quantity: number;
     isFavorite: boolean;
     id: number;
