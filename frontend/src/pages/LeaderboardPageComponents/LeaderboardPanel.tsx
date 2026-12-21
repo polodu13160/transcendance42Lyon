@@ -5,7 +5,7 @@ import type { LeaderboardEntry } from "@/types/leaderboard";
 interface LeaderboardPanelProps {
     title: string
     entries: LeaderboardEntry[]
-    currentPlayerAddress: string
+    currentPlayerAddress: string | null
 }
 
 export default function LeaderboardPanel(props: LeaderboardPanelProps) {

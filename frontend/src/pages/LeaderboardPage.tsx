@@ -13,7 +13,7 @@ export default function LeaderboardPage() {
     
 
 
-    const currentPlayerAddress = "0x60e541ff5230f7756c660faaa361681ccdf2658e"
+    const currentPlayerAddress = localStorage.getItem("address_wallet")
 
 
     useEffect(() => {
