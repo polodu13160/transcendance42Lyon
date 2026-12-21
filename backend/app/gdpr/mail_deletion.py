@@ -3,6 +3,7 @@ from app.set_mail.set_mail import mail_conf
 from fastapi_mail import FastMail, MessageSchema
 import os
 from app.gdpr.gen_pdf import generate_del_pdf
+from anyio import from_thread
 
 async def mail_deletion(user: Users):
 
@@ -40,7 +41,7 @@ async def mail_deletion(user: Users):
             attachments=[pdf_del_path]
         )
         fm = FastMail(mail_conf)
-        await fm.send_message(message)
+        from_thread.run(fm.send_message(message))
     finally:
         for path in [pdf_del_path]:
             if os.path.exists(path):
