@@ -23,6 +23,7 @@ import LoginForm from "../features/auth/LoginForm";
 import RegisterForm from "../features/auth/RegisterForm";
 
 import { logout, verifyAuth } from "@/services/authApi";
+import {connectWallet} from "@/services/blockchainApi.ts";
 
 // Types
 type ModalType = "login" | "signup" | null;
@@ -42,6 +43,35 @@ export default function App() {
     const [isCheckingAuth, setIsCheckingAuth] = useState(true);
     const [isLoggingOut, setIsLoggingOut] = useState(false);
     const [logoutError, setLogoutError] = useState<string | null>(null);
+    const walletAddress = currentUser?.address_wallet;
+    const [walletBalance, setWalletBalance] = useState<string | null>(null);
+
+
+    useEffect(() => {
+        if (!walletAddress)
+            return;
+
+        const socket = connectWallet(walletAddress);
+
+        socket.onmessage = (event) => {
+            try {
+                const data = JSON.parse(event.data);
+
+                if ("error" in data) {
+                    console.error("Wallet:", data.error);
+                } else if (typeof data.balance === "string") {
+                    setWalletBalance(data.balance);
+                }
+            } catch (error) {
+                console.error("Invalid wallet message", error);
+            }
+        };
+
+        return () => {
+            socket.onmessage = null;
+            socket.close();
+        };
+    }, [walletAddress]);
 
     function closeModal(): void {
         setActiveModal(null);
@@ -68,6 +98,7 @@ export default function App() {
             localStorage.removeItem("access_token");
             localStorage.removeItem("address_wallet");
             setCurrentUser(null);
+            setWalletBalance(null);
             closeModal();
         } catch {
             setLogoutError("Unable to log out. Please try again.");
@@ -108,11 +139,13 @@ export default function App() {
                 <div className="app-particles" aria-hidden="true" />
                 <div className="relative z-10 flex min-h-dvh">
                     <NavBar
+                        userName={currentUser?.nick_name}
                         onOpenLogin={() => setActiveModal("login")}
                         onOpenSignup={() => setActiveModal("signup")}
                         isAuth={currentUser !== null}
                         onLogout={handleLogout}
                         isLoggingOut={isLoggingOut}
+                        walletBalance={walletBalance}
                     />
 
                     {activeModal !== null && (
@@ -134,7 +167,7 @@ export default function App() {
                         <Routes key={currentUser?.id_user ?? "guest"}>
                             <Route path="/" element={<HomePage currentUser={currentUser} isCheckingAuth={isCheckingAuth} />} />
                             <Route path="/collection" element={<CollectionPage />} />
-                            <Route path="/market" element={<MarketPage />} />
+                            <Route path="/market" element={<MarketPage walletBalance={walletBalance} />} />
                             <Route path="/browse-all" element={<BrowsePage />} />
                             <Route path="/profil" element={<ProfilPage />} />
                             <Route path="/settings" element={<SettingsPage />} />

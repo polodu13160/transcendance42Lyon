@@ -10,7 +10,6 @@ import {connectMarket} from "@/services/MarketApi.ts"
 import type {CollectionFiltersParams} from "@/types/collection.ts"
 import type {PackCards} from "@/types/pack.ts"
 import {useEffect, useState} from "react"
-import {getCurrentWalletApi} from "@/services/blockchainApi.ts";
 
 interface MarketResult {
     filters: CollectionFiltersParams;
@@ -18,7 +17,7 @@ interface MarketResult {
     error?: string;
 }
 
-export default function MarketPage() {
+export default function MarketPage({walletBalance}: {walletBalance: string | null}) {
     const token = localStorage.getItem("access_token");
     const [marketFilters, setMarketFilters] = useState<CollectionFiltersParams>({
         colors: undefined,
@@ -35,36 +34,12 @@ export default function MarketPage() {
     const [selectedId, setSelectedId] = useState<number | null>(null);
     const [now, setNow] = useState(() => Date.now());
 
-    const walletAddress = localStorage.getItem("address_wallet");
-    const [walletBalance, setWalletBalance] = useState<string | null>(null);
-
     const currentResult = marketResult?.filters === marketFilters ? marketResult : null;
     const cardPage = currentResult?.cards ?? [];
     const selectedEntry = selectedId === null
         ? undefined
         : cardPage.find((entry) => entry.card_user.id_getexchanges === selectedId);
     const selectedDeadline = Date.parse(selectedEntry?.card_user.time_limit_auction ?? "");
-
-    useEffect(() => {
-        if (!walletAddress)
-            return;
-
-        let ignore = false;
-
-        async function loadWalletBalance(address: string) {
-            try {
-                const {balance} = await getCurrentWalletApi(address);
-                if (!ignore)
-                    setWalletBalance(balance);
-            } catch (error) {
-                if (!ignore)
-                    console.error("probleme wallet", error);
-            }
-        }
-
-        void loadWalletBalance(walletAddress);
-        return () => { ignore = true; };
-    }, [walletAddress]);
 
     useEffect(() => {
         const interval = window.setInterval(() => setNow(Date.now()), 1000);

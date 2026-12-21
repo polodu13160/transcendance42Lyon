@@ -34,7 +34,7 @@ export default function CardShiny({ name, image, rarity, isGame, atk, def_ }: Ga
                                 {theme.rarityName}
                             </span>
                             <GiPolarStar aria-hidden="true" className="text-cyan-100 drop-shadow-[0_0_4px_#67e8f9]" />
-                            Shiny
+                            Alternative
                         </div>
                         <div>
                             <h2 className="line-clamp-3 bg-linear-to-br from-white via-cyan-100 to-fuchsia-200 bg-clip-text text-[5.8cqw] leading-[1.06] font-extrabold tracking-tight text-balance wrap-anywhere text-transparent">{name}</h2>
