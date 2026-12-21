@@ -40,7 +40,7 @@ pub async fn check_and_refill_avax(config: &Config, player: Address) -> Result<O
 }
 
 pub async fn send_wallet_status(state: &SharedScores, player: Address, is_connected: bool) {
-	let backend_url = format!("{}/api/v1/profile", state.config.python_backend_url);
+	let backend_url = format!("{}/api/v1/profile/connected", state.config.python_backend_url);
 	let player_addr = format!("{:#x}", player);
 	match state.http_client.get(&backend_url).query(&[("wallet", player_addr.as_str()), ("is_connected", &is_connected.to_string())]).header("Shared-Backend-Key", &state.config.backend_shared_key).send().await {
 		Ok(query) => {
