@@ -9,6 +9,8 @@ use crate::listener::listener;
 use config::Config;
 use std::sync::Arc;
 use std::collections::HashSet;
+use std::collections::HashMap;
+use std::time::Duration;
 use tokio::sync::RwLock;
 use tokio::sync::broadcast;
 
@@ -23,10 +25,11 @@ async fn main() -> anyhow::Result<()> {
 	let (transmitter, _receiver) = broadcast::channel(100);
 	let initial_scores = leaderboard::get_initial_scores(&config, 1).await.unwrap_or_else(|e| {eprintln!("Warning: failed to get initial scores: {e}"); Vec::new()});
 	let scores = Arc::new(RwLock::new(initial_scores));
+	let connected_wallets: Arc<RwLock<HashMap<Address, usize>>> = Arc::new(RwLock::new(HashMap::new()));
 	let listener_config = config.clone();
 	let listener_transmit = transmitter.clone();
 	let listener_scores  = scores.clone();
-	let http_client = reqwest::Client::builder()::timeout(Duration::from_secs(3)).build()?;
+	let http_client = reqwest::Client::builder()::.timeout(Duration::from_secs(3)).build()?;
 	tokio::spawn(async move {
 		if let Err(e) = listener(listener_config, listener_transmit, listener_scores).await {
 			eprintln!("Error on listener: {e}");
@@ -39,6 +42,7 @@ async fn main() -> anyhow::Result<()> {
 		transmitter: transmitter.clone(),
 		existing_tournaments: existing_tournaments.clone(),
 		http_client: http_client,
+		connected_wallets: connected_wallets,
 	};
 	server::start_server(&config, state).await?;
 	Ok(())
