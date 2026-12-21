@@ -5,7 +5,7 @@ import os
 from app.gdpr.gen_pdf import generate_del_pdf
 from anyio import from_thread
 
-async def mail_deletion(user: Users):
+def mail_deletion(user: Users):
 
     name_pdf = "Deletion_" + user.first_name + "_" + user.last_name + ".pdf"
 
