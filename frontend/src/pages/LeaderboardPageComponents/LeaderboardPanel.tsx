@@ -35,6 +35,7 @@ export default function LeaderboardPanel(props: LeaderboardPanelProps) {
                                 playerAddress={player.player}
                                 score={player.card_count}
                                 isCurrentPlayer={isCurrentPlayer}
+                                playerName={player.name}
                             />
                         );
                     })}
@@ -46,6 +47,7 @@ export default function LeaderboardPanel(props: LeaderboardPanelProps) {
                             playerAddress={currentPlayerEntry.player}
                             score={currentPlayerEntry.card_count}
                             isCurrentPlayer={true}
+                            playerName={currentPlayerEntry.name}
                         />
                     )}
                 </>
