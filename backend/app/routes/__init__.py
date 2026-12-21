@@ -32,4 +32,6 @@ from app.routes.oauth2.oauth2 import routerOAuth
 from app.routes.profile.profile import routerProfile
 import app.routes.profile.connected
 
+import app.routes.wallet.wallet_to_name
+
 
