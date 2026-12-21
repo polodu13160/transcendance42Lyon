@@ -7,13 +7,14 @@ interface FilterSelectProps {
     currentValue: string
     onChange: (value: string) => void
     disabled?: boolean
+    className?: string
 }
 
-export default function FilterSelect({label, option, currentValue, onChange, disabled}: FilterSelectProps) {
+export default function FilterSelect({label, option, currentValue, onChange, disabled, className = ""}: FilterSelectProps) {
 
     return (
-        <div className="relative">
-            <select aria-label={label} disabled={disabled} onChange={(event) => onChange(event.target.value)} value={currentValue} className="border-2 bg-panel border-input-border px-3 py-2 rounded-lg text-muted appearance-none pr-8" >
+        <div className={`relative ${className}`}>
+            <select aria-label={label} disabled={disabled} onChange={(event) => onChange(event.target.value)} value={currentValue} className="w-full truncate border-2 bg-panel border-input-border px-3 py-2 rounded-lg text-sm md:text-base text-muted appearance-none pr-8" >
                 {option.map((option) => (
                     <option key={option.value} value={option.value}>{option.label}</option>
                 ))}

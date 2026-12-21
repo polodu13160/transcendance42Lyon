@@ -1,9 +1,11 @@
 interface CollectionSummaryProps {
     numberMeCards : number,
-    numberTotalCard: number
+    numberTotalCard: number,
+    numberShinyCard: number,
+    numberDuplicatesCard: number
 }
 
-export default function CollectionSummary({ numberMeCards, numberTotalCard }: CollectionSummaryProps) {
+export default function CollectionSummary({ numberMeCards, numberTotalCard, numberDuplicatesCard, numberShinyCard }: CollectionSummaryProps) {
     return (
         <div>
             <header className="mt-4">
@@ -24,15 +26,15 @@ export default function CollectionSummary({ numberMeCards, numberTotalCard }: Co
 
             <div className="grid grid-cols-3 gap-2 md:gap-4 w-full">
                 <div className="w-full rounded-2xl border border-border bg-panel p-4 md:p-6 mt-2 md:mt-6">
-                    <h2 className="text-foreground text-4xl font-bold">128</h2>
+                    <h2 className="text-foreground text-4xl font-bold">{numberMeCards - numberDuplicatesCard}</h2>
                     <p className="text-muted text-base">Unique cards</p>
                 </div>
                 <div className="w-full rounded-2xl border border-border bg-panel p-4 md:p-6 mt-2 md:mt-6">
-                    <h2 className="text-foreground text-4xl font-bold">24</h2>
+                    <h2 className="text-foreground text-4xl font-bold">{numberDuplicatesCard}</h2>
                     <p className="text-muted text-base">Duplicates</p>
                 </div>
                 <div className="w-full rounded-2xl border border-border bg-panel p-4 md:p-6 mt-2 md:mt-6">
-                    <h2 className="text-foreground text-4xl font-bold">3</h2>
+                    <h2 className="text-foreground text-4xl font-bold">{numberShinyCard}</h2>
                     <p className="text-muted text-base">Shiny</p>
                 </div>
             </div>

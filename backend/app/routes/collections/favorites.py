@@ -25,3 +25,21 @@ Toggles the `is_favorite` flag (`true`/`false`) for a specific card instance in 
 `Authorization: Bearer <TOKENSHASH>`
 """,
 ) 
+def set_like_or_unlike_card_user(id_getexchange: int ,db: Annotated[Session, Depends(get_db)], current_user: Annotated[Users, Depends(get_current_user)]
+):
+    card_exchange = db.get(Get_Exchanges, id_getexchange)
+    if card_exchange is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Card not found",
+        )
+
+    if card_exchange.id_user != current_user.id_user:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Not authorized",
+        )
+
+    card_exchange.is_favorite = not card_exchange.is_favorite
+    db.commit()
+    return 

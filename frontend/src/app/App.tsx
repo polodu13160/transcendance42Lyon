@@ -22,16 +22,26 @@ import type { User, UserAuth } from "@/types/auth";
 import LoginForm from "../features/auth/LoginForm";
 import RegisterForm from "../features/auth/RegisterForm";
 
-import { verifyAuth } from "@/services/authApi";
+import { logout, verifyAuth } from "@/services/authApi";
 
 // Types
 type ModalType = "login" | "signup" | null;
+
+function saveWalletAddress(user: User) {
+    if (user.address_wallet) {
+        localStorage.setItem("address_wallet", user.address_wallet);
+    } else {
+        localStorage.removeItem("address_wallet");
+    }
+}
 
 export default function App() {
 
     const [activeModal, setActiveModal] = useState<ModalType>(null);
     const [currentUser, setCurrentUser] = useState<User | null>(null)
     const [isCheckingAuth, setIsCheckingAuth] = useState(true);
+    const [isLoggingOut, setIsLoggingOut] = useState(false);
+    const [logoutError, setLogoutError] = useState<string | null>(null);
 
     function closeModal(): void {
         setActiveModal(null);
@@ -41,25 +51,48 @@ export default function App() {
         if (!auth.access_token)
             return
         localStorage.setItem("access_token", auth.access_token)
+        saveWalletAddress(auth.user)
         setCurrentUser(auth.user)
         closeModal()
     }
 
+    async function handleLogout() {
+        if (isLoggingOut) return;
+
+        setIsLoggingOut(true);
+        setLogoutError(null);
+        try {
+            const token = localStorage.getItem("access_token");
+            if (token) await logout(token);
+
+            localStorage.removeItem("access_token");
+            localStorage.removeItem("address_wallet");
+            setCurrentUser(null);
+            closeModal();
+        } catch {
+            setLogoutError("Unable to log out. Please try again.");
+        } finally {
+            setIsLoggingOut(false);
+        }
+    }
 
     useEffect(() => {
         async function checkSavedToken() {
             const token = localStorage.getItem("access_token");
 
             if (!token) {
+                localStorage.removeItem("address_wallet");
                 setIsCheckingAuth(false);
                 return;
             }
 
             try {
                 const result = await verifyAuth(token);
+                saveWalletAddress(result.user);
                 setCurrentUser(result.user);
             } catch {
                 localStorage.removeItem("access_token");
+                localStorage.removeItem("address_wallet");
                 setCurrentUser(null);
             } finally {
                 setIsCheckingAuth(false);
@@ -78,6 +111,8 @@ export default function App() {
                         onOpenLogin={() => setActiveModal("login")}
                         onOpenSignup={() => setActiveModal("signup")}
                         isAuth={currentUser !== null}
+                        onLogout={handleLogout}
+                        isLoggingOut={isLoggingOut}
                     />
 
                     {activeModal !== null && (
@@ -95,7 +130,8 @@ export default function App() {
                     )}
 
                     <main className="min-w-0 flex-1">
-                        <Routes>
+                        {logoutError && <p role="alert" className="p-4 text-sm text-foreground">{logoutError}</p>}
+                        <Routes key={currentUser?.id_user ?? "guest"}>
                             <Route path="/" element={<HomePage currentUser={currentUser} isCheckingAuth={isCheckingAuth} />} />
                             <Route path="/collection" element={<CollectionPage />} />
                             <Route path="/market" element={<MarketPage />} />

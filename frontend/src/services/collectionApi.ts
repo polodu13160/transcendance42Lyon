@@ -56,7 +56,8 @@ export async function getColorsCount(token: string): Promise<number> {
     })
     if(!response.ok)
         throw new Error(response.statusText);
-    return await response.json()
+    const data : { shiny: number} = await response.json()
+    return data.shiny
 }
 
 

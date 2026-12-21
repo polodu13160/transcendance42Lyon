@@ -15,8 +15,8 @@ def check_market():
         revoked_cards = db.scalars(select(Get_Exchanges).where(Get_Exchanges.time_limit_auction < datetime.datetime.now(datetime.timezone.utc)).where(Get_Exchanges.is_auction == True)).all()
         for card in revoked_cards:
             if card.id_user_auction != None:
-                last_user = db.get(Users, Users.id_user == card.id_user )
-                new_user = db.get(Users, Users.id_user == card.id_user_auction )
+                last_user = db.get(Users, card.id_user)
+                new_user = db.get(Users, card.id_user_auction)
                 if (transfert_crypto(card.auction_bet, last_user, EnumTransfertBackend.GIVE, card, EnumLeaderBoard.SELL) == 0):
                     card.id_user = card.id_user_auction
                     card.time_limit_auction = None
@@ -36,7 +36,5 @@ def check_market():
                 db.add(card)
                 db.commit()
             
-
-
 
     

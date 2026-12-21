@@ -1,53 +1,60 @@
-// const buttonClass = "border-2 bg-panel border-input-border px-3 py-2 rounded-lg text-muted"
-import { FaArrowDownShortWide } from "react-icons/fa6";
+import type {CollectionFiltersParams} from "@/types/collection.ts";
+import FilterButton from "@/components/ui/FilterButton.tsx";
+import FilterSelect from "@/components/ui/FilterSelect.tsx";
+import SearchInput from "@/components/ui/SearchInput";
 
-export default function MarketFilters() {
-    return(
+interface FiltersProps {
+    filters: CollectionFiltersParams;
+    onFiltersChange: (filters: CollectionFiltersParams) => void;
+}
+
+export default function MarketFilters({filters, onFiltersChange}: FiltersProps) {
+    return (
         <div>
-            <div className="w-full">
-                <label>
-
-                </label>
-                <input
-                    className="text-foreground font-medium  w-full border-2 bg-panel border-input-border rounded-xl placeholder:text-muted p-4 focus:border-accent focus:outline-none focus:ring-0"
-                    type="search" 
-                    name="search"
-                    id="market-search"
-                    placeholder="Search for cards in the market..."
-                />
-            </div>
+            <SearchInput
+                label="Search in the market"
+                placeholder="Search for cards in the market..."
+                value={filters.name ?? ""}
+                onSearchChange={(name) => onFiltersChange({...filters, name: name || undefined, offset: 0})}
+            />
             <div className="w-full mt-6 gap-2 flex flex-row flex-wrap">
-                <div className="relative">
-                    <select className="border-2 bg-panel border-input-border px-3 py-2 rounded-lg text-muted appearance-none pr-8" >
-                        <option>All Rarities</option>
-                        <option>Common</option>
-                        <option>Uncommon</option>
-                        <option>Rare</option>
-                        <option>Epic</option>
-                        <option>Legendary</option>
-                        <option>Shiny</option>
-                    </select>
-                    <FaArrowDownShortWide className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted" />
-                </div>
-                <div className="relative">
-                    <select className="border-2 bg-panel border-input-border px-3 py-2 rounded-lg text-muted appearance-none pr-8" >
-                        <option>All types</option>
-                        <option>Game</option>
-                        <option>DLC</option>
-                    </select>
-                    <FaArrowDownShortWide className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted" />
-                </div>
-                <div className="relative">
-                    <select className="border-2 bg-panel border-input-border px-3 py-2 rounded-lg text-muted appearance-none pr-8" >
-                        <option>Newest First</option>
-                        <option>Latest First</option>
-                        <option>Price: Low to High</option>
-                        <option>Price: High to Low</option>
-                        <option>Name: A-Z</option>
-                        <option>Name: Z-A</option>
-                    </select>
-                    <FaArrowDownShortWide className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted" />
-                </div>
+                <FilterButton
+                    active={filters.is_shiny === true}
+                    onClick={() => onFiltersChange({...filters, is_shiny: filters.is_shiny ? undefined : true, offset: 0})}
+                >
+                    Shiny
+                </FilterButton>
+                <FilterSelect
+                    label="Rarity"
+                    option={[
+                        {value: "", label: "All rarities"},
+                        {value: "0", label: "Common"},
+                        {value: "1", label: "Uncommon"},
+                        {value: "2", label: "Rare"},
+                        {value: "3", label: "Epic"},
+                        {value: "4", label: "Legendary"},
+                    ]}
+                    currentValue={filters.colors === undefined ? "" : String(filters.colors)}
+                    onChange={(value) => onFiltersChange({
+                        ...filters,
+                        colors: value === "" ? undefined : Number(value),
+                        offset: 0,
+                    })}
+                />
+                <FilterSelect
+                    label="Type"
+                    option={[
+                        {value: "", label: "All types"},
+                        {value: "false", label: "Game"},
+                        {value: "true", label: "DLC"},
+                    ]}
+                    currentValue={filters.is_dlc === undefined ? "" : String(filters.is_dlc)}
+                    onChange={(value) => onFiltersChange({
+                        ...filters,
+                        is_dlc: value === "" ? undefined : value === "true",
+                        offset: 0,
+                    })}
+                />
             </div>
         </div>
     )

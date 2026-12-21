@@ -23,3 +23,15 @@ export async function getCurrentLeaderboard(tournamentType : number): Promise<Le
     const data : LeaderboardEntry[] = await response.json()
     return data
 }
+
+
+export async function getCurrentWalletApi(adress: string) {
+
+    const response = await fetch(`/api/token/balance/` + adress)
+
+    if (!response.ok) {
+        throw new Error("Error leaderboard API")
+    }
+
+    return await response.json()
+}

@@ -17,12 +17,15 @@ import {mapPackCards} from "@/lib/mapPackCards.ts";
 import type {CollectionFiltersParams } from "@/types/collection.ts";
 import CardModal from "@/features/cards/CardModal.tsx";
 import FastSellButton from "@/components/ui/FastSellButton.tsx";
+import MarketSellButton from "@/components/ui/MarketSellButton.tsx";
 
 export default function CollectionPage() {
 
     const [actualPage, setActualPage] = useState(1);
     const [numberMeCards, setNumberMeCards] = useState<number>(0);
     const [numberTotalCards, setNumberTotalCards] = useState<number>(0);
+    const [shinyCards, setShinyCards] = useState<number>(0);
+    const [numberDuplicatesCards, setNumberDuplicatesCards] = useState<number>(0);
     const [collectionFranchise, setCollectionFranchise] = useState<string[]>([]);
     const [collectionGenres, setCollectionGenres] = useState<string[]>([]);
     const [collectionEntry, setCollectionEntry] = useState<CollectionEntry[]>([]);
@@ -92,6 +95,8 @@ export default function CollectionPage() {
                 if (ignore) return;
                 setNumberTotalCards(nbTotalCards)
                 setNumberMeCards(nbCards)
+                setNumberDuplicatesCards(nbDuplicates)
+                setShinyCards(nbShiny)
             } catch {
                 console.log("Error loading card counts")
             }
@@ -151,7 +156,7 @@ export default function CollectionPage() {
 
     return (
         <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-4 pb-[calc(env(safe-area-inset-bottom)+6rem)] md:p-8">
-            <CollectionSummary numberMeCards={numberMeCards} numberTotalCard={numberTotalCards} />
+            <CollectionSummary numberMeCards={numberMeCards} numberTotalCard={numberTotalCards} numberDuplicatesCard={numberDuplicatesCards} numberShinyCard={shinyCards} />
             <CollectionFilters
                 filters={collectionFilters}
                 onFiltersChange={setCollectionFilters}
@@ -166,12 +171,19 @@ export default function CollectionPage() {
                     detail={selectedEntry.detail}
                     onClose={() => setSelectedEntry(null)}
                     actions={
-                        <FastSellButton
-                            id_card={selectedEntry.id}
-                            card_value={selectedEntry.valueExchange}
-                            token={token}
-                            onSold={() => handleCardSold(selectedEntry.id)}
-                        />
+                        <>
+                            <FastSellButton
+                                id_card={selectedEntry.id}
+                                card_value={selectedEntry.valueExchange}
+                                token={token}
+                                onSold={() => handleCardSold(selectedEntry.id)}
+                            />
+                            <MarketSellButton
+                                id_getexchange={String(selectedEntry.id)}
+                                token={token}
+                                onListed={() => handleCardSold(selectedEntry.id)}
+                            />
+                        </>
                     }
                 />
             )}
