@@ -18,9 +18,20 @@ from app.routes.profile.profile import  routerProfile
 @routerProfile.get(
     "/page/{username}",
     response_model=Profile_schema,
-    summary="see profile and favorites cards"
-)
-def profile(username: str ,current_user: Annotated[Users, Depends(get_current_user)],  db: Annotated[Session, Depends(get_db)]):
+    summary="see profile and favorites cards",
+    description="""
+    Return value profile and cards favorites
+    
+    - set the name of user in url (ex : **/page/karabistrouille**)
+
+    indicator if is your profile and if your profile the password is None 
+    (if its not your profile this part is set false for security)
+    
+    **Header required:**
+    `Authorization: Bearer <TOKENSHASH>`
+    """,
+    )
+def profile(username: str, current_user: Annotated[Users, Depends(get_current_user)],  db: Annotated[Session, Depends(get_db)]):
     user = db.scalar(select(Users).where(Users.nick_name == username))
     if user == None:
         raise HTTPException(
