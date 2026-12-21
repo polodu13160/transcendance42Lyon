@@ -11,17 +11,9 @@ from fastapi import BackgroundTasks
 from app.routes.profile.profile import  routerProfile
 
 @routerProfile.get(
-    "/is_connected",
-    summary="For Blockchain, know when user connected"
+    "/connected",
+    summary="For Blockchain, know when user connected  or disconnected"
 )
-def has_connected(wallet : str, secret_key_crypto: str ,current_user: Annotated[Users, Depends(get_current_user)],  db: Annotated[Session, Depends(get_db)]):
-    pass
-
-
-@routerProfile.get(
-    "/is_disconnected",
-    summary="For Blockchain, know when user disconnected",
-)
-def has_disconnected(wallet : str, secret_key_crypto: str ,current_user: Annotated[Users, Depends(get_current_user)],  db: Annotated[Session, Depends(get_db)]):
+def has_connected(wallet : str, is_connected: bool ,current_user: Annotated[Users, Depends(get_current_user)],  db: Annotated[Session, Depends(get_db)]):
     pass
 

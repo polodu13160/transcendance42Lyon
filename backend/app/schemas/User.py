@@ -3,6 +3,7 @@ from pydantic import BaseModel, EmailStr, Field, ConfigDict,TypeAdapter,PrivateA
 from typing import Annotated
 from app.schemas import string_size100
 from pydantic import AfterValidator
+from app.schemas.Cards import Card_user_schema
 
 import datetime
 
@@ -16,6 +17,14 @@ def setTimeTimezone0(value: AwareDatetime):
 Identifier= Annotated[str, Field(min_length=3, description="Email or nickname")]
 Password= Annotated[str ,Field(min_length=3, description="password")]
 no = Annotated[str, Field(pattern=r"^[^@]*$")]
+
+
+class UserPublic(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    nick_name: str
+    address_wallet: str
+
+
 
 
 class UserPost(BaseModel):
@@ -45,6 +54,11 @@ class UserAuth(BaseModel):
       token_type: str = 'bearer'
       model_config = ConfigDict(from_attributes=True)
 
+class Profile_schema(BaseModel):
+    user: UserPost | UserPublic
+    favorites_cards: list[Card_user_schema]
+    is_your_profile: bool
+    model_config = ConfigDict(from_attributes=True)
 
     
 
