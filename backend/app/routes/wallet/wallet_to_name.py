@@ -47,6 +47,6 @@ def wallet_to_nickname(wallets: list[str], current_user: Annotated[Users, Depend
         )
         if wallet_user is not None:
             list_username.append(wallet_user.nick_name)
-        else 
+        else :
              list_username.append("none")
     return list_username
