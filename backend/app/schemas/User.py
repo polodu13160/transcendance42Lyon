@@ -23,6 +23,7 @@ class UserPublic(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     nick_name: str
     address_wallet: str
+    image_profile_url: str | None
 
 
 
@@ -36,7 +37,7 @@ class UserPost(BaseModel):
     address_wallet: str | None  
     date_free_pack: datetime.datetime
     address_wallet: str
-    
+    image_profile_url: str | None
     user_email: str
     model_config = ConfigDict(from_attributes=True)
 
@@ -58,6 +59,7 @@ class Profile_schema(BaseModel):
     user: UserPost | UserPublic
     favorites_cards: list[Card_user_schema]
     is_your_profile: bool
+    is_not_passwd: bool = False
     model_config = ConfigDict(from_attributes=True)
 
     

@@ -33,4 +33,6 @@ def profile(username: str ,current_user: Annotated[Users, Depends(get_current_us
         is_your_profile = False
 
     favorites_card = db.scalars(select(Get_Exchanges).where(Get_Exchanges.id_user == user.id_user).where(Get_Exchanges.is_favorite == True).where(Get_Exchanges.is_auction == False)).all()
-    return  Profile_schema(user= (UserPost.model_validate(user) if is_your_profile else UserPublic.model_validate(user)), favorites_cards=[Card_user_schema(card=i.card, card_user=i) for i in favorites_card], is_your_profile=is_your_profile)
+    return  Profile_schema(user= (UserPost.model_validate(user) if is_your_profile else UserPublic.model_validate(user)), favorites_cards=[Card_user_schema(card=i.card, card_user=i) for i in favorites_card], is_your_profile=is_your_profile, is_not_passwd=False if is_your_profile == False else (user.password_hash is None))
+    
+    
