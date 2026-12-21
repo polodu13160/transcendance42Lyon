@@ -25,6 +25,8 @@ pub struct SharedScores {
 	pub config: Arc<Config>,
 	pub transmitter: broadcast::Sender<BlockchainEvent>,
 	pub existing_tournaments: Arc<RwLock<HashSet<u64>>>,
+	pub http_client: reqwest::Client,
+	pub connected_wallets: Arc<RwLock<HashMap<Address, usize>>>,
 }
 
 fn sort_and_rank_leaderboard(mut leaderboard: Vec<TournamentScore>) -> Vec<RankedScore> {
