@@ -26,6 +26,7 @@ async fn main() -> anyhow::Result<()> {
 	let listener_config = config.clone();
 	let listener_transmit = transmitter.clone();
 	let listener_scores  = scores.clone();
+	let http_client = reqwest::Client::builder()::timeout(Duration::from_secs(3)).build()?;
 	tokio::spawn(async move {
 		if let Err(e) = listener(listener_config, listener_transmit, listener_scores).await {
 			eprintln!("Error on listener: {e}");
@@ -37,6 +38,7 @@ async fn main() -> anyhow::Result<()> {
 		config: config.clone(),
 		transmitter: transmitter.clone(),
 		existing_tournaments: existing_tournaments.clone(),
+		http_client: http_client,
 	};
 	server::start_server(&config, state).await?;
 	Ok(())
