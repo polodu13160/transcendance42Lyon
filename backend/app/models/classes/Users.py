@@ -25,6 +25,7 @@ class Users(Base):
     address_wallet: Mapped[str | None] = mapped_column(type_= String, nullable= True)
     key_private_wallet: Mapped[str | None] = mapped_column(StringEncryptedType(String, SECRET_KEY, AesGcmEngine), nullable=True)
     date_free_pack: Mapped[datetime.datetime] = mapped_column(type_= DateTime(True), default=func.now())
+    image_profile_url: Mapped[str | None] = mapped_column(type_=String(200), nullable=True)
 
     # For authentification
     user_email: Mapped[str] = mapped_column(String(255), unique=True, index=False)
