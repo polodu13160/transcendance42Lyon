@@ -3,6 +3,7 @@ use crate::structs::{TournamentScore, BlockchainEvent, RecordScoreRequest, MintR
 use crate::leaderboard::{send_record_score, get_initial_scores};
 use crate::token::{get_token_balance, send_mint, check_burn_transaction, send_transfer, get_token_transactions};
 use crate::wallet::{generate_wallet, check_and_refill_avax, send_wallet_status};
+use alloy::providers::DynProvider;
 use alloy::primitives::{Address, utils::format_ether, utils::parse_ether};
 use alloy::signers::local::PrivateKeySigner;
 use anyhow::Context;
@@ -28,6 +29,7 @@ pub struct SharedScores {
 	pub existing_tournaments: Arc<RwLock<HashSet<u64>>>,
 	pub http_client: reqwest::Client,
 	pub connected_wallets: Arc<RwLock<HashMap<Address, usize>>>,
+	pub backend_provider: DynProvider,
 }
 
 fn sort_and_rank_leaderboard(mut leaderboard: Vec<TournamentScore>) -> Vec<RankedScore> {
@@ -107,7 +109,7 @@ async fn ping_handler(State(state): State<SharedScores>) -> impl IntoResponse {
 				if balance < min_amount {
 					let config = state.config.clone();
 					tokio::spawn(async move {
-						if let Err(e) = send_mint(&config, back_addr, refill_amount).await{
+						if let Err(e) = send_mint(&config, back_addr, refill_amount, &state.backend_provider).await{
 							eprintln!("Mint for back addr failed: {e}");
 						}
 					});
@@ -126,7 +128,7 @@ async fn ping_handler(State(state): State<SharedScores>) -> impl IntoResponse {
 }
 
 async fn refill_handler(State(state): State<SharedScores>, Json(data): Json<RefillRequest>) -> impl IntoResponse {
-	match check_and_refill_avax(&state.config, data.player).await {
+	match check_and_refill_avax(&state.config, data.player, &state.backend_provider).await {
 		Ok(Some(tx_hash)) => {
 			(StatusCode::OK, Json(serde_json::json!({"refilled": true, "tx_hash": tx_hash})))
 		}
@@ -194,7 +196,7 @@ async fn get_all_time_leaderboard(State(state): State<SharedScores>, Path(tourna
 }
 
 async fn new_wallet_handler(State(state): State<SharedScores>) -> impl IntoResponse {
-	match generate_wallet(&state.config).await {
+	match generate_wallet(&state.config, &state.backend_provider).await {
 		Ok(wallet) => {
 			(StatusCode::OK, Json(serde_json::json!({"address": format!("{:#x}", wallet.0), "private_key": wallet.1, "tx_hash": format!("{:#x}", wallet.2)})))
 		}
@@ -205,7 +207,7 @@ async fn new_wallet_handler(State(state): State<SharedScores>) -> impl IntoRespo
 }
 
 async fn transfer_handler(State(state): State<SharedScores>, Json(data): Json<TransferRequest>) -> impl IntoResponse {
-	match send_transfer(&state.config, data.from_key, data.to, data.amount).await {
+	match send_transfer(&state.config, data.from_key, data.to, data.amount, &state.backend_provider).await {
 		Ok(transaction_hash) => {
 			(StatusCode::OK, Json(serde_json::json!({ "status": "success", "transaction_hash": format!("{:#x}", transaction_hash) })))
 		}
@@ -250,7 +252,7 @@ pub async fn record_score_handler(State(state): State<SharedScores>, Json(data):
 					data.card_count
 					}
 			};
-			match send_record_score(&state.config, data.tournament_id, data.player, new_total).await {
+			match send_record_score(&state.config, data.tournament_id, data.player, new_total, &state.backend_provider).await {
 				Ok(transaction_hash) => {
 					(StatusCode::OK, Json(serde_json::json!({ "status": "success", "transaction_hash": format!("{:#x}", transaction_hash) })))
 				}
@@ -319,7 +321,7 @@ pub async fn get_balance_handler(State(state): State<SharedScores>, Path(player)
 }
 
 pub async fn mint_handler(State(state): State<SharedScores>, Json(data): Json<MintRequest>) -> impl IntoResponse {
-	match send_mint(&state.config, data.player, data.amount).await {
+	match send_mint(&state.config, data.player, data.amount, &state.backend_provider).await {
 		Ok(transaction_hash) => {
 			(StatusCode::OK, Json(serde_json::json!({ "status": "success", "transaction_hash": format!("{:#x}", transaction_hash) })))
 		}
