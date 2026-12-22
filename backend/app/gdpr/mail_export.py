@@ -3,8 +3,9 @@ from app.set_mail.set_mail import mail_conf
 from fastapi_mail import FastMail, MessageSchema
 import os
 from app.gdpr.gen_pdf import generate_export_pdf
+from anyio import from_thread
 
-async def mail_export(user: Users):
+def mail_export(user: Users):
 
     name_pdf = "Export_" + user.first_name + "_" + user.last_name + ".pdf"
 
@@ -38,7 +39,7 @@ async def mail_export(user: Users):
             attachments=[pdf_export_path]
         )
         fm = FastMail(mail_conf)
-        await fm.send_message(message)
+        from_thread.run(fm.send_message(message))
     finally:
         for path in [pdf_export_path]:
             if os.path.exists(path):

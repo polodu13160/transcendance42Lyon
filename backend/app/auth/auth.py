@@ -10,6 +10,7 @@ import os
 from app.core.env import ENVIRONMENT, BACKEND_CRYPTO_WALLET, BACKEND_PRIVATE_KEY
 from fastapi import HTTPException
 from app.schemas.Wallet import WalletSchema
+from app.tests_back import edit_nickname
 
 # argon2 for hash password and verify the hash 
 
@@ -124,6 +125,7 @@ async def create_default_admin(db: Session):
     db.add(user)
     db.commit()
     token = create_session(user, db)
+    # edit_nickname("admin", db, user)
     # await request_export(db, user)
     # await request_export(db, user)
     # await request_export(db, user)

@@ -12,21 +12,6 @@ from app.set_mail.set_mail import mail_conf
 
 CODE_TTL = timedelta(minutes=5)
 
-# app = FastAPI()
-
-# mail_conf = ConnectionConfig(
-#         MAIL_USERNAME=os.getenv("EMAIL_USER"),
-#         MAIL_PASSWORD=os.getenv("EMAIL_PASS"),
-#         MAIL_FROM=os.getenv("SENDER_MAIL"),
-#         MAIL_FROM_NAME="my gatcha games",
-#         MAIL_PORT=int(os.getenv("EMAIL_PORT")),
-#         MAIL_SERVER=os.getenv("SMTP_SERVER"),
-#         MAIL_STARTTLS=True,
-#         MAIL_SSL_TLS=False,
-#         USE_CREDENTIALS=True,
-#         VALIDATE_CERTS=True
-#     )
-
 async def send_2FA_mail(db: Session, user : Users):
     user.code_sent = random.randrange(100000, 999999)
     user.code_expire_at = datetime.now(timezone.utc) + CODE_TTL
@@ -55,19 +40,3 @@ async def send_2FA_mail(db: Session, user : Users):
     db.add(user)
     db.commit()
     return JSONResponse(status_code=200, content={"message":"email has been sent"})
-
-# async def resend_2FA_mail(db: Session, user: Users):
-#     return send_2FA_mail(db, user)
-
-# @routerAuth.post(
-#         "/verify_2FA",
-#         dependencies=[Depends(check_auth)],
-#         summary="Verify code sent",
-#         description="",
-# )
-# def verify_2FA(db: Session, user: Users, code: int) -> bool:
-#     if datetime.now(timezone.utc) < user.code_expire_at and code == user.code_sent:
-#         create_session(user, db)
-#         return True
-#     else:
-#         raise HTTPException(status_code=400, detail="invalid/expired verification code")
