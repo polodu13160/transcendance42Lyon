@@ -2,6 +2,7 @@ use crate::config::Config;
 use crate::structs::{TokenTransaction, RoutescanResponse};
 use crate::wallet::refill_avax;
 use anyhow::{Context, Result};
+use alloy::providers::DynProvider;
 use alloy::primitives::{Address, B256, U256};
 use alloy::primitives::utils::format_ether;
 use alloy::signers::local::PrivateKeySigner;
@@ -21,32 +22,33 @@ sol! {
 	}
 }
 
-pub async fn send_transfer(config: &Config, from_key: Option<String>, to: Address, amount: U256) -> Result<B256> {
-	let private_key = match &from_key {
-		Some(key) => key.as_str(),
-		None => &config.backend_private_key,
+pub async fn send_transfer(config: &Config, from_key: Option<String>, to: Address, amount: U256, backend_provider: &DynProvider) -> Result<B256> {
+	let provider = match &from_key {
+		Some(key) => {
+			let signer = key.parse::<PrivateKeySigner>().context("Invalid private key")?;
+			let from_addr = signer.address();
+			let wallet = EthereumWallet::new(signer);
+			let rpc_url = config.rpc_http_url.parse().context("Wrong http url format")?;
+			let player_provider = ProviderBuilder::new().wallet(wallet).connect_http(rpc_url).erased();
+			let avax_balance = player_provider.get_balance(from_addr).await?;
+			let critical_avax_amount = U256::from(2_000_000_000_000_000u64);
+			let warning_avax_amount = U256::from(5_000_000_000_000_000u64);
+			if avax_balance < critical_avax_amount {
+				refill_avax(&config, from_addr, U256::from(20_000_000_000_000_000u64), backend_provider).await?;
+			}
+			else if avax_balance < warning_avax_amount {
+				let config_clone = config.clone();
+				let provider_clone = backend_provider.clone();
+				tokio::spawn(async move {
+					if let Err(e) = refill_avax(&config_clone, from_addr, U256::from(20_000_000_000_000_000u64), &provider_clone).await {
+						eprintln!("AVAX refill failed for {from_addr}: {e}");
+					}
+				});
+			}
+			player_provider
+		}
+		None => backend_provider.clone(),
 	};
-	let signer = private_key.parse::<PrivateKeySigner>().context("Invalid private key")?;
-	let from_addr = signer.address();
-	let wallet = EthereumWallet::new(signer);
-	let rpc_url = config.rpc_http_url.parse().context("Wrong http url format")?;
-	let provider = ProviderBuilder::new().wallet(wallet).connect_http(rpc_url);
-	if private_key != &config.backend_private_key {
-		let avax_balance = provider.get_balance(from_addr).await?;
-		let critical_avax_amount = U256::from(2_000_000_000_000_000u64);
-		let warning_avax_amount = U256::from(5_000_000_000_000_000u64);
-		if avax_balance < critical_avax_amount {
-			refill_avax(&config, from_addr, U256::from(20_000_000_000_000_000u64)).await?;
-		}
-		else if avax_balance < warning_avax_amount {
-			let config_clone = config.clone();
-			tokio::spawn(async move {
-				if let Err(e) = refill_avax(&config_clone, from_addr, U256::from(20_000_000_000_000_000u64)).await {
-					eprintln!("AVAX refill failed for {from_addr}: {e}");
-				}
-			});
-		}
-	}
 	let contract = MyTokenContract::new(config.token_contract_address, provider);
 	let pending_tx = contract.transfer(to, amount).send().await.context("Failed to send mint transaction")?;
 	let receipt = pending_tx.get_receipt().await.context("Failed to get mint transaction receipt")?;
@@ -86,11 +88,8 @@ pub async fn get_token_balance(config: &Config, player: Address) -> Result<U256>
 	Ok(balance)
 }
 
-pub async fn send_mint(config: &Config, player: Address, amount: U256) -> Result<B256> {
-	let signer = config.backend_private_key.parse::<PrivateKeySigner>().context("Invalid backend private key")?;
-	let wallet = EthereumWallet::new(signer);
-	let rpc_url = config.rpc_http_url.parse().context("Wrong http url format")?;
-	let provider = ProviderBuilder::new().wallet(wallet).connect_http(rpc_url);
+pub async fn send_mint(config: &Config, player: Address, amount: U256, backend_provider: &DynProvider) -> Result<B256> {
+	let provider = backend_provider.clone();
 	let contract = MyTokenContract::new(config.token_contract_address, provider);
 	let pending_tx = contract.mint(player, amount).send().await.context("Failed to send mint transaction")?;
 	let receipt = pending_tx.get_receipt().await.context("Failed to get mint transaction receipt")?;
