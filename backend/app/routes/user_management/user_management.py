@@ -14,7 +14,7 @@ routerManage = APIRouter(
 
 @routerManage.get(
         "/get_user_from_nickname",
-        summary="get user from nickname",
+        summary="Find a user by their nickname",
 )
 def get_user_from_nickname(nickname: str, db: Annotated[Session, Depends(get_db)]) -> Users | None:
     user = db.scalars(
@@ -26,7 +26,7 @@ def get_user_from_nickname(nickname: str, db: Annotated[Session, Depends(get_db)
 
 @routerManage.post(
     "/edit_nickname",
-    summary="edit the nickname of a user",
+    summary="Edit a new nickname of a user",
 )
 def edit_nickname(new_nickname: str, db: Annotated[Session, Depends(get_db)], user: Annotated[Session, Depends(get_user_from_token)]):
     if user.is_email_verified:
@@ -37,3 +37,10 @@ def edit_nickname(new_nickname: str, db: Annotated[Session, Depends(get_db)], us
             raise HTTPException(409, "Nickname already used")
     else:
         raise HTTPException(403, "Email is not verified")
+
+# @routerManage.post(
+#     "/reset_password",
+#     summary="Reset password",
+# )
+# def reset_password_request():
+#     send
