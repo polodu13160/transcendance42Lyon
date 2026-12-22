@@ -8,7 +8,8 @@ use alloy::signers::local::PrivateKeySigner;
 use alloy::network::EthereumWallet;
 use alloy::providers::{ProviderBuilder, Provider};
 use alloy::sol;
-use chrono::Utc;
+use chrono::{Utc, Duration};
+use chrono_tz::Europe::Paris;
 
 sol! {
 	#[sol(rpc)]
@@ -97,38 +98,55 @@ pub async fn send_mint(config: &Config, player: Address, amount: U256) -> Result
 }
 
 pub async fn get_token_transactions(config: &Config, player: Address, nb_days: u64) -> Result<Vec<TokenTransaction>> {
-	let current_time = Utc::now().timestamp().max(0) as u64;
-	let time_limit = current_time.saturating_sub(nb_days.saturating_mul(86400));
-	let routescan_url = format!("https://api.routescan.io/v2/network/testnet/evm/43113/etherscan/api?module=account&action=tokentx&contractaddress={:#x}&address={:#x}&sort=desc", config.token_contract_address, player);
-	let response = reqwest::get(&routescan_url).await.context("Failed to call Routescan")?.error_for_status()?;
-	let data = response.json::<RoutescanResponse>().await.context("Failed to parse Routescan repsonse")?;
+	let today = Utc::now().with_timezone(&Paris).date_naive();
+	let start_date = today - Duration::days(nb_days.saturating_sub(1) as i64);
+	let start_date_time = start_date
+	.and_hms_opt(0, 0, 0)
+	.context("Invalid time")?
+	.and_local_timezone(Paris)
+	.single()
+	.context("Invalid timezone")?;
+	let time_limit = start_date_time.timestamp().max(0) as u64;
 	let mut tkn_vec: Vec<TokenTransaction> = Vec::new();
-	for tx in data.result {
-		let timestamp = tx.timestamp.parse::<u64>().context("Invalid timestamp")?;
-		if timestamp < time_limit {
+	let mut page: u64 = 1;
+	loop {
+		let routescan_url = format!("https://api.routescan.io/v2/network/testnet/evm/43113/etherscan/api?module=account&action=tokentx&contractaddress={:#x}&address={:#x}&sort=desc&page={}&offset=1000", config.token_contract_address, player, page);
+		let response = reqwest::get(&routescan_url).await.context("Failed to call Routescan")?.error_for_status()?;
+		let data = response.json::<RoutescanResponse>().await.context("Failed to parse Routescan repsonse")?;
+		let nb_results = data.result.len();
+		let mut reached_limit = false;
+		for tx in data.result {
+			let timestamp = tx.timestamp.parse::<u64>().context("Invalid timestamp")?;
+			if timestamp < time_limit {
+				reached_limit = true;
+				break;
+			}
+			let amount = tx.value.parse::<U256>().context("Invalid value")?;
+			let tmp_amount = format_ether(amount);
+			let mut real_amount = tmp_amount.trim_end_matches('0').trim_end_matches('.');
+			if real_amount.is_empty() {
+				real_amount = "0";
+			}
+			let tx_type = {
+				if tx.from == player {
+					1
+				}
+				else {
+					2
+				}
+			};
+			let transaction = TokenTransaction {
+				tx_hash: tx.hash,
+				tx_type: tx_type,
+				amount: real_amount.to_string(),
+				timestamp: timestamp,
+			};
+			tkn_vec.push(transaction);
+		}
+		if reached_limit == true || nb_results < 1000 {
 			break;
 		}
-		let amount = tx.value.parse::<U256>().context("Invalid value")?;
-		let tmp_amount = format_ether(amount);
-		let mut real_amount = tmp_amount.trim_end_matches('0').trim_end_matches('.');
-		if real_amount.is_empty() {
-			real_amount = "0";
-		}
-		let tx_type = {
-			if tx.from == player {
-				1
-			}
-			else {
-				2
-			}
-		};
-		let transaction = TokenTransaction {
-			tx_hash: tx.hash,
-			tx_type: tx_type,
-			amount: real_amount.to_string(),
-			timestamp: timestamp,
-		};
-		tkn_vec.push(transaction);
+		page += 1;
 	}
 	Ok(tkn_vec)
 }
