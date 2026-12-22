@@ -6,9 +6,10 @@ import {useState, useEffect} from "react";
 
 export default function CryptoChart() {
 
-    const [selectedDays, setSelectedDays] = useState<number>(30)
+    // const [selectedDays, setSelectedDays] = useState<number>(30)
     const [chartsData, setChartsData] = useState<userTransactions[]>([])
     const address = localStorage.getItem("address_wallet")
+
 
     useEffect(() => {
 
@@ -17,14 +18,14 @@ export default function CryptoChart() {
                 return
 
             try {
-                const data = await getProfilTransactionByDays(address, selectedDays)
+                const data = await getProfilTransactionByDays(address, 30)
                 setChartsData(data)
             } catch {
                 console.log("Error getting profil transaction data")
             }
         }
         handleUserChartByDay()
-    },[address, selectedDays] )
+    },[address] )
 
     const variationsByDay = new Map<string, number>();
     const dayKey = (date: Date) => date.toLocaleDateString("fr-FR");
@@ -41,9 +42,9 @@ export default function CryptoChart() {
         variationsByDay.set(day, (variationsByDay.get(day) ?? 0) + variation);
     }
 
-    const chartsPoints = Array.from({ length: selectedDays }, (_, index) => {
+    const chartsPoints = Array.from({ length: 30 }, (_, index) => {
         const date = new Date(today);
-        date.setDate(today.getDate() - (selectedDays - 1 - index));
+        date.setDate(today.getDate() - (30 - 1 - index));
 
         return {
             date: date.toLocaleDateString("fr-FR", { day: "numeric", month: "short" }),
