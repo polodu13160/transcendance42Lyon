@@ -7,6 +7,10 @@ mod token;
 mod wallet;
 use crate::listener::listener;
 use alloy::primitives::Address;
+use alloy::signers::local::PrivateKeySigner;
+use alloy::network::EthereumWallet;
+use alloy::providers::{ProviderBuilder, Provider};
+use anyhow::Context;
 use config::Config;
 use std::sync::Arc;
 use std::collections::HashSet;
@@ -37,6 +41,10 @@ async fn main() -> anyhow::Result<()> {
 		}
 	});
 	let existing_tournaments = Arc::new(RwLock::new(HashSet::new()));
+	let signer = config.backend_private_key.parse::<PrivateKeySigner>().context("Invalid backend private key")?;
+	let wallet = EthereumWallet::new(signer);
+	let rpc_url = config.rpc_http_url.parse().context("Wrong http url format")?;
+	let backend_provider = ProviderBuilder::new().wallet(wallet).connect_http(rpc_url).erased();
 	let state = server::SharedScores {
 		scores: scores.clone(),
 		config: config.clone(),
@@ -44,6 +52,7 @@ async fn main() -> anyhow::Result<()> {
 		existing_tournaments: existing_tournaments.clone(),
 		http_client: http_client,
 		connected_wallets: connected_wallets,
+		backend_provider: backend_provider,
 	};
 	server::start_server(&config, state).await?;
 	Ok(())
