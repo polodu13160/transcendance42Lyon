@@ -24,16 +24,16 @@ def get_user_from_nickname(nickname: str, db: Annotated[Session, Depends(get_db)
         raise HTTPException(404, "User not ffound")
     return user
 
-# @routerManage.post(
-#     "/edit_nickname",
-#     summary="edit the nickname of a user",
-# )
-# def edit_nickname(new_nickname: str, db: Annotated[Session, Depends(get_db)], user: Annotated[Session, Depends(get_user_from_token)]):
-#     if user.is_email_verified:
-#         user.nick_name = new_nickname
-#         try:
-#             db.commit()
-#         except IntegrityError:
-#             raise HTTPException(409, "Nickname already used")
-#     else:
-#         raise HTTPException(403, "Email is not verified")
+@routerManage.post(
+    "/edit_nickname",
+    summary="edit the nickname of a user",
+)
+def edit_nickname(new_nickname: str, db: Annotated[Session, Depends(get_db)], user: Annotated[Session, Depends(get_user_from_token)]):
+    if user.is_email_verified:
+        user.nick_name = new_nickname
+        try:
+            db.commit()
+        except IntegrityError:
+            raise HTTPException(409, "Nickname already used")
+    else:
+        raise HTTPException(403, "Email is not verified")
