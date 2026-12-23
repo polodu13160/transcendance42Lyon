@@ -109,7 +109,7 @@ pub async fn get_token_transactions(config: &Config, player: Address, nb_days: u
 	let mut tkn_vec: Vec<TokenTransaction> = Vec::new();
 	let mut page: u64 = 1;
 	loop {
-		let routescan_url = format!("https://api.routescan.io/v2/network/testnet/evm/43113/etherscan/api?module=account&action=tokentx&contractaddress={:#x}&address={:#x}&sort=desc&page={}&offset=1000", config.token_contract_address, player, page);
+		let routescan_url = format!("https://api.routescan.io/v2/network/testnet/evm/43113/etherscan/api?module=account&action=tokentx&contractaddress={:#x}&address={:#x}&sort=desc&page={}&offset=1000&t={}", config.token_contract_address, player, page, Utc::now().timestamp_millis());
 		let response = reqwest::get(&routescan_url).await.context("Failed to call Routescan")?.error_for_status()?;
 		let data = response.json::<RoutescanResponse>().await.context("Failed to parse Routescan repsonse")?;
 		let nb_results = data.result.len();
