@@ -8,11 +8,12 @@ from sqlalchemy.orm import Session
 import random
 from datetime import datetime, timedelta, timezone
 from app.set_mail.set_mail import mail_conf
+from anyio import from_thread
 # load_dotenv()
 
 CODE_TTL = timedelta(minutes=5)
 
-async def send_2FA_mail(db: Session, user : Users):
+def send_2FA_mail(db: Session, user : Users):
     user.code_sent = random.randrange(100000, 999999)
     user.code_expire_at = datetime.now(timezone.utc) + CODE_TTL
     template = """
@@ -36,7 +37,7 @@ async def send_2FA_mail(db: Session, user : Users):
         subtype="html"
     )
     fm = FastMail(mail_conf)
-    await fm.send_message(message)
+    from_thread.run(fm.send_message(message))
     db.add(user)
     db.commit()
     return JSONResponse(status_code=200, content={"message":"email has been sent"})

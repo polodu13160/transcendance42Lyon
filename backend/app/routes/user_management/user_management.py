@@ -15,6 +15,7 @@ routerManage = APIRouter(
 @routerManage.get(
         "/get_user_from_nickname",
         summary="Find a user by their nickname",
+        response_model=None,
 )
 def get_user_from_nickname(nickname: str, db: Annotated[Session, Depends(get_db)]) -> Users | None:
     user = db.scalars(
@@ -24,7 +25,7 @@ def get_user_from_nickname(nickname: str, db: Annotated[Session, Depends(get_db)
         raise HTTPException(404, "User not ffound")
     return user
 
-@routerManage.post(
+@routerManage.put(
     "/edit_nickname",
     summary="Edit a new nickname of a user",
 )
