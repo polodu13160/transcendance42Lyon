@@ -1,50 +1,67 @@
-import { Line, LineChart } from 'recharts';
+import { XAxis, YAxis, Line, LineChart } from 'recharts';
+import {getProfilTransactionByDays} from "@/services/profilApi.ts"
+import type { userTransactions } from "@/types/profil.ts"
+import {useState, useEffect} from "react";
 
-// #region Sample data
-const data = [
-    {
-        name: 'Page A',
-        uv: 400,
-        pv: 2400,
-        amt: 2400,
-    },
-    {
-        name: 'Page B',
-        uv: 300,
-        pv: 4567,
-        amt: 2400,
-    },
-    {
-        name: 'Page C',
-        uv: 320,
-        pv: 1398,
-        amt: 2400,
-    },
-    {
-        name: 'Page D',
-        uv: 200,
-        pv: 9800,
-        amt: 2400,
-    },
-    {
-        name: 'Page E',
-        uv: 278,
-        pv: 3908,
-        amt: 2400,
-    },
-    {
-        name: 'Page F',
-        uv: 189,
-        pv: 4800,
-        amt: 2400,
-    },
-];
 
-// #endregion
 export default function CryptoChart() {
+
+    // const [selectedDays, setSelectedDays] = useState<number>(30)
+    const [chartsData, setChartsData] = useState<userTransactions[]>([])
+    const address = localStorage.getItem("address_wallet")
+
+
+    useEffect(() => {
+
+        async function handleUserChartByDay() {
+            if (!address)
+                return
+
+            try {
+                const data = await getProfilTransactionByDays(address, 30)
+                setChartsData(data)
+            } catch {
+                console.log("Error getting profil transaction data")
+            }
+        }
+        handleUserChartByDay()
+    },[address] )
+
+    const variationsByDay = new Map<string, number>();
+    const dayKey = (date: Date) => date.toLocaleDateString("fr-FR");
+    const today = new Date();
+
+    for (const transaction of chartsData) {
+        const day = dayKey(new Date(Number(transaction.timestamp) * 1000));
+        const amount = Number(transaction.amount);
+        const type = Number(transaction.tx_type);
+
+        if (type !== 1 && type !== 2) continue;
+
+        const variation = type === 1 ? -amount : amount;
+        variationsByDay.set(day, (variationsByDay.get(day) ?? 0) + variation);
+    }
+
+    const chartsPoints = Array.from({ length: 30 }, (_, index) => {
+        const date = new Date(today);
+        date.setDate(today.getDate() - (30 - 1 - index));
+
+        return {
+            date: date.toLocaleDateString("fr-FR", { day: "numeric", month: "short" }),
+            variation: variationsByDay.get(dayKey(date)) ?? 0,
+        };
+    });
+
+    console.log(chartsPoints)
+    console.log(address)
+
     return (
-        <LineChart style={{ width: '100%', aspectRatio: 1.618, maxWidth: 600 }} responsive data={data}>
-            <Line dataKey="uv" />
+        <LineChart style={{ width: '100%', aspectRatio: 1.618}} responsive data={chartsPoints}>
+            <XAxis
+                dataKey="date"
+            />
+            <YAxis tickFormatter={(value) => `${value} GC`} />
+            <Line dataKey="variation" />
         </LineChart>
     );
 }

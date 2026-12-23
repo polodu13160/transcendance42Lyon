@@ -2,7 +2,7 @@ import type { LeaderboardEntry } from "@/types/leaderboard"
 
 export async function getLeaderboard(tournamentType : number): Promise<LeaderboardEntry[]> {
     
-    const response = await fetch(`http://localhost:4242/api/leaderboard/alltime/${tournamentType}`)
+    const response = await fetch(`/api/leaderboard/alltime/${tournamentType}`)
 
     if (!response.ok) {
         throw new Error("Error leaderboard API")
@@ -14,7 +14,7 @@ export async function getLeaderboard(tournamentType : number): Promise<Leaderboa
 
 export async function getCurrentLeaderboard(tournamentType : number): Promise<LeaderboardEntry[]> {
 
-    const response = await fetch(`http://localhost:4242/api/leaderboard/current/${tournamentType}`)
+    const response = await fetch(`/api/leaderboard/current/${tournamentType}`)
 
     if (!response.ok) {
         throw new Error("Error leaderboard API")
@@ -25,13 +25,12 @@ export async function getCurrentLeaderboard(tournamentType : number): Promise<Le
 }
 
 
-export async function getCurrentWalletApi(adress: string) {
+export function connectWallet(address: string): WebSocket {
+    const url = new URL(
+        `/api/token/wallet/ws/${encodeURIComponent(address)}`,
+        window.location.origin
+    );
+    url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
 
-    const response = await fetch(`http://localhost:4242/api/token/balance/` + adress)
-
-    if (!response.ok) {
-        throw new Error("Error leaderboard API")
-    }
-
-    return await response.json()
+    return new WebSocket(url);
 }

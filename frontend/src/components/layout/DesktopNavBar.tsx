@@ -11,6 +11,7 @@ import arrowImg from "../../assets/icons/arrow-left-right.svg";
 import settingsImg from "../../assets/icons/settings.svg"
 import trophyImg from "../../assets/icons/trophy.svg"
 import globeImg from "../../assets/icons/globe.svg"
+import walletImg from "../../assets/icons/wallet.svg"
 
 interface DesktopNavBarProps {
     onOpenLogin: () => void;
@@ -18,6 +19,8 @@ interface DesktopNavBarProps {
     isAuth: boolean;
     onLogout: () => void;
     isLoggingOut: boolean;
+    walletBalance: string | null;
+    userName: string | undefined;
 }
 
 export default function DesktopNavBar(props: DesktopNavBarProps) {
@@ -70,6 +73,15 @@ export default function DesktopNavBar(props: DesktopNavBarProps) {
                 </div>
                     :
                     <div className="flex flex-col w-full gap-4 mt-auto">
+                        <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-panel p-3">
+                            <div className="min-w-0">
+                                <p className="truncate text-sm text-muted">{props.userName ? props.userName + "'s" : "Your"} Wallet</p>
+                                <p className="break-all font-bold tabular-nums text-foreground">
+                                    {props.walletBalance === null ? "—" : `${props.walletBalance} GC`}
+                                </p>
+                            </div>
+                            <img src={walletImg} alt="" className="size-6 shrink-0" />
+                        </div>
                         <button
                             type="button"
                             onClick={props.onLogout}

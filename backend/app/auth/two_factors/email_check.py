@@ -8,26 +8,14 @@ from sqlalchemy.orm import Session
 import random
 from datetime import datetime, timedelta, timezone
 from app.set_mail.set_mail import mail_conf
+from anyio import from_thread
 # load_dotenv()
 
 CODE_TTL = timedelta(minutes=5)
 
 app = FastAPI()
 
-# conf = ConnectionConfig(
-#         MAIL_USERNAME=os.getenv("EMAIL_USER"),
-#         MAIL_PASSWORD=os.getenv("EMAIL_PASS"),
-#         MAIL_FROM=os.getenv("SENDER_MAIL"),
-#         MAIL_FROM_NAME="my gatcha games",
-#         MAIL_PORT=int(os.getenv("EMAIL_PORT")),
-#         MAIL_SERVER=os.getenv("SMTP_SERVER"),
-#         MAIL_STARTTLS=True,
-#         MAIL_SSL_TLS=False,
-#         USE_CREDENTIALS=True,
-#         VALIDATE_CERTS=True
-#     )
-
-async def send_verification_mail(db: Session, user : Users):
+def send_verification_mail(db: Session, user : Users):
     user.code_sent = random.randrange(100000, 999999)
     user.code_expire_at = datetime.now(timezone.utc) + CODE_TTL
     template = """
@@ -51,18 +39,7 @@ async def send_verification_mail(db: Session, user : Users):
         subtype="html"
     )
     fm = FastMail(mail_conf)
-    await fm.send_message(message)
+    from_thread.run(fm.send_message(message))
     db.add(user)
     db.commit()
     return JSONResponse(status_code=200, content={"message":"email has been sent"})
-
-# async def resend_verification_mail(db: Session, user: Users):
-#     return send_verification_mail(db, user)
-
-# def verify_mail(db: Session, user: Users, code: int) -> bool:
-#     if datetime.now(timezone.utc) < user.code_expire_at and code == user.code_sent:
-#         user.is_email_verified = True
-#         create_session(user, db)
-#         return True
-#     else:
-#         raise HTTPException(status_code=400, detail="invalid/expired verification code")

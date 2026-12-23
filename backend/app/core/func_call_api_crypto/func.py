@@ -107,10 +107,10 @@ def transfert_crypto(value: int, user: Users, give_or_take: EnumTransfertBackend
 def update_leaderboard(total_value: int, leader_board: EnumLeaderBoard, user:Users):
     response = requests.post(
          f"{URL_CRYPTO}:{PORT_CRYPTO}/api/scores/record",
-         timeout=10, json=SchemaLeaderBoard(tournament_id=int(datetime.datetime.now(datetime.timezone.utc).strftime('%m%Y') + str(leader_board)),
+         json=SchemaLeaderBoard(tournament_id=int(datetime.datetime.now(datetime.timezone.utc).strftime('%m%Y') + str(leader_board)),
                                                 player=user.address_wallet, card_count=total_value).model_dump(mode="json")
         )
-    response.raise_for_status()
+    #response.raise_for_status()
     return 0
    
         # raise HTTPException(

@@ -3,6 +3,7 @@ from pydantic import BaseModel, EmailStr, Field, ConfigDict,TypeAdapter,PrivateA
 from typing import Annotated
 from app.schemas import string_size100
 from pydantic import AfterValidator
+from app.schemas.Cards import Card_user_schema
 
 import datetime
 
@@ -18,6 +19,15 @@ Password= Annotated[str ,Field(min_length=3, description="password")]
 no = Annotated[str, Field(pattern=r"^[^@]*$")]
 
 
+class UserPublic(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    nick_name: str
+    address_wallet: str
+    image_profile_url: str | None
+
+
+
+
 class UserPost(BaseModel):
     id_user:int
     last_name:str
@@ -27,7 +37,7 @@ class UserPost(BaseModel):
     address_wallet: str | None  
     date_free_pack: datetime.datetime
     address_wallet: str
-    
+    image_profile_url: str | None
     user_email: str
     model_config = ConfigDict(from_attributes=True)
 
@@ -45,6 +55,12 @@ class UserAuth(BaseModel):
       token_type: str = 'bearer'
       model_config = ConfigDict(from_attributes=True)
 
+class Profile_schema(BaseModel):
+    user: UserPost | UserPublic
+    favorites_cards: list[Card_user_schema]
+    is_your_profile: bool
+    is_not_passwd: bool = False
+    model_config = ConfigDict(from_attributes=True)
 
     
 

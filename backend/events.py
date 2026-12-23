@@ -33,6 +33,7 @@ def check_market():
             else:
                 card.time_limit_auction = None
                 card.is_auction = False
+                card.is_favorite = False
                 db.add(card)
                 db.commit()
             

@@ -92,7 +92,8 @@ export default function CollectionPage() {
                 const nbTotalCards: number = await getTotalData(token)
                 const nbDuplicates: number = await getDuplicateCount(token)
                 const nbShiny: number = await getColorsCount(token)
-                if (ignore) return;
+                if (ignore)
+                    return;
                 setNumberTotalCards(nbTotalCards)
                 setNumberMeCards(nbCards)
                 setNumberDuplicatesCards(nbDuplicates)

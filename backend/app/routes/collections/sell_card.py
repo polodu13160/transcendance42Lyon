@@ -40,9 +40,6 @@ def sell_card(
     db: Annotated[Session, Depends(get_db)], background_tasks: BackgroundTasks, current_user: Annotated[Users, Depends(get_current_user)]
 ):
     #appel offre crypto sur value exchange
-
-
-    card_name = card_exchange.card.name
     exchange_value = card_exchange.card.value_exchange
     card_register = Get_exchange_schema_private.model_validate(card_exchange)
     card_register.id_getexchanges = None

@@ -22,37 +22,37 @@ export default function TradePage() {
     const [variant, setVariant] = useState<"collection" | "market" | null>(null);
 
     return (
-        <div className="flex flex-col items-center gap-6 p-4 sm:p-8">
+        <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-4 pb-[calc(env(safe-area-inset-bottom)+6rem)] md:p-8">
             <div className="w-full max-w-[30rem]">
-                <GameCard {...demoCard} className="w-full" responsive />
-            </div>
-            <div className="flex gap-4">
-                <button onClick={() => setVariant("collection")}>Tester Collection</button>
-                <button onClick={() => setVariant("market")}>Tester Market</button>
+                    <GameCard {...demoCard} className="w-full" responsive />
+                </div>
+                <div className="flex gap-4">
+                    <button onClick={() => setVariant("collection")}>Tester Collection</button>
+                    <button onClick={() => setVariant("market")}>Tester Market</button>
 
-            </div>
+                </div>
 
-            {variant && (
-                <CardModal
-                    card={demoCard}
-                    variant={variant}
-                    onClose={() => setVariant(null)}
-                    detail={{
+                {variant && (
+                    <CardModal
+                        card={demoCard}
+                        variant={variant}
+                        onClose={() => setVariant(null)}
+                        detail={{
 
-                        genres: ["Open World", "Build"],
-                        franchise: "Steam",
-                        companies: ["steam", "kepler",]
-                    }}
-                    actions={
-                        <>
-                            <button type="button" disabled className="button-primary rounded-lg px-4 py-2 text-sm font-bold">Fast Sell</button>
-                            <button type="button" disabled className="button-primary rounded-lg px-4 py-2 text-sm font-bold">Sell on market</button>
-                        </>
-                    }
-                />
-            )}
+                            genres: ["Open World", "Build"],
+                            franchise: "Steam",
+                            companies: ["steam", "kepler",]
+                        }}
+                        actions={
+                            <>
+                                <button type="button" disabled className="button-primary rounded-lg px-4 py-2 text-sm font-bold">Fast Sell</button>
+                                <button type="button" disabled className="button-primary rounded-lg px-4 py-2 text-sm font-bold">Sell on market</button>
+                            </>
+                        }
+                    />
+                )}
 
-            <CryptoChart />
-        </div>
+                <CryptoChart />
+        </main>
     );
 }
