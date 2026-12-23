@@ -7,15 +7,15 @@ use alloy::signers::local::PrivateKeySigner;
 use alloy::providers::{ProviderBuilder, Provider};
 use anyhow::{Context, Result};
 
-pub async fn generate_wallet(config: &Config, backend_provider: &DynProvider) -> Result<(Address, String, B256)> {
+pub async fn generate_wallet(backend_provider: &DynProvider) -> Result<(Address, String, B256)> {
 	let new_account = PrivateKeySigner::random();
 	let address = new_account.address();
 	let private_key = format!("{:#x}", new_account.to_bytes());
-	let tx_hash = refill_avax(&config, address, U256::from(50_000_000_000_000_000u64), backend_provider).await?;
+	let tx_hash = refill_avax(address, U256::from(50_000_000_000_000_000u64), backend_provider).await?;
 	Ok((address, private_key, tx_hash))
 }
 
-pub async fn refill_avax(config: &Config, to: Address, value: U256, backend_provider: &DynProvider) -> Result<B256> {
+pub async fn refill_avax(to: Address, value: U256, backend_provider: &DynProvider) -> Result<B256> {
 	let provider = backend_provider.clone();
 	let transaction = TransactionRequest::default().to(to).value(value);
 	let pending_transac = provider.send_transaction(transaction).await?;
@@ -28,7 +28,7 @@ pub async fn check_and_refill_avax(config: &Config, player: Address, backend_pro
 	let provider = ProviderBuilder::new().connect_http(rpc_url);
 	let balance = provider.get_balance(player).await?;
 	if balance < U256::from(5_000_000_000_000_000u64) {
-		let tx_hash = refill_avax(&config, player, U256::from(20_000_000_000_000_000u64), backend_provider).await?;
+		let tx_hash = refill_avax(player, U256::from(20_000_000_000_000_000u64), backend_provider).await?;
 				Ok(Some(tx_hash))
 	}
 	else {

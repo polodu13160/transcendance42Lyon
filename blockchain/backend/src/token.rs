@@ -34,13 +34,12 @@ pub async fn send_transfer(config: &Config, from_key: Option<String>, to: Addres
 			let critical_avax_amount = U256::from(2_000_000_000_000_000u64);
 			let warning_avax_amount = U256::from(5_000_000_000_000_000u64);
 			if avax_balance < critical_avax_amount {
-				refill_avax(&config, from_addr, U256::from(20_000_000_000_000_000u64), backend_provider).await?;
+				refill_avax(from_addr, U256::from(20_000_000_000_000_000u64), backend_provider).await?;
 			}
 			else if avax_balance < warning_avax_amount {
-				let config_clone = config.clone();
 				let provider_clone = backend_provider.clone();
 				tokio::spawn(async move {
-					if let Err(e) = refill_avax(&config_clone, from_addr, U256::from(20_000_000_000_000_000u64), &provider_clone).await {
+					if let Err(e) = refill_avax(from_addr, U256::from(20_000_000_000_000_000u64), &provider_clone).await {
 						eprintln!("AVAX refill failed for {from_addr}: {e}");
 					}
 				});

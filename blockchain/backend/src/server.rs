@@ -196,7 +196,7 @@ async fn get_all_time_leaderboard(State(state): State<SharedScores>, Path(tourna
 }
 
 async fn new_wallet_handler(State(state): State<SharedScores>) -> impl IntoResponse {
-	match generate_wallet(&state.config, &state.backend_provider).await {
+	match generate_wallet(&state.backend_provider).await {
 		Ok(wallet) => {
 			(StatusCode::OK, Json(serde_json::json!({"address": format!("{:#x}", wallet.0), "private_key": wallet.1, "tx_hash": format!("{:#x}", wallet.2)})))
 		}
