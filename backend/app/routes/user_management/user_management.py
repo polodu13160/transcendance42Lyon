@@ -7,6 +7,7 @@ from app.models import Users
 from app.auth.sessions import get_user_from_token
 from fastapi import HTTPException
 from sqlalchemy.exc import IntegrityError
+from app.gdpr.manage_user_mail import mail_nickname
 
 routerManage = APIRouter(
     prefix="/manage"
@@ -34,6 +35,7 @@ def edit_nickname(new_nickname: str, db: Annotated[Session, Depends(get_db)], us
         user.nick_name = new_nickname
         try:
             db.commit()
+            mail_nickname(user)
         except IntegrityError:
             raise HTTPException(409, "Nickname already used")
     else:

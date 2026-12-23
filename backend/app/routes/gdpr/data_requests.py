@@ -23,7 +23,7 @@ routerGDPR = APIRouter(
 )
 def request_export(db: Annotated[Session, Depends(get_db)], user: Annotated[Session, Depends(get_user_from_token)]):
     if user.is_email_verified and user.nb_data_exports_today < 3 or user.nb_data_exports_today is None:
-        from_thread.run(mail_export(user))
+        mail_export(user)
         if user.nb_data_exports_today is None:
             user.nb_data_exports_today = 1
         else:
@@ -33,7 +33,7 @@ def request_export(db: Annotated[Session, Depends(get_db)], user: Annotated[Sess
         db.commit()
     elif user.is_email_verified and user.date_of_third_export <= datetime.now(timezone.utc) - DELTA_EXPORT:
         user.nb_data_exports_today = 0
-        from_thread.run(mail_export(user))
+        mail_export(user)
         user.nb_data_exports_today += 1
         db.commit()
 
@@ -41,10 +41,10 @@ def request_export(db: Annotated[Session, Depends(get_db)], user: Annotated[Sess
     "/delete",
     summary="Request for datas deletion"
 )
-def request_delete(db: Annotated[Session, Depends(get_db)], token: str, user: Annotated[Session, Depends(get_user_from_token)]):
-    delete_all_sessions(token, db)
+def request_delete(db: Annotated[Session, Depends(get_db)], user: Annotated[Session, Depends(get_user_from_token)]):
+    delete_all_sessions(db, user)
     delete_user(user, db)
-    from_thread.run(mail_deletion(user))
+    mail_deletion(user)
     #il faut que ca renvoie une erreur gaducurt sinon ca va push et si ca push alors que erruer paul sera pas content 
     db.commit()
 

@@ -42,7 +42,7 @@ def get_user_from_token(token: str, db: Annotated[Session, Depends(get_db)])-> U
     return db.get(Users, sess.user_id)
 
 def delete_all_sessions(db: Session, user: Users)-> None:
-    sessions = db.scalars(select(UserSession).where(UserSession.user_id == user)).all()
+    sessions = db.scalars(select(UserSession).where(UserSession.user_id == user.id_user)).all()
     for i in sessions:
         db.delete(i)
 
