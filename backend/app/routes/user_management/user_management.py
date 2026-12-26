@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 from typing import Annotated
 from app.models.base import get_db
@@ -50,16 +50,24 @@ def edit_nickname(new_nickname: str, db: Annotated[Session, Depends(get_db)], us
 def reset_password_request(lastpass: str, new_pass_1: str, new_pass_2: str, user: Annotated[Session, Depends(get_user_from_token)], db: Annotated[Session, Depends(get_db)]):
     ph = PasswordHasher()
     if user.is_email_verified:
-        if ph.verify(user.password_hash, lastpass):
+        try:
+            ph.verify(user.password_hash, lastpass)
             if new_pass_1 == new_pass_2:
+                if lastpass == new_pass_1:
+                    raise HTTPException(
+                        status_code=status.HTTP_403_FORBIDDEN,
+                        detail="One of the fields is invalid",
+                    )
                 user.password_hash = ph.hash(new_pass_1)
-            else:
-                raise (VerifyMismatchError())
-        else:
-            raise (VerifyMismatchError())
+                db.commit()
+        except VerifyMismatchError:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="One of the fields is invalid",
+            )
     else:
-        raise HTTPException(403, "Email is not verified")
-
-# $argon2id$v=19$m=65536,t=3,p=4$hNeqvGoaABgRyyzUIgx3Vw$huuLhZ5ssFp3x1N0ayQVBjy6sPjYpqXfXL5KMhemry4
-# $argon2id$v=19$m=65536,t=3,p=4$hNeqvGoaABgRyyzUIgx3Vw$huuLhZ5ssFp3x1N0ayQVBjy6sPjYpqXfXL5KMhemry4
-# 4a4gJ_WF5iiU4dUKgvlvC7yoPBsHnfE_r1Cd7UZkQlQ
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Email is not verified",
+        )
+    
