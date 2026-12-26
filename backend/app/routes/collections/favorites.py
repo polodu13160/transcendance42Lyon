@@ -46,6 +46,6 @@ def set_like_or_unlike_card_user(id_getexchange: int ,db: Annotated[Session, Dep
                 status_code=status.HTTP_412_PRECONDITION_FAILED,
                 detail="NO MORE favorites",
             )
-    card_exchange.is_favorite = not card_exchange.is_favorite
+    card_exchange.is_favorite = not card_exchange.is_favoritex
     db.commit()
     return 

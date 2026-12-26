@@ -39,7 +39,7 @@ def send_verification_mail(db: Session, user : Users):
         subtype="html"
     )
     fm = FastMail(mail_conf)
-    from_thread.run(fm.send_message(message))
+    from_thread.run(fm.send_message, message)
     db.add(user)
     db.commit()
     return JSONResponse(status_code=200, content={"message":"email has been sent"})

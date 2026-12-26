@@ -11,5 +11,5 @@ from anyio import from_thread
         "/resend_2FA_mail",
         summary="Verify code sent",
 )
-async def resend_2FA_mail(db: Annotated[Session, Depends(get_db)], user: Annotated[Session, Depends(get_user_from_token)]):
-    return from_thread.run(send_2FA_mail(db, user))
+def resend_2FA_mail(db: Annotated[Session, Depends(get_db)], user: Annotated[Session, Depends(get_user_from_token)]):
+    return send_2FA_mail(db, user)

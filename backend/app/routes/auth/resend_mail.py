@@ -12,4 +12,4 @@ from anyio import from_thread
         summary="Verify code sent",
 )
 def resend_verification_mail(db: Annotated[Session, Depends(get_db)], user: Annotated[Session, Depends(get_user_from_token)]):
-    return  from_thread.run(send_verification_mail(db, user))
+    return  send_verification_mail(db, user)

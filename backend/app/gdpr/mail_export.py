@@ -39,7 +39,7 @@ def mail_export(user: Users):
             attachments=[pdf_export_path]
         )
         fm = FastMail(mail_conf)
-        from_thread.run(fm.send_message(message))
+        from_thread.run(fm.send_message, message)
     finally:
         for path in [pdf_export_path]:
             if os.path.exists(path):

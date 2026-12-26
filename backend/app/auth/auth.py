@@ -125,6 +125,7 @@ async def create_default_admin(db: Session):
     db.add(user)
     db.commit()
     token = create_session(user, db)
+    print("token = " + token, flush=True)
     # edit_nickname("admin", db, user)
     # await request_export(db, user)
     # await request_export(db, user)
