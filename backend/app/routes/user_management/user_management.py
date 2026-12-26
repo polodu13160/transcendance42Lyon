@@ -76,4 +76,3 @@ def reset_password_request(lastpass: str, new_pass_1: str, new_pass_2: str, user
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Email is not verified",
         )
-    
