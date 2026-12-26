@@ -7,7 +7,7 @@ from app.models import Users
 from app.auth.sessions import get_user_from_token
 from fastapi import HTTPException
 from sqlalchemy.exc import IntegrityError
-from app.gdpr.manage_user_mail import mail_nickname
+from app.gdpr.manage_user_mail import mail_nickname, mail_reset_password
 from argon2 import PasswordHasher
 from argon2.exceptions import VerifyMismatchError
 
@@ -60,6 +60,12 @@ def reset_password_request(lastpass: str, new_pass_1: str, new_pass_2: str, user
                     )
                 user.password_hash = ph.hash(new_pass_1)
                 db.commit()
+                mail_reset_password(user)
+            else:
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail="One of the fields is invalid",
+                )    
         except VerifyMismatchError:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,

@@ -27,3 +27,25 @@ def mail_nickname(user: Users):
     )
     fm = FastMail(mail_conf)
     from_thread.run(fm.send_message, message)
+
+def mail_reset_password(user: Users):
+    
+    template = """
+        <html>
+        <body>
+        
+
+<p>Hello """+str(user.first_name)+""",
+        <br>We can comfirm, you have edited your password !<br>
+        </body>
+        </html>
+        """
+
+    message = MessageSchema(
+        subject="Fastapi-Mail module",
+        recipients=[user.user_email],
+        body=template,
+        subtype="html",
+    )
+    fm = FastMail(mail_conf)
+    from_thread.run(fm.send_message, message)
