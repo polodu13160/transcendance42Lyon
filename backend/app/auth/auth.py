@@ -26,7 +26,7 @@ def create_wallet_user():
     try:
         response = requests.post(
             f"{URL_CRYPTO}:{PORT_CRYPTO}/api/token/createwallet",
-            timeout=10,
+            timeout=20,
         )
         response.raise_for_status()
     except requests.RequestException:

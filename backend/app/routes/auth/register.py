@@ -72,8 +72,6 @@ def register(body: UserRegister, db: Annotated[Session, Depends(get_db)], reques
                                   body.nick_name, body.user_email,
                                   body.password)
     except IntegrityError as i:
-        error_msg = str(i.orig).lower()
-        print("DEBUG INTEGRITY ERROR:", error_msg)
         if (i.args[0].find('user_email') != -1):
             msg = "Email error"
         elif (i.args[0].find('nick_name') != -1):
