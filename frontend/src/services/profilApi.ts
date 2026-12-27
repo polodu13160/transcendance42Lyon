@@ -1,8 +1,8 @@
 
 
-export async function getProfilTransactionByDays(address: string, numberDays: number) {
+export async function getProfilTransactionByDays(address: string, numberDays: number, signal: AbortSignal) {
 
-    const response = await fetch(`http://localhost:4242/api/token/transactions/${address}/${numberDays}`);
+    const response = await fetch(`/api/token/transactions/${address}/${numberDays}`, {signal});
 
     if (!response.ok) {
         throw new Error(response.statusText);

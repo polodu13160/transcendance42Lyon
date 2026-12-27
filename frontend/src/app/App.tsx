@@ -8,7 +8,6 @@ import BrowsePage from "../pages/BrowsePage";
 import MarketPage from "../pages/MarketPage";
 import TradePage from "../pages/TradePage";
 import SettingsPage from "../pages/SettingsPage";
-import ProfilPage from "../pages/ProfilePage";
 import PlayPage from "../pages/PlayPage";
 import LeaderboardPage from "../pages/LeaderboardPage"
 
@@ -24,6 +23,7 @@ import RegisterForm from "../features/auth/RegisterForm";
 
 import { logout, verifyAuth } from "@/services/authApi";
 import {connectWallet} from "@/services/blockchainApi.ts";
+import ProfilePage from "../pages/ProfilePage";
 
 // Types
 type ModalType = "login" | "signup" | null;
@@ -171,9 +171,9 @@ export default function App() {
                                     <Route path="/collection" element={<CollectionPage />} />
                                     <Route path="/market" element={<MarketPage walletBalance={walletBalance} />} />
                                     <Route path="/browse-all" element={<BrowsePage />} />
-                                    <Route path="/profil" element={<ProfilPage />} />
+                                    <Route path="/profil" element={<ProfilePage address={walletAddress} username={currentUser?.nick_name}/>} />
                                     <Route path="/settings" element={<SettingsPage />} />
-                                    <Route path="/trade" element={<TradePage username={currentUser?.nick_name} />} />
+                                    <Route path="/trade" element={<TradePage />} />
                                     <Route path="/play" element={<PlayPage />} />
                                     <Route path="/leaderboard" element={<LeaderboardPage />} />
                                 </Route>

@@ -1,11 +1,9 @@
-import FavoritesCarousel from "./TradePageComponents/FavoritesCarousel";
 import { useState } from "react";
 import GameCard from "@/features/cards/GameCard";
 import CardModal from "@/features/cards/CardModal";
 import type { GameCardProps } from "@/types/card";
 import sampleCards from "../../test_data/cardsData.json";
 
-import CryptoChart from "@/components/ui/CryptoChart.tsx";
 
 const sample = sampleCards[12];
 
@@ -20,12 +18,11 @@ const demoCard: GameCardProps = {
     def_: 7600,
 };
 
-export default function TradePage({username}: {username?: string}) {
+export default function TradePage() {
     const [variant, setVariant] = useState<"collection" | "market" | null>(null);
 
     return (
         <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-4 pb-[calc(env(safe-area-inset-bottom)+6rem)] md:p-8">
-            {username && <FavoritesCarousel username={username} />}
             <div className="w-full max-w-[30rem]">
                     <GameCard {...demoCard} className="w-full" responsive />
                 </div>
@@ -55,7 +52,6 @@ export default function TradePage({username}: {username?: string}) {
                     />
                 )}
 
-                <CryptoChart />
         </main>
     );
 }

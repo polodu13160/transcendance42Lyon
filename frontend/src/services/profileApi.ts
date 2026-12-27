@@ -1,6 +1,14 @@
 import type {PackCards} from "@/types/pack";
 
-export async function getFavorites(token: string, username: string, signal: AbortSignal): Promise<PackCards[]> {
+export interface Profile {
+    user: {
+        nick_name: string
+        address_wallet: string | null
+    }
+    favorites_cards: PackCards[]
+}
+
+export async function getProfile(token: string, username: string, signal: AbortSignal): Promise<Profile> {
 
     const response = await fetch(`/api/v1/profile/page/${encodeURIComponent(username)}`, {
         headers: {
@@ -12,6 +20,5 @@ export async function getFavorites(token: string, username: string, signal: Abor
     if (!response.ok)
         throw new Error(response.statusText)
 
-    const profile = await response.json()
-    return profile.favorites_cards
+    return await response.json()
 }
