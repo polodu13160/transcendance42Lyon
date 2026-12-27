@@ -15,6 +15,7 @@ class Users(Base):
     ass_history_cards: Mapped[list["History_cards"]] = relationship()
     ass_get_exchange: Mapped[list["Get_Exchanges"]] = relationship(back_populates="user")
     purchases: Mapped[list["Purchases"]]= relationship(secondary= "buy",back_populates="users")
+    notifs: Mapped[list["Notifs"]] = relationship(back_populates="user")
 
     #column
     id_user: Mapped[int] = mapped_column(primary_key=True, type_= BigInteger, autoincrement=True)

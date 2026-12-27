@@ -1,6 +1,6 @@
 from authlib.integrations.starlette_client import OAuth
 from authlib.integrations.base_client.errors import OAuthError
-from fastapi import HTTPException, Depends, APIRouter
+from fastapi import HTTPException, Depends, APIRouter, status
 # from fastapi.responses import JSONResponse
 
 # from starlette.middleware.sessions import SessionMiddleware
@@ -57,7 +57,10 @@ async def github_callback(request: Request, db: Annotated[Session, Depends(get_d
     try:
         token = await oauth.github.authorize_access_token(request)
     except OAuthError:
-        raise HTTPException(400, "OAuth failed")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="OAuth failed",
+        )
     
     resp = await oauth.github.get("user", token=token)
     resp.raise_for_status()
@@ -67,7 +70,10 @@ async def github_callback(request: Request, db: Annotated[Session, Depends(get_d
     resp.raise_for_status()
     email = next((e["email"] for e in resp.json() if e["primary"] and e["verified"]), None)
     if email is None:
-        raise HTTPException(400, "No verified primary email on this GitHub account")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, 
+            detail="No verified primary email on this GitHub account",
+        )
 
     try:
         user, session_token = await run_in_threadpool(
