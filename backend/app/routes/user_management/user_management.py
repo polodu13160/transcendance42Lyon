@@ -11,6 +11,7 @@ from argon2 import PasswordHasher
 from argon2.exceptions import VerifyMismatchError
 from app.routes.auth.auth import get_current_user
 from app.auth.sessions import delete_all_sessions
+from app.schemas.User import Reset_password_body
 
 routerManage = APIRouter(
     prefix="/manage"
@@ -99,18 +100,18 @@ The new password must be different from the current one.
 `Authorization: Bearer <SESSION_TOKEN>`
 """,
 )
-def reset_password_request(lastpass: str, new_pass_1: str, new_pass_2: str, current_user: Annotated[Session, Depends(get_current_user)], db: Annotated[Session, Depends(get_db)]):
+def reset_password_request(body: Reset_password_body, current_user: Annotated[Session, Depends(get_current_user)], db: Annotated[Session, Depends(get_db)]):
     ph = PasswordHasher()
     if current_user.is_email_verified:
         try:
-            ph.verify(current_user.password_hash, lastpass)
-            if new_pass_1 == new_pass_2:
-                if lastpass == new_pass_1:
+            ph.verify(current_user.password_hash, body.lastpass)
+            if body.new_pass_1 == body.new_pass_2:
+                if body.lastpass == body.new_pass_1:
                     raise HTTPException(
                         status_code=status.HTTP_403_FORBIDDEN,
                         detail="One of the fields is invalid",
                     )
-                current_user.password_hash = ph.hash(new_pass_1)
+                current_user.password_hash = ph.hash(body.new_pass_1)
                 db.commit()
                 delete_all_sessions(db, current_user)
                 mail_reset_password(current_user)
