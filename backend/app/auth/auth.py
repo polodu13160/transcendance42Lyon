@@ -10,7 +10,11 @@ import os
 from app.core.env import ENVIRONMENT, BACKEND_CRYPTO_WALLET, BACKEND_PRIVATE_KEY
 from fastapi import HTTPException, status
 from app.schemas.Wallet import WalletSchema
+
+### For Tests ###
 from app.tests_back import edit_nickname
+# from app.following import follow_user
+from app.tests_back import test_follow
 
 # argon2 for hash password and verify the hash 
 
@@ -121,12 +125,12 @@ def nicknameAuth(nickname: str, password: str, db:Session) ->tuple[Users, str]:
     return user, token  # supprimer quand les routes seront branchées
 
 async def create_default_admin(db: Session):
-    if db.scalar(select(Users).where(Users.nick_name == "admin")) is not None:
+    if db.scalar(select(Users).where(Users.nick_name == "gaducurt")) is not None:
         return
-    user = Users(
-        first_name="Site",
-        last_name="Admin",
-        nick_name="admin",
+    user1 = Users(
+        first_name="Site1",
+        last_name="Admin1",
+        nick_name="gaducurt",
         user_email="gautier.ducurtil@gmail.com",
         password_hash=PasswordHasher().hash("admin"),
         is_email_verified=True,
@@ -134,9 +138,55 @@ async def create_default_admin(db: Session):
         key_private_wallet=BACKEND_PRIVATE_KEY,
         nb_data_exports_today=0,
     )
-    db.add(user)
+    if db.scalar(select(Users).where(Users.nick_name == "pde-petr")) is not None:
+            return
+    user2 = Users(
+        first_name="Site2",
+        last_name="Admin2",
+        nick_name="pde-petr",
+        user_email="gautier.ducurtil@test2.com",
+        password_hash=PasswordHasher().hash("admin"),
+        is_email_verified=True,
+        address_wallet=BACKEND_CRYPTO_WALLET,
+        key_private_wallet=BACKEND_PRIVATE_KEY,
+        nb_data_exports_today=0,
+    )
+    if db.scalar(select(Users).where(Users.nick_name == "jpiquet")) is not None:
+            return
+    user3 = Users(
+        first_name="Site3",
+        last_name="Admin3",
+        nick_name="jpiquet",
+        user_email="gautier.ducurtil@test3.com",
+        password_hash=PasswordHasher().hash("admin"),
+        is_email_verified=True,
+        address_wallet=BACKEND_CRYPTO_WALLET,
+        key_private_wallet=BACKEND_PRIVATE_KEY,
+        nb_data_exports_today=0,
+    )
+    if db.scalar(select(Users).where(Users.nick_name == "karamire")) is not None:
+            return
+    user4 = Users(
+        first_name="Site4",
+        last_name="Admin4",
+        nick_name="karamire",
+        user_email="gautier.ducurtil@test4.com",
+        password_hash=PasswordHasher().hash("admin"),
+        is_email_verified=True,
+        address_wallet=BACKEND_CRYPTO_WALLET,
+        key_private_wallet=BACKEND_PRIVATE_KEY,
+        nb_data_exports_today=0,
+    )
+    db.add(user1)
+    db.add(user2)
+    db.add(user3)
+    db.add(user4)
     db.commit()
-    token = create_session(user, db)
+    token = create_session(user1, db)
+    token = create_session(user2, db)
+    token = create_session(user3, db)
+    token = create_session(user4, db)
+    test_follow(db)
     # print("token = " + token, flush=True)
     # edit_nickname("admin", db, user)
     # await request_export(db, user)

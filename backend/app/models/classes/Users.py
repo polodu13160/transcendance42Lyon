@@ -4,10 +4,18 @@ from app.core.env import SECRET_KEY
 import datetime
 from sqlalchemy import String, Integer, DateTime, ForeignKey
 from sqlalchemy import func, BigInteger
+from sqlalchemy import Table, Column, CheckConstraint
 from sqlalchemy.orm import relationship
 from sqlalchemy_utils import StringEncryptedType
 from sqlalchemy_utils.types.encrypted.encrypted_type import AesGcmEngine
 
+follow = Table(
+    "follow",
+    Base.metadata,
+    Column("id_follower", BigInteger, ForeignKey("users.id_user", ondelete="CASCADE"), primary_key=True),
+    Column("id_followed", BigInteger, ForeignKey("users.id_user", ondelete="CASCADE"), primary_key=True),
+    CheckConstraint("id_follower <> id_followed", name="ck_no_self_follow")
+)
 
 class Users(Base):
     __tablename__ = "users"
@@ -40,5 +48,15 @@ class Users(Base):
     nb_data_exports_today: Mapped[int] = mapped_column(type_=Integer, nullable=True)
     date_of_third_export: Mapped[datetime.datetime] = mapped_column(type_=DateTime(True), nullable=True)
 
-    # followers: Mapped[list["Users"]] = relationship(foreign_keys=[nom de colone follow])
-    # following: Mapped[list["Users"]] = relationship(foreign_keys=[nom de colone following])
+    followers: Mapped[list["Users"]] = relationship(
+        secondary=follow,
+        primaryjoin=lambda: Users.id_user == follow.c.id_followed,
+        secondaryjoin=lambda: Users.id_user == follow.c.id_follower,
+        back_populates="following"
+    )
+    following: Mapped[list["Users"]] = relationship(
+        secondary=follow,
+        primaryjoin=lambda: Users.id_user == follow.c.id_follower,
+        secondaryjoin=lambda: Users.id_user == follow.c.id_followed,
+        back_populates="followers"
+    )
