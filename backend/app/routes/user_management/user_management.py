@@ -4,13 +4,13 @@ from typing import Annotated
 from app.models.base import get_db
 from sqlalchemy import select
 from app.models import Users
-from app.auth.sessions import get_user_from_token
 from fastapi import HTTPException
 from sqlalchemy.exc import IntegrityError
 from app.gdpr.manage_user_mail import mail_nickname, mail_reset_password
 from argon2 import PasswordHasher
 from argon2.exceptions import VerifyMismatchError
 from app.routes.auth.auth import get_current_user
+from app.auth.sessions import delete_all_sessions
 
 routerManage = APIRouter(
     prefix="/manage"
@@ -112,7 +112,7 @@ def reset_password_request(lastpass: str, new_pass_1: str, new_pass_2: str, curr
                     )
                 current_user.password_hash = ph.hash(new_pass_1)
                 db.commit()
-                
+                delete_all_sessions(db, current_user)
                 mail_reset_password(current_user)
             else:
                 raise HTTPException(
