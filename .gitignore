@@ -29,6 +29,7 @@ dist-ssr
 # Frontend documentation: kept locally, never committed
 front/**/*.md
 frontend/**/*.md
+/documentation_favoris_navigation_pagination.md
 
 # Local Vite cache
 .vite/

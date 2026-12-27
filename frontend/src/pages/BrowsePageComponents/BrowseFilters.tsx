@@ -32,6 +32,15 @@ export default function BrowseFilters(props: FiltersProps) {
             </div>
             <div className="w-full mt-6 gap-2 flex flex-row flex-wrap">
                 <FilterSelect
+                    label="Sort by franchise"
+                    option={[
+                        { value: "asc", label: "A–Z" },
+                        { value: "desc", label: "Z–A" },
+                    ]}
+                    currentValue={props.filters.way}
+                    onChange={(way) => props.onFiltersChange({...props.filters, way, offset: 0})}
+                />
+                <FilterSelect
                     label="Rarity"
                     option={[
                         { value: "", label: "All rarity" },

@@ -37,17 +37,17 @@ export default function DesktopNavBar(props: DesktopNavBarProps) {
 
             <nav className="flex flex-col w-full gap-2 p-2">
 
-                <NavButton linkTo="/" imgSrc={packImg} pageName="Open Pack" />
-                <NavButton linkTo="/collection" imgSrc={collectionImg} pageName="Collection" />
-                <NavButton linkTo="/browse-all" imgSrc={globeImg} pageName="Browse All" />
-                <NavButton linkTo="/market" imgSrc={storeImg} pageName="Market" />
-                <NavButton linkTo="/trade" imgSrc={arrowImg} pageName="Trade" />
-                <NavButton linkTo="/leaderboard" imgSrc={trophyImg} pageName="Leader Board" />
+                <NavButton disabled={!props.isAuth} linkTo="/" imgSrc={packImg} pageName="Open Pack" />
+                <NavButton disabled={!props.isAuth} linkTo="/collection" imgSrc={collectionImg} pageName="Collection" />
+                <NavButton disabled={!props.isAuth} linkTo="/browse-all" imgSrc={globeImg} pageName="Browse All" />
+                <NavButton disabled={!props.isAuth} linkTo="/market" imgSrc={storeImg} pageName="Market" />
+                <NavButton disabled={!props.isAuth} linkTo="/trade" imgSrc={arrowImg} pageName="Trade" />
+                <NavButton disabled={!props.isAuth} linkTo="/leaderboard" imgSrc={trophyImg} pageName="Leader Board" />
 
                 <hr className="border-t border-accent-soft my-2 scale-90" />
 
-                <NavButton linkTo="/profil" imgSrc={profilImg} pageName="My Profil" />
-                <NavButton linkTo="/settings" imgSrc={settingsImg} pageName="Settings" />
+                <NavButton disabled={!props.isAuth} linkTo="/profil" imgSrc={profilImg} pageName="My Profil" />
+                <NavButton disabled={!props.isAuth} linkTo="/settings" imgSrc={settingsImg} pageName="Settings" />
             </nav>
 
             {

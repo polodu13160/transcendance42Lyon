@@ -111,14 +111,13 @@ export async function getCollection(token: string, filters: CollectionFiltersPar
     if (filters.name !== undefined) {
         collectionParamsFormated.append("name", filters.name)
     }
+    collectionParamsFormated.append("way", filters.way)
     collectionParamsFormated.append("limit", String(filters.limit))
     collectionParamsFormated.append("offset", String(filters.offset))
 
     const params = collectionParamsFormated.toString()
 
     const finalUrl = "/api/v1/collection/filter/me" + `${params.length > 0 ? "?" + params : ""}`
-
-    console.log(`Fetching collection ${finalUrl}`);
 
     const response = await fetch(finalUrl, {
         method: "GET",
@@ -133,3 +132,16 @@ export async function getCollection(token: string, filters: CollectionFiltersPar
     return await response.json();
 }
 
+export async function toggleFavorite(token: string, id_getexchange: number): Promise<void> {
+    const response = await fetch(`/api/v1/collection/add_or_remove_favorites/${id_getexchange}`, {
+        method: "PUT",
+        headers: {
+            Authorization: `Bearer ${token}`,
+        },
+    });
+
+    if (response.status === 412)
+        throw new Error("You can have up to 10 favorites. Remove one first.");
+    if (!response.ok)
+        throw new Error("Unable to update this favorite. Refresh your collection.");
+}

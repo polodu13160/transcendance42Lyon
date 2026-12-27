@@ -30,6 +30,7 @@ export default function MarketPage({walletBalance}: {walletBalance: string | nul
         offset: 0,
         way: "desc",
     });
+    const [emptyPage, setEmptyPage] = useState<number | null>(null);
     const [marketResult, setMarketResult] = useState<MarketResult | null>(null);
     const [selectedId, setSelectedId] = useState<number | null>(null);
     const [now, setNow] = useState(() => Date.now());
@@ -51,12 +52,21 @@ export default function MarketPage({walletBalance}: {walletBalance: string | nul
 
         const socket = connectMarket(token, marketFilters);
 
+        function showCards(cards: PackCards[]) {
+            if (cards.length === 0 && marketFilters.offset > 0) {
+                setEmptyPage(marketFilters.offset);
+                setMarketFilters({...marketFilters, offset: marketFilters.offset - 1});
+                return;
+            }
+            setMarketResult({filters: marketFilters, cards});
+        }
+
         socket.onmessage = (event: MessageEvent<string>) => {
             try {
                 const cards: PackCards[] = JSON.parse(event.data);
                 if (!Array.isArray(cards))
                     throw new Error("Invalid market response");
-                setMarketResult({filters: marketFilters, cards});
+                showCards(cards);
             } catch {
                 setMarketResult({filters: marketFilters, cards: [], error: "Unable to read the market list."});
             }
@@ -64,7 +74,7 @@ export default function MarketPage({walletBalance}: {walletBalance: string | nul
 
         socket.onclose = (event) => {
             if (event.code === 4000) {
-                setMarketResult({filters: marketFilters, cards: []});
+                showCards([]);
                 return;
             }
 
@@ -84,6 +94,7 @@ export default function MarketPage({walletBalance}: {walletBalance: string | nul
 
     function handleFiltersChange(filters: CollectionFiltersParams) {
         setSelectedId(null);
+        setEmptyPage(null);
         setMarketFilters(filters);
     }
 
@@ -130,7 +141,7 @@ export default function MarketPage({walletBalance}: {walletBalance: string | nul
             )}
             <Pagination
                 actualPage={marketFilters.offset + 1}
-                hasNextPage={cardPage.length === marketFilters.limit}
+                hasNextPage={cardPage.length === marketFilters.limit && emptyPage !== marketFilters.offset + 1}
                 onPageChange={(page) => handleFiltersChange({...marketFilters, offset: page - 1})}
             />
         </main>

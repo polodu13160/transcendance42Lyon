@@ -1,3 +1,4 @@
+import {getTotalData} from "@/services/collectionApi";
 import BrowseFilters from "@/pages/BrowsePageComponents/BrowseFilters.tsx";
 import BrowseGrid from "@/pages/BrowsePageComponents/BrowseGrid.tsx";
 
@@ -6,13 +7,17 @@ import {useEffect, useState} from "react"
 import Pagination from "@/components/ui/Pagination";
 
 import {getBrowseCards, getBrowseCardsFranchise, getBrowseCardsGenre} from "@/services/browseApi.ts";
-import type {ApiCard, CardRarity, CollectionCard} from "@/types/card.ts";
+import {mapBrowseCard} from "@/lib/mapPackCards";
+import type {CollectionCard} from "@/types/card.ts";
 import type {BrowseFilterParams} from "@/types/browse.ts";
 import BrowseSummary from "@/pages/BrowsePageComponents/BrowseSummary.tsx";
 
 export default function BrowsePage() {
 
-    const [actualPage, setActualPage] = useState(1);
+    const [filteredTotal, setFilteredTotal] = useState<number>()
+    const [totalCards, setTotalCards] = useState(0);
+
+
     const [browseFranchise, setBrowseFranchise] = useState<string[]>([]);
     const [browseGenres, setBrowseGenres] = useState<string[]>([]);
     const [browseEntry, setBrowseEntry] = useState<CollectionCard[]>([]);
@@ -27,23 +32,10 @@ export default function BrowsePage() {
         way: "asc"
     });
 
-    function handleCardRarity(rarity: number | null): CardRarity {
-        switch (rarity) {
-            case 1:
-                return "uncommon"
-            case 2:
-                return "rare"
-            case 3:
-                return "epic"
-            case 4:
-                return "legendary"
-            default:
-                return "common"
-        }
-    }
+    const isFiltered = Boolean(browseFilters.name || browseFilters.genre || browseFilters.franchise
+        || browseFilters.colors !== undefined || browseFilters.is_dlc !== undefined);
 
     function setPagination(index : number) {
-        console.log(index);
         setBrowseFilters({...browseFilters, offset: index - 1});
     }
 
@@ -74,11 +66,17 @@ export default function BrowsePage() {
             }
 
         }
+        const token = localStorage.getItem("access_token");
+        if (token) {
+            getTotalData(token).then(setTotalCards).catch(() => console.log("Error loading total cards"));
+        }
         void loadFranchise();
         void loadGenres();
     }, [])
 
     useEffect(() => {
+        let ignore = false;
+
         async function loadBrowse() {
 
             const token = localStorage.getItem("access_token")
@@ -87,33 +85,23 @@ export default function BrowsePage() {
             }
 
             try {
-                const browseCards : ApiCard[] = await getBrowseCards(token, browseFilters)
-                console.log("browse", browseCards)
-                const entries : CollectionCard[] = browseCards.map((entry) => {
-
-                    return {
-                        ...entry,
-                        id: String(entry.id_card),
-                        resume: entry.description,
-                        image: entry.covers_urls[0],
-                        isGame: entry.game_type,
-                        isShiny: false,
-                        rarity: handleCardRarity(entry.colors)
-                    }
-                })
-                setBrowseEntry(entries)
-                setActualPage(browseFilters.offset + 1);
+                const {cards, total} = await getBrowseCards(token, browseFilters);
+                if (ignore)
+                    return;
+                setFilteredTotal(total)
+                setBrowseEntry(cards.map(mapBrowseCard))
             } catch {
                 console.log("Error loading collection")
             }
 
         }
         void loadBrowse();
+        return () => { ignore = true; };
     }, [browseFilters]);
 
     return (
         <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-4 pb-[calc(env(safe-area-inset-bottom)+6rem)] md:p-8">
-            <BrowseSummary />
+            <BrowseSummary totalCards={totalCards} />
             <BrowseFilters
                 filters={browseFilters}
                 onFiltersChange={setBrowseFilters}
@@ -121,7 +109,13 @@ export default function BrowsePage() {
                 genres={browseGenres}
             />
             <BrowseGrid cardPage={browseEntry} />
-            <Pagination actualPage={actualPage} hasNextPage={browseEntry.length === browseFilters.limit} onPageChange={setPagination} />
+            <Pagination
+                actualPage={browseFilters.offset + 1}
+                totalCards={isFiltered ? filteredTotal : totalCards}
+                hasNextPage={browseEntry.length === browseFilters.limit}
+                limit={browseFilters.limit}
+                onPageChange={setPagination}
+            />
         </main>
     )
 }
