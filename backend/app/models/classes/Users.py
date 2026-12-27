@@ -39,3 +39,6 @@ class Users(Base):
 
     nb_data_exports_today: Mapped[int] = mapped_column(type_=Integer, nullable=True)
     date_of_third_export: Mapped[datetime.datetime] = mapped_column(type_=DateTime(True), nullable=True)
+
+    # followers: Mapped[list["Users"]] = relationship(foreign_keys=[nom de colone follow])
+    # following: Mapped[list["Users"]] = relationship(foreign_keys=[nom de colone following])
