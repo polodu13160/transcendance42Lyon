@@ -4,6 +4,7 @@ import GameCard from "@/features/cards/GameCard";
 import CardModal from "@/features/cards/CardModal";
 import type { GameCardProps } from "@/types/card";
 import sampleCards from "../../test_data/cardsData.json";
+
 import CryptoChart from "@/components/ui/CryptoChart.tsx";
 
 const sample = sampleCards[12];

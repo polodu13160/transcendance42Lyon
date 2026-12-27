@@ -90,10 +90,13 @@ export default function CollectionPage() {
             if (!token)
                 return
             try {
-                const nbCards: number = await getCollectionData(token)
-                const nbTotalCards: number = await getTotalData(token)
-                const nbDuplicates: number = await getDuplicateCount(token)
-                const nbShiny: number = await getColorsCount(token)
+                const [nbCards, nbTotalCards, nbDuplicates, nbShiny] = await Promise.all([
+                    getCollectionData(token),
+                    getTotalData(token),
+                    getDuplicateCount(token),
+                    getColorsCount(token),
+                ])
+
                 if (ignore)
                     return;
                 setNumberTotalCards(nbTotalCards)
