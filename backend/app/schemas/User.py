@@ -74,4 +74,9 @@ class User_schema(BaseModel):
     amount_crypto: float
     date_free_pack: datetime.datetime
 
+class Reset_password_body(BaseModel):
+    lastpass: str
+    new_pass1: str
+    new_pass2: str
+
 
