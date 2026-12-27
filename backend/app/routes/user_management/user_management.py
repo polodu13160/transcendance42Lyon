@@ -16,37 +16,6 @@ routerManage = APIRouter(
     prefix="/manage"
 )
 
-@routerManage.get(
-        "/get_user_from_nickname",
-        summary="Find a user by their nickname",
-        response_model=None,
-        description="""
-Returns the public profile of the user whose nickname exactly matches the given one.
-
-* **nickname**: Nickname to look up (case-sensitive).
-
-**Returned fields:**
-* **nick_name**: The user's nickname.
-* **image_profile_url**: URL of the user's profile picture, or `null` if none is set.
-
-**Errors:**
-* `404`: No user has this nickname.
-
-**Header required:**
-`Authorization: Bearer <SESSION_TOKEN>`
-"""
-)
-def get_user_from_nickname(nickname: str, db: Annotated[Session, Depends(get_db)]) -> Users | None:
-    user = db.scalars(
-        select(Users).where(Users.nick_name == nickname)
-    ).first()
-    if user is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="User not found",
-        )
-    return user
-
 @routerManage.put(
     "/edit_nickname",
     summary="Edit a new nickname of a user",
