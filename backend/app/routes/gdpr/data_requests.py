@@ -21,6 +21,20 @@ routerGDPR = APIRouter(
 @routerGDPR.get(
     "/export",
     summary="Request for export datas",
+    description="""
+Sends the authenticated user's personal data by email, as a PDF attached to a message sent to the address on file.
+
+The export contains the first name, last name, nickname, account creation date, email address and wallet address.
+
+The number of exports is limited: after 3 requests, the user must wait before requesting a new export.
+
+**Errors:**
+* `403`: The user's email address is not verified.
+* `429`: The export limit has been reached. Try again later.
+
+**Header required:**
+`Authorization: Bearer <SESSION_TOKEN>`
+"""
 )
 def request_export(db: Annotated[Session, Depends(get_db)], user: Annotated[Session, Depends(get_current_user)]):
     if user.is_email_verified and user.nb_data_exports_today < 3 or user.nb_data_exports_today is None:
@@ -40,7 +54,18 @@ def request_export(db: Annotated[Session, Depends(get_db)], user: Annotated[Sess
 
 @routerGDPR.delete(
     "/delete",
-    summary="Request for datas deletion"
+    summary="Request for datas deletion",
+    description="""
+Permanently deletes the authenticated user's account and personal data, then sends a confirmation email to the address on file.
+
+All active sessions of the user are closed. **This action is irreversible.**
+
+**Errors:**
+* `401`: The session token is missing, invalid or expired.
+
+**Header required:**
+`Authorization: Bearer <SESSION_TOKEN>`
+""",
 )
 def request_delete(db: Annotated[Session, Depends(get_db)], user: Annotated[Session, Depends(get_current_user)]):
     delete_all_sessions(db, user)

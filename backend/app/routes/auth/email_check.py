@@ -14,6 +14,18 @@ class VerifyMailBody(BaseModel):
 @routerAuth.post(
         "/verify_mail",
         summary="Verify code sent",
+        description="""
+Checks the verification code received by email. On success, the email address is marked as verified and the code is consumed.
+
+* **code**: The 6-digit code received by email.
+
+**Errors:**
+* `400`: The code is invalid or has expired.
+* `401`: The session token is missing, invalid or expired.
+
+**Header required:**
+`Authorization: Bearer <SESSION_TOKEN>`
+"""
 )
 def verify_mail(body: VerifyMailBody, db: Annotated[Session, Depends(get_db)], user: Annotated[Session, Depends(get_current_user)]):
     if (

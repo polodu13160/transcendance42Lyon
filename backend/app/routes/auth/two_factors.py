@@ -17,6 +17,17 @@ FA_TTL = timedelta(days=5)
 @routerAuth.get(
         "/is_2FA_validated",
         summary="Check if 2FA is validated",
+        description="""
+Tells whether the authenticated user has validated 2FA and whether that validation is still active.
+
+Returns `true` if the 2FA validity period has not expired, `false` otherwise.
+
+**Errors:**
+* `401`: The session token is missing, invalid or expired.
+
+**Header required:**
+`Authorization: Bearer <SESSION_TOKEN>`
+"""
 )
 def is_2FA_validated(user: Annotated[Session, Depends(get_current_user)]):
     if (user._2fa_valid_untill <= datetime.now(timezone.utc)):
@@ -26,6 +37,18 @@ def is_2FA_validated(user: Annotated[Session, Depends(get_current_user)]):
 @routerAuth.post(
         "/verify_2FA",
         summary="Verify code sent",
+        description="""
+Checks the 2FA code received by email. On success, 2FA is considered validated for 5 days, the email address is marked as verified and the code is consumed.
+
+* **code**: The 6-digit code received by email.
+
+**Errors:**
+* `400`: The code is invalid or has expired.
+* `401`: The session token is missing, invalid or expired.
+
+**Header required:**
+`Authorization: Bearer <SESSION_TOKEN>`
+"""
 )
 def verify_2FA(body: VerifyMailBody, db: Annotated[Session, Depends(get_db)], user: Annotated[Session, Depends(get_current_user)]):
     if (
@@ -44,4 +67,4 @@ def verify_2FA(body: VerifyMailBody, db: Annotated[Session, Depends(get_db)], us
     user.code_expire_at = None
     db.commit()
     create_session(user, db)
-    return {"message":"email verified"}
+    return {"message":"user verified"}
