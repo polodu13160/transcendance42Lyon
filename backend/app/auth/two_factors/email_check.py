@@ -1,4 +1,4 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException, status
 from fastapi_mail import FastMail, MessageSchema, ConnectionConfig
 from starlette.responses import JSONResponse
 from app.models.classes.Users import Users
@@ -38,8 +38,14 @@ def send_verification_mail(db: Session, user : Users):
         body=template,
         subtype="html"
     )
-    fm = FastMail(mail_conf)
-    from_thread.run(fm.send_message, message)
-    db.add(user)
-    db.commit()
-    return JSONResponse(status_code=200, content={"message":"email has been sent"})
+    try:
+        fm = FastMail(mail_conf)
+        from_thread.run(fm.send_message, message)
+        db.add(user)
+        db.commit()
+    except Exception:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Could not send the email",
+        )
+    # return JSONResponse(status_code=200, content={"message":"email has been sent"})

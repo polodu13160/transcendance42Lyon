@@ -28,6 +28,7 @@ import app.routes.market.market_list
 from app.routes.gdpr.data_requests import routerGDPR
 
 from app.routes.oauth2.oauth2 import routerOAuth
+import app.routes.oauth2
 
 from app.routes.profile.profile import routerProfile
 import app.routes.profile.connected
