@@ -76,7 +76,7 @@ class User_schema(BaseModel):
 
 class Reset_password_body(BaseModel):
     lastpass: str
-    new_pass1: str
-    new_pass2: str
+    new_pass_1: str
+    new_pass_2: str
 
 
