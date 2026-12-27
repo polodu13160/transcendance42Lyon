@@ -45,7 +45,7 @@ export default function FavoritesCarousel({favorites, loading, error}: Favorites
 
 
     return (
-        <section aria-label="My favorites" className="min-w-0 rounded-2xl border border-border bg-panel p-4 md:p-6">
+        <section aria-label="My favorites" className="min-w-0 rounded-2xl border border-border bg-panel p-3 sm:p-4 md:p-6">
             <div className="flex items-center justify-between gap-2">
                 <h2 className="flex items-center gap-2 text-xl font-bold text-foreground">
                     <FiHeart className="text-action" fill="currentColor" /> My favorites
@@ -70,9 +70,9 @@ export default function FavoritesCarousel({favorites, loading, error}: Favorites
                 <p className="mt-4 text-muted">Tap a heart in Collection to add a favorite.</p>
             )}
             <div ref={carousel} onScroll={updateButtons}
-                 className="flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth motion-reduce:scroll-auto">
+                 className="flex snap-x snap-mandatory gap-3 sm:gap-4 overflow-x-auto scroll-smooth motion-reduce:scroll-auto">
                 {favorites.map((entry) => (
-                    <div key={entry.card_user.id_getexchanges} className="w-4/5 shrink-0 snap-start py-4 [@media(pointer:coarse)]:[&_.t-tilt]:pointer-events-none sm:w-[calc((100%-1rem)/2)] md:w-[calc((100%-2rem)/3)] lg:w-[calc((100%-1rem)/2)]">
+                    <div key={entry.card_user.id_getexchanges} className="w-[calc((100%-0.75rem)/2)] shrink-0 snap-start py-2 sm:py-4 [@media(pointer:coarse)]:[&_.t-tilt]:pointer-events-none sm:w-[calc((100%-1rem)/2)] md:w-[calc((100%-2rem)/3)] lg:w-[calc((100%-1rem)/2)]">
                         <PortraitCard card={mapPackCards(entry)} />
                     </div>
                 ))}

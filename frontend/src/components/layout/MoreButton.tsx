@@ -3,6 +3,15 @@ import { useState } from "react";
 
 import profilImg from "../../assets/icons/user-round.svg"
 
+import trophyImg from "../../assets/icons/trophy.svg"
+import settingsImg from "../../assets/icons/settings.svg"
+
+const links = [
+    {path: "/leaderboard", icon: trophyImg, name: "Leaderboard"},
+    {path: "/profil", icon: profilImg, name: "Profil"},
+    {path: "/settings", icon: settingsImg, name: "Settings"},
+]
+
 interface MoreButtonProps {
 
     imgSrc: string;
@@ -51,14 +60,17 @@ export default function MoreButton(props: MoreButtonProps) {
                     ?   <div className="items-start p-2 text-accent text-[14px] bg-surface-raised border-4 border-border gap-2 rounded-xl w-[min(72vw,18rem)] flex flex-col absolute bottom-full right-0 shadow-xl">
                             {props.isAuth && (
                                 <>
-                                    <NavLink to="/profil" className={getNavLinkClass} onClick={() => setDropDown(false)}>
-                                        <img
-                                            className="w-6 h-6 shrink-0"
-                                            src={profilImg}
-                                            alt=""
-                                        />
-                                        <span>Profil</span>
-                                    </NavLink>
+                                    {links.map((link) => (
+                                        <NavLink
+                                            key={link.path}
+                                            to={link.path}
+                                            className={getNavLinkClass}
+                                            onClick={() => setDropDown(false)}
+                                        >
+                                            <img className="size-6 shrink-0" src={link.icon} alt="" />
+                                            <span>{link.name}</span>
+                                        </NavLink>
+                                    ))}
                                     <hr className="w-full border-border" />
                                 </>
                             )}
