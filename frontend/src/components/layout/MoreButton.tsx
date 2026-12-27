@@ -49,24 +49,19 @@ export default function MoreButton(props: MoreButtonProps) {
             {
                     dropDown 
                     ?   <div className="items-start p-2 text-accent text-[14px] bg-surface-raised border-4 border-border gap-2 rounded-xl w-[min(72vw,18rem)] flex flex-col absolute bottom-full right-0 shadow-xl">
-                            <NavLink to="/profil" className={getNavLinkClass} onClick={() => setDropDown(false)}>
-                                <img
-                                    className="w-6 h-6 shrink-0"
-                                    src={profilImg}
-                                    alt=""
-                                />
-                                <span>Profil</span>
-                            </NavLink>
-                            {/*<NavLink to="/settings" className={getNavLinkClass}>*/}
-                            {/*    <img*/}
-                            {/*        className="w-6 h-6 shrink-0"*/}
-                            {/*        src={settingsImg}*/}
-                            {/*        alt=""*/}
-                            {/*    />*/}
-                            {/*    <span>Settings</span>*/}
-                            {/*</NavLink>*/}
-
-                            <hr className="w-full border-border" />
+                            {props.isAuth && (
+                                <>
+                                    <NavLink to="/profil" className={getNavLinkClass} onClick={() => setDropDown(false)}>
+                                        <img
+                                            className="w-6 h-6 shrink-0"
+                                            src={profilImg}
+                                            alt=""
+                                        />
+                                        <span>Profil</span>
+                                    </NavLink>
+                                    <hr className="w-full border-border" />
+                                </>
+                            )}
                             {props.isAuth ? (
                                 <button
                                     type="button"

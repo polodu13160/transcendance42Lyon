@@ -8,7 +8,7 @@ from sqlalchemy_utils import create_database, database_exists
 from app.scripts.recover_igdb import run
 from app.models.base import engine, SessionLocal
 from prometheus_fastapi_instrumentator import Instrumentator
-from app.routes import routerAuth, routerCollections, routerMarkets, routerPacks, routerOAuth, routerWallet, routerProfile  #, routerGDPR
+from app.routes import routerAuth, routerCollections, routerMarkets, routerPacks, routerOAuth, routerWallet, routerProfile , routerGDPR, routerManage
 from app.routes.utils import routerUtils
 from app.routes.health import routerHealth
 # from app.routes.collections import routerCollection
@@ -87,7 +87,8 @@ app.include_router(router=routerCollections, prefix=prefix, tags=["collection"])
 app.include_router(router=routerMarkets, prefix=prefix ,tags=["market"])
 app.include_router(router=routerWallet, prefix=prefix ,tags=["wallet"])
 app.include_router(router=routerProfile, prefix=prefix ,tags=["profile"])
-# app.include_router(router=routerGDPR, prefix=prefix ,tags=["gdpr"])
+app.include_router(router=routerGDPR, prefix=prefix ,tags=["gdpr"])
+app.include_router(router=routerManage, prefix=prefix ,tags=["manage"])
 
 app.add_middleware(SessionMiddleware, secret_key=os.environ["SESSION_SECRET"], session_cookie="oauth_state", https_only=False)
 app.include_router(routerOAuth)

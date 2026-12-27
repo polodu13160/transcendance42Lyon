@@ -32,7 +32,7 @@ export async function getBrowseCardsGenre(token: string) {
 }
 
 
-export async function getBrowseCards(token: string, filters: BrowseFilterParams) : Promise<ApiCard[]> {
+export async function getBrowseCards(token: string, filters: BrowseFilterParams) : Promise<{cards: ApiCard[], total?: number}> {
 
     const browseParamsFormated = new URLSearchParams();
 
@@ -49,6 +49,7 @@ export async function getBrowseCards(token: string, filters: BrowseFilterParams)
         browseParamsFormated.append("name", filters.name)
     }
 
+    browseParamsFormated.append("way", filters.way)
     browseParamsFormated.append("limit", String(filters.limit))
     browseParamsFormated.append("offset", String(filters.offset))
 
@@ -56,7 +57,6 @@ export async function getBrowseCards(token: string, filters: BrowseFilterParams)
 
     const finalUrl = "/api/v1/collection/filter/all" + `${params.length > 0 ? "?" + params : ""}`
 
-    console.log(finalUrl);
 
     const response = await fetch(finalUrl, {
         method: "GET",
@@ -69,5 +69,12 @@ export async function getBrowseCards(token: string, filters: BrowseFilterParams)
         throw new Error(response.statusText);
     }
 
-    return await response.json();
+    const data = await response.json();
+    if (Array.isArray(data))
+        return {cards: data};
+
+    if (!Array.isArray(data?.cards))
+        throw new Error("Invalid browse response");
+
+    return {cards: data.cards, total: data.total};
 }

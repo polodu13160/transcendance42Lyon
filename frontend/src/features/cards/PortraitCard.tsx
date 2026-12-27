@@ -7,7 +7,7 @@ export default function PortraitCard({ card }: { card: GameCardProps }) {
         return <GameCard {...card} className="w-full" responsive />;
 
     return (
-        <div className="relative aspect-[300/444] overflow-hidden rounded-[6%] shadow-[0_0_14px_#62dbf549,0_0_22px_#c084fc33]">
+        <div className="relative aspect-[300/444] overflow-hidden rounded-[5.333%/3.604%] shadow-[0_0_14px_#62dbf549,0_0_22px_#c084fc33]">
             <div className="absolute top-1/2 left-1/2 w-[148%] -translate-x-1/2 -translate-y-1/2 rotate-90">
                 <GameCard {...card} className="w-full" responsive />
             </div>

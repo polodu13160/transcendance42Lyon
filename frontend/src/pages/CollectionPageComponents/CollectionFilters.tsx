@@ -31,7 +31,16 @@ export default function CollectionFilters(props: FiltersProps) {
 
             </div>
             <div className="w-full mt-6 gap-2 flex flex-row flex-wrap">
-                <FilterButton active={props.filters.is_shiny === true} onClick={() => props.onFiltersChange({...props.filters, is_shiny: props.filters.is_shiny === true ? undefined : true})}>Alternative</FilterButton>
+                <FilterButton active={props.filters.is_shiny === true} onClick={() => props.onFiltersChange({...props.filters, is_shiny: props.filters.is_shiny === true ? undefined : true, offset: 0})}>Alternative</FilterButton>
+                <FilterSelect
+                    label="Sort by date"
+                    option={[
+                        { value: "desc", label: "Newest" },
+                        { value: "asc", label: "Oldest" },
+                    ]}
+                    currentValue={props.filters.way}
+                    onChange={(way) => props.onFiltersChange({...props.filters, way, offset: 0})}
+                />
                 <FilterSelect
                     label="Rarity"
                     option={[

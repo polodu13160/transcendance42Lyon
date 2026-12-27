@@ -25,7 +25,7 @@ import app.routes.market.auction
 import app.routes.market.auctionning
 import app.routes.market.market_list
 
-# from app.routes.gdpr.data_requests import routerGDPR
+from app.routes.gdpr.data_requests import routerGDPR
 
 from app.routes.oauth2.oauth2 import routerOAuth
 
@@ -35,5 +35,5 @@ import app.routes.profile.user
 
 from app.routes.wallet.wallet_to_name import routerWallet, wallet_to_nickname
 
-
-
+from app.routes.user_management.user_management import routerManage
+import app.routes.user_management

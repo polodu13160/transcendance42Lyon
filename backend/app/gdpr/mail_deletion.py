@@ -41,7 +41,7 @@ def mail_deletion(user: Users):
             attachments=[pdf_del_path]
         )
         fm = FastMail(mail_conf)
-        from_thread.run(fm.send_message(message))
+        from_thread.run(fm.send_message, message)
     finally:
         for path in [pdf_del_path]:
             if os.path.exists(path):

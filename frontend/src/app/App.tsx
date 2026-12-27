@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { BrowserRouter, Routes, Route } from "react-router";
+import { BrowserRouter, Routes, Route, Navigate, Outlet } from "react-router";
 
 // Pages
 import HomePage from "../pages/HomePage";
@@ -164,17 +164,21 @@ export default function App() {
 
                     <main className="min-w-0 flex-1">
                         {logoutError && <p role="alert" className="p-4 text-sm text-foreground">{logoutError}</p>}
-                        <Routes key={currentUser?.id_user ?? "guest"}>
-                            <Route path="/" element={<HomePage currentUser={currentUser} isCheckingAuth={isCheckingAuth} />} />
-                            <Route path="/collection" element={<CollectionPage />} />
-                            <Route path="/market" element={<MarketPage walletBalance={walletBalance} />} />
-                            <Route path="/browse-all" element={<BrowsePage />} />
-                            <Route path="/profil" element={<ProfilPage />} />
-                            <Route path="/settings" element={<SettingsPage />} />
-                            <Route path="/trade" element={<TradePage />} />
-                            <Route path="/play" element={<PlayPage />} />
-                            <Route path="/leaderboard" element={<LeaderboardPage />} />
-                        </Routes>
+                        {!isCheckingAuth && (
+                            <Routes key={currentUser?.id_user ?? "guest"}>
+                                <Route path="/" element={<HomePage currentUser={currentUser} isCheckingAuth={isCheckingAuth} />} />
+                                <Route element={currentUser ? <Outlet /> : <Navigate to="/" replace />}>
+                                    <Route path="/collection" element={<CollectionPage />} />
+                                    <Route path="/market" element={<MarketPage walletBalance={walletBalance} />} />
+                                    <Route path="/browse-all" element={<BrowsePage />} />
+                                    <Route path="/profil" element={<ProfilPage />} />
+                                    <Route path="/settings" element={<SettingsPage />} />
+                                    <Route path="/trade" element={<TradePage username={currentUser?.nick_name} />} />
+                                    <Route path="/play" element={<PlayPage />} />
+                                    <Route path="/leaderboard" element={<LeaderboardPage />} />
+                                </Route>
+                            </Routes>
+                        )}
                     </main>
                 </div>
             </div>

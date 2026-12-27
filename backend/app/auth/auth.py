@@ -8,7 +8,7 @@ from app.core.env import URL_CRYPTO, PORT_CRYPTO
 import requests
 import os
 from app.core.env import ENVIRONMENT, BACKEND_CRYPTO_WALLET, BACKEND_PRIVATE_KEY
-from fastapi import HTTPException
+from fastapi import HTTPException, status
 from app.schemas.Wallet import WalletSchema
 from app.tests_back import edit_nickname
 
@@ -19,18 +19,27 @@ def create_wallet_user():
         address = os.getenv("DEV_WALLET_ADDRESS")
         private_key = os.getenv("DEV_WALLET_PRIVATE_KEY")
         if not address or not private_key:
-            raise HTTPException(503, "Configure DEV_WALLET_ADDRESS and DEV_WALLET_PRIVATE_KEY in .env")
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="Configure DEV_WALLET_ADDRESS and DEV_WALLET_PRIVATE_KEY in .env",
+            )
         if address.lower() == BACKEND_CRYPTO_WALLET.lower():
-            raise HTTPException(503, "The test wallet must differ from the site wallet")
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="The test wallet must differ from the site wallet",
+            )
         return WalletSchema(address=address, private_key=private_key)
     try:
         response = requests.post(
             f"{URL_CRYPTO}:{PORT_CRYPTO}/api/token/createwallet",
-            timeout=10,
+            timeout=20,
         )
         response.raise_for_status()
     except requests.RequestException:
-        raise HTTPException(status_code=502, detail="Error Wallet Creation")
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail="Error Wallet Creation",
+        )
     json_response = response.json()
     return WalletSchema(
         address=json_response["address"],
@@ -74,7 +83,10 @@ def oauth_login(db: Session, email: str, login: str, name: str | None) -> tuple[
         first, _, last = (name or login).partition(" ") 
         user, token = create_user(db, first, last, login, email, None, True)
     elif not user.is_email_verified:
-        raise HTTPException(status_code=403, detail="Error Email Is Not Verified")
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Email Is Not Verified",
+        )
     db.commit()
     # token = create_session(user, db)  # décommenter quand les routes seront branchées
     db.refresh(user)
@@ -125,6 +137,7 @@ async def create_default_admin(db: Session):
     db.add(user)
     db.commit()
     token = create_session(user, db)
+    # print("token = " + token, flush=True)
     # edit_nickname("admin", db, user)
     # await request_export(db, user)
     # await request_export(db, user)

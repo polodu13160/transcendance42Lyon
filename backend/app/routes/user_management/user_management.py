@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 from typing import Annotated
 from app.models.base import get_db
@@ -7,6 +7,10 @@ from app.models import Users
 from app.auth.sessions import get_user_from_token
 from fastapi import HTTPException
 from sqlalchemy.exc import IntegrityError
+from app.gdpr.manage_user_mail import mail_nickname, mail_reset_password
+from argon2 import PasswordHasher
+from argon2.exceptions import VerifyMismatchError
+from app.routes.auth.auth import get_current_user
 
 routerManage = APIRouter(
     prefix="/manage"
@@ -14,26 +18,71 @@ routerManage = APIRouter(
 
 @routerManage.get(
         "/get_user_from_nickname",
-        summary="get user from nickname",
+        summary="Find a user by their nickname",
+        response_model=None,
 )
 def get_user_from_nickname(nickname: str, db: Annotated[Session, Depends(get_db)]) -> Users | None:
     user = db.scalars(
         select(Users).where(Users.nick_name == nickname)
     ).first()
     if user is None:
-        raise HTTPException(404, "User not ffound")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="User not found",
+        )
     return user
 
-@routerManage.post(
+@routerManage.put(
     "/edit_nickname",
-    summary="edit the nickname of a user",
+    summary="Edit a new nickname of a user",
 )
-def edit_nickname(new_nickname: str, db: Annotated[Session, Depends(get_db)], user: Annotated[Session, Depends(get_user_from_token)]):
+def edit_nickname(new_nickname: str, db: Annotated[Session, Depends(get_db)], user: Annotated[Session, Depends(get_current_user)]):
     if user.is_email_verified:
         user.nick_name = new_nickname
         try:
             db.commit()
+            mail_nickname(user)
         except IntegrityError:
-            raise HTTPException(409, "Nickname already used")
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="Nickname already used",
+            )
     else:
-        raise HTTPException(403, "Email is not verified")
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Email is not verified",
+        )
+
+@routerManage.put(
+    "/reset_password",
+    summary="Reset password",
+)
+def reset_password_request(lastpass: str, new_pass_1: str, new_pass_2: str, current_user: Annotated[Session, Depends(get_current_user)], db: Annotated[Session, Depends(get_db)]):
+    ph = PasswordHasher()
+    if current_user.is_email_verified:
+        try:
+            ph.verify(current_user.password_hash, lastpass)
+            if new_pass_1 == new_pass_2:
+                if lastpass == new_pass_1:
+                    raise HTTPException(
+                        status_code=status.HTTP_403_FORBIDDEN,
+                        detail="One of the fields is invalid",
+                    )
+                current_user.password_hash = ph.hash(new_pass_1)
+                db.commit()
+                mail_reset_password(current_user)
+            else:
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail="One of the fields is invalid",
+                )    
+        except VerifyMismatchError:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="One of the fields is invalid",
+            )
+    else:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Email is not verified",
+        )

@@ -11,8 +11,9 @@ export default function CardShiny({ name, image, rarity, isGame, atk, def_ }: Ga
 
     return (
         <div className="@container w-full">
-            <div className="rounded-[4cqw] bg-[linear-gradient(125deg,#92faff,#a18bff,#ffbddd,#ffe795,#72f4d0,#91bfff)] p-[1cqw]">
-                <div className="relative isolate flex aspect-3/2 items-center overflow-hidden rounded-[3cqw] bg-background text-white">
+            {/* A rotated shiny is 1.48 times wider than a portrait card. */}
+            <div className="rounded-[calc(5.333cqw/1.48)] bg-[linear-gradient(125deg,#92faff,#a18bff,#ffbddd,#ffe795,#72f4d0,#91bfff)] p-[calc(2cqw/1.48)]">
+                <div className="relative isolate flex aspect-3/2 items-center overflow-hidden rounded-[calc(3.333cqw/1.48)] bg-background text-white">
                     <img
                         src={image}
                         alt=""

@@ -28,19 +28,19 @@ export default function MobileNavBar(props: MobileNavBarProps) {
             <NavSeparator horizontal />
             <nav className="flex w-full gap-2">
                 <div className="flex-1 min-w-0">
-                    <NavButton linkTo="/browse-all" imgSrc={bookImg} pageName="Browse All" />
+                    <NavButton disabled={!props.isAuth} linkTo="/browse-all" imgSrc={bookImg} pageName="Browse All" />
                 </div>
                 <div className="flex-1 min-w-0">
-                    <NavButton linkTo="/collection" imgSrc={collectionImg} pageName="Collection" />
+                    <NavButton disabled={!props.isAuth} linkTo="/collection" imgSrc={collectionImg} pageName="Collection" />
                 </div>
 
 
                 <div className="flex-1 min-w-0">
-                    <NavButton linkTo="/" imgSrc={packImg} pageName="Open Pack" />
+                    <NavButton disabled={!props.isAuth} linkTo="/" imgSrc={packImg} pageName="Open Pack" />
                 </div>  
 
                 <div className="flex-1 min-w-0">
-                    <NavButton linkTo="/market" imgSrc={storeImg} pageName="Market" />
+                    <NavButton disabled={!props.isAuth} linkTo="/market" imgSrc={storeImg} pageName="Market" />
                 </div>
 
                 <div className="flex-1 min-w-0">

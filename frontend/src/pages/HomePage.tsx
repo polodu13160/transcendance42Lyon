@@ -79,18 +79,16 @@ export default function HomePage({currentUser, isCheckingAuth}: HomePageProps) {
     }
 
     useEffect(() => {
+        if (isCheckingAuth || !currentUser)
+            return;
+
+        const token = localStorage.getItem("access_token")
+        if (!token)
+            return;
+
         let cancelled = false;
 
-        async function checkPack() {
-
-            if (isCheckingAuth || !currentUser) {
-                console.log(`not logged !!! : ${isCheckingAuth} ${currentUser}`);
-                return
-            }
-            const token = localStorage.getItem("access_token")
-            if (!token) {
-                return
-            }
+        async function checkPack(token: string) {
             try {
                 const result = await checkPackAvailability(token)
                 if (cancelled) return
@@ -106,7 +104,7 @@ export default function HomePage({currentUser, isCheckingAuth}: HomePageProps) {
             }
         }
 
-        checkPack();
+        void checkPack(token);
 
         return () => {
             cancelled = true;
@@ -240,7 +238,7 @@ export default function HomePage({currentUser, isCheckingAuth}: HomePageProps) {
     }
 
     async function handleOpenFreePack() {
-        if (isButtonDisabled)
+        if (isButtonDisabled || !currentUser || isCheckingAuth)
             return;
         const token = localStorage.getItem("access_token")
         if (!token) {
@@ -273,14 +271,6 @@ export default function HomePage({currentUser, isCheckingAuth}: HomePageProps) {
         !packAvailability || !packAvailability?.get_free_pack || boosterState === "opening" ||
         boosterState === "revealed" || errorPackAvailability
 
-    console.log({
-        isCheckingAuth,
-        hasUser: Boolean(currentUser),
-        freePack: packAvailability?.get_free_pack,
-        errorPackAvailability,
-        boosterState,
-        isButtonDisabled,
-    })
 
     return (
         <div className={`home-page relative flex min-h-dvh flex-col items-center gap-6 overflow-visible px-4 pt-[calc(env(safe-area-inset-top)+2rem)] pb-[calc(env(safe-area-inset-bottom)+5.5rem)] md:p-8 ${boosterState === "resume" ? "home-results justify-center" : "justify-center overscroll-none"}`}>

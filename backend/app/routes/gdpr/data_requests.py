@@ -9,6 +9,8 @@ from app.gdpr.mail_deletion import mail_deletion
 from app.auth.delete_user import delete_user
 from app.auth.sessions import delete_all_sessions
 from datetime import datetime, timezone, timedelta
+from anyio import from_thread
+from app.routes.auth.auth import get_current_user
 
 DELTA_EXPORT = timedelta(days=1)
 
@@ -16,13 +18,13 @@ routerGDPR = APIRouter(
     prefix="/gdpr"
 )
 
-@routerGDPR.post(
+@routerGDPR.get(
     "/export",
     summary="Request for export datas",
 )
-async def request_export(db: Annotated[Session, Depends(get_db)], user: Annotated[Session, Depends(get_user_from_token)]):
+def request_export(db: Annotated[Session, Depends(get_db)], user: Annotated[Session, Depends(get_current_user)]):
     if user.is_email_verified and user.nb_data_exports_today < 3 or user.nb_data_exports_today is None:
-        await mail_export(user)
+        mail_export(user)
         if user.nb_data_exports_today is None:
             user.nb_data_exports_today = 1
         else:
@@ -32,7 +34,7 @@ async def request_export(db: Annotated[Session, Depends(get_db)], user: Annotate
         db.commit()
     elif user.is_email_verified and user.date_of_third_export <= datetime.now(timezone.utc) - DELTA_EXPORT:
         user.nb_data_exports_today = 0
-        await mail_export(user)
+        mail_export(user)
         user.nb_data_exports_today += 1
         db.commit()
 
@@ -40,10 +42,10 @@ async def request_export(db: Annotated[Session, Depends(get_db)], user: Annotate
     "/delete",
     summary="Request for datas deletion"
 )
-async def request_delete(db: Annotated[Session, Depends(get_db)], token: str, user: Annotated[Session, Depends(get_user_from_token)]):
-    delete_all_sessions(token, db)
+def request_delete(db: Annotated[Session, Depends(get_db)], user: Annotated[Session, Depends(get_current_user)]):
+    delete_all_sessions(db, user)
     delete_user(user, db)
-    await mail_deletion(user)
+    mail_deletion(user)
     #il faut que ca renvoie une erreur gaducurt sinon ca va push et si ca push alors que erruer paul sera pas content 
     db.commit()
 
