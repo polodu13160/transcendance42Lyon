@@ -43,7 +43,7 @@ export default function ProfilePage({username, address}: ProfilePageProps) {
     return (
         <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-4 pb-[calc(env(safe-area-inset-bottom)+6rem)] md:p-8">
             <ProfileSummary username={profile?.user.nick_name || username} address={walletAddress} />
-            <ProfileStats />
+            <ProfileStats address={walletAddress}/>
             <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-2">
                 {username && <FavoritesCarousel favorites={profile?.favorites_cards ?? []} loading={loading} error={error} />}
                 {walletAddress ? (

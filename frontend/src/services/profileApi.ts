@@ -1,4 +1,5 @@
 import type {PackCards} from "@/types/pack";
+import type {ProfileRank} from "@/types/profil.ts"
 
 export interface Profile {
     user: {
@@ -20,5 +21,14 @@ export async function getProfile(token: string, username: string, signal: AbortS
     if (!response.ok)
         throw new Error(response.statusText)
 
+    return await response.json()
+}
+
+export async function getProfilLeaderboard(address: string): Promise<ProfileRank> {
+
+    const response = await fetch(`api/leaderboard/rank/${address}`)
+
+    if (!response.ok)
+        throw new Error(response.statusText)
     return await response.json()
 }
