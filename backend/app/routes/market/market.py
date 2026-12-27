@@ -10,6 +10,7 @@ from fastapi import Depends, WebSocket
 from sqlalchemy.orm import Session
 from app.schemas.Cards import Card_user_schema
 from fastapi.encoders import jsonable_encoder
+from app.auth.sessions import get_user_from_token
 
 from fastapi import APIRouter
 
@@ -28,11 +29,19 @@ class ConnectionManager:
 
     async def connect(self, websocket: WebSocket,
                       cards_user: dict[int, Card_user_schema]):
-        await websocket.accept()
         self.active_connections[websocket] = cards_user
 
+    async def user_by_token(self, websocket: WebSocket, db: Session):
+        token = await websocket.receive_text()
+        user = await get_user_from_token(token, db)
+        if (user is None):
+            await websocket.close(code=1008, reason="Not authenticated")
+            return None
+        else:
+            return user
+
     def disconnect(self, websocket: WebSocket):
-        self.active_connections.pop(websocket)
+        self.active_connections.pop(websocket, None)
 
     async def update_card(self, card_user_update: Card_user_schema):
         conn: WebSocket
@@ -40,7 +49,11 @@ class ConnectionManager:
         for conn, user_cards in list(self.active_connections.items()):
             if (card_user_update.card_user.id_getexchanges in user_cards):
                 user_cards[card_user_update.card_user.id_getexchanges] = card_user_update
-                await conn.send_json(jsonable_encoder(list(user_cards.values())))
+                try:
+                    await conn.send_json(jsonable_encoder(list(user_cards.values())))
+                except Exception as e:
+                    print("ws update error:", e)
+                    self.disconnect(conn)
 
 
 manager = ConnectionManager()
@@ -68,7 +81,7 @@ def filter_market(sql, Filters: CollectionFilterParams):
     if Filters.colors is not None:
         sql = sql.where(Cards.colors == Filters.colors)
 
-    order_col = Get_Exchanges.time_limit_auction.desc() if Filters.way == "desc" else Get_Exchanges.time_limit_auction.desc()
+    order_col = Get_Exchanges.time_limit_auction.desc() if Filters.way == "desc" else Get_Exchanges.time_limit_auction.asc()
     sql = sql.order_by(order_col).limit(Filters.limit).offset(Filters.limit * Filters.offset)
     return sql
 
