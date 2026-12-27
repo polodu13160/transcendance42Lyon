@@ -1,9 +1,8 @@
 use crate::config::Config;
 use crate::structs::TournamentScore;
 use anyhow::{Context, Result};
+use alloy::providers::DynProvider;
 use alloy::primitives::{Address, B256, U256};
-use alloy::signers::local::PrivateKeySigner;
-use alloy::network::EthereumWallet;
 use alloy::providers::{ProviderBuilder};
 use alloy::sol;
 use std::collections::HashMap;
@@ -39,11 +38,8 @@ pub async fn get_initial_scores(config: &Config, tournament_id: u64) -> Result<V
 	Ok(res_score.into_values().collect())
 }
 
-pub async fn send_record_score(config: &Config, tournament_id: u64, player: Address, card_count: u32) ->Result<B256> {
-	let signer = config.backend_private_key.parse::<PrivateKeySigner>().context("Invalid backend private key")?;
-	let wallet = EthereumWallet::new(signer);
-	let rpc_url = config.rpc_http_url.parse().context("Wrong http url format")?;
-	let provider = ProviderBuilder::new().wallet(wallet).connect_http(rpc_url);
+pub async fn send_record_score(config: &Config, tournament_id: u64, player: Address, card_count: u32, backend_provider: &DynProvider) ->Result<B256> {
+	let provider = backend_provider.clone();
 	let contract = TournamentScoresContract::new(config.lb_contract_address, provider);
 	let pending_tx = contract.recordScore(U256::from(tournament_id), player, card_count).send().await.context("Failed to send recordScore transaction")?;
 	let receipt = pending_tx.get_receipt().await.context("Failed to get recordScore transaction receipt")?;

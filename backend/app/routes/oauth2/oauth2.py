@@ -45,6 +45,12 @@ oauth.register( # Register the remote application
 
 @routerOAuth.get(
         "/login/github",
+        summary="Start GitHub login",
+        description="""
+Starts the GitHub OAuth flow. Generates a `state` value, stores it in the session cookie and redirects the browser to the GitHub authorization page.
+
+This route must be opened in the browser (navigation), not called with `fetch`. After the user authorizes the app, GitHub redirects to `/auth/github`.
+""",
 )
 async def login_github(request: Request): # Génère un State, le stock dans un cookie de session et repond par une redirection.
     redirect_uri = request.url_for('github_callback') 
@@ -52,6 +58,20 @@ async def login_github(request: Request): # Génère un State, le stock dans un 
 
 @routerOAuth.get(
         "/auth/github",
+        summary="GitHub login callback",
+        description="""
+Callback called by GitHub after the user has authorized the application. It is not meant to be called directly.
+
+Exchanges the authorization code for a GitHub token, reads the user's profile and primary verified email, then logs the user in (the account is created on the first login).
+
+**Returns:**
+* **user**: The authenticated user.
+* **access_token**: The session token to send in the `Authorization` header.
+* **token_type**: Always `bearer`.
+
+**Errors:**
+* `400`: The OAuth exchange failed (invalid or expired `state`/code), or the GitHub account has no verified primary email.
+""",
 )
 async def github_callback(request: Request, db: Annotated[Session, Depends(get_db)]):
     try:
