@@ -2,7 +2,7 @@ use crate::config::Config;
 use crate::structs::{TournamentScore, BlockchainEvent, RecordScoreRequest, MintRequest, BurnRequest, TransferRequest, RankedScore, RefillRequest, AllRanks};
 use crate::leaderboard::{send_record_score, get_initial_scores};
 use crate::token::{get_token_balance, send_mint, check_burn_transaction, send_transfer, get_token_transactions};
-use crate::wallet::{generate_wallet, check_and_refill_avax, send_wallet_status};
+use crate::wallet::{generate_wallet, check_and_refill_avax};
 use alloy::providers::DynProvider;
 use alloy::primitives::{Address, utils::format_ether, utils::parse_ether};
 use alloy::signers::local::PrivateKeySigner;
@@ -27,8 +27,6 @@ pub struct SharedScores {
 	pub config: Arc<Config>,
 	pub transmitter: broadcast::Sender<BlockchainEvent>,
 	pub existing_tournaments: Arc<RwLock<HashSet<u64>>>,
-	pub http_client: reqwest::Client,
-	pub connected_wallets: Arc<RwLock<HashMap<Address, usize>>>,
 	pub backend_provider: DynProvider,
 }
 
@@ -350,7 +348,7 @@ pub async fn leaderboard_ws_handler(ws: WebSocketUpgrade, State(scores): State<S
 }
 
 pub async fn wallet_ws_handler(ws: WebSocketUpgrade, State(state): State<SharedScores>, Path(player): Path<Address>) -> impl IntoResponse {
-	ws.on_upgrade(move |socket| handle_wallet_socket(socket, state, player))
+	ws.on_upgrade(move |socket| async move {wallet_ws_handler_loop(socket, &state, player).await})
 }
 
 pub async fn wallet_ws_handler_loop(mut socket: WebSocket, state: &SharedScores, player: Address) {
@@ -441,29 +439,6 @@ pub async fn wallet_ws_handler_loop(mut socket: WebSocket, state: &SharedScores,
 				}
 			}
 		}
-	}
-}
-
-pub async fn handle_wallet_socket(socket: WebSocket, state: SharedScores, player: Address) {
-	let mut write_guard = state.connected_wallets.write().await;
-	let count = *write_guard.entry(player).and_modify(|c| *c += 1).or_insert(1);
-	drop(write_guard);
-	if count == 1 {
-		send_wallet_status(&state, player, true).await;
-	}
-	wallet_ws_handler_loop(socket, &state, player).await;
-	let mut write_guard = state.connected_wallets.write().await;
-	let mut is_connected = true;
-	if let Some(c) = write_guard.get_mut(&player) {
-		*c = c.saturating_sub(1);
-		if *c == 0 {
-			write_guard.remove(&player);
-			is_connected = false;
-		}
-	}
-	drop(write_guard);
-	if is_connected == false {
-		send_wallet_status(&state, player, false).await;
 	}
 }
 
