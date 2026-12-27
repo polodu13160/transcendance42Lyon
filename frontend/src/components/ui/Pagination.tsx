@@ -2,7 +2,7 @@ import { FiChevronLeft, FiChevronRight, FiChevronsLeft, FiChevronsRight } from "
 
 interface PaginationProps {
     actualPage: number;
-    totalCards?: number;
+    totalCards?: number | undefined;
     hasNextPage: boolean;
     limit?: number;
     onPageChange: (page: number) => void;
