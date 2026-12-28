@@ -32,11 +32,11 @@ async function settingsRequest(token: string, path: string, method: "PUT" | "GET
         throw new Error(response.statusText || String(response.status))
 }
 
-export async function changeNickname(token: string, nickname: string): Promise<void> {
-
-    const params = new URLSearchParams({new_nickname: nickname})
-    await settingsRequest(token, `manage/edit_nickname?${params}`, "PUT")
-}
+// export async function changeNickname(token: string, nickname: string): Promise<void> {
+//
+//     const params = new URLSearchParams({new_nickname: nickname})
+//     await settingsRequest(token, `manage/edit_nickname?${params}`, "PUT")
+// }
 
 
 export async function changePassword(token: string, currentPassword: string, newPassword: string, confirmation: string): Promise<void> {
@@ -50,10 +50,16 @@ export async function changePassword(token: string, currentPassword: string, new
     await settingsRequest(token, `manage/reset_password?${params}`, "PUT")
 }
 
-export async function requestDataExport(token: string): Promise<void> {
-    await settingsRequest(token, "gdpr/export", "GET")
+export async function requestDataExport(token: string): Promise<string> {
+    const response = await fetch("/api/v1/gdpr/export", {
+        method: "GET",
+        headers: {
+            Authorization: `Bearer ${token}`,
+        }
+    })
+    return await response.json()
 }
 
-export async function deleteAccount(token: string): Promise<void> {
-    await settingsRequest(token, "gdpr/delete", "DELETE")
-}
+// export async function deleteAccount(token: string): Promise<void> {
+//     await settingsRequest(token, "gdpr/delete", "DELETE")
+// }
