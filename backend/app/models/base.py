@@ -1,11 +1,17 @@
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, DeclarativeBase
 from app.core.env import DATABASE_URL
+from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker
 
 
-engine = create_engine(DATABASE_URL)
+engine = create_engine(f"postgresql://{DATABASE_URL}")
+
+engine_assync = create_async_engine(
+    f"postgresql+asyncpg://{DATABASE_URL}"
+)
 
 
+SessionLocalAssync = async_sessionmaker(engine, expire_on_commit=False)
 
 SessionLocal = sessionmaker(engine)
 
