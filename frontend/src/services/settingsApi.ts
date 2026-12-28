@@ -32,10 +32,18 @@ async function settingsRequest(token: string, path: string, method: "PUT" | "GET
         throw new Error(response.statusText || String(response.status))
 }
 
-export async function changeNickname(token: string, nickname: string): Promise<void> {
+export async function changeNickname(token: string, nickname: string): Promise<string> {
 
-    const params = new URLSearchParams({new_nickname: nickname})
-    await settingsRequest(token, `manage/edit_nickname?${params}`, "PUT")
+    const response = await fetch(`/api/v1/manage/edit_nickname`, {
+        method: "PUT",
+        headers: {
+            Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ nickname: nickname }),
+    })
+    if (!response.ok)
+        throw new Error(response.statusText || String(response.status))
+    return await response.json()
 }
 
 
@@ -50,8 +58,17 @@ export async function changePassword(token: string, currentPassword: string, new
     await settingsRequest(token, `manage/reset_password?${params}`, "PUT")
 }
 
-export async function requestDataExport(token: string): Promise<void> {
-    await settingsRequest(token, "gdpr/export", "GET")
+export async function requestDataExport(token: string): Promise<string> {
+
+    const response = await fetch(`/api/v1/gdpr/export`, {
+        method: "GET",
+        headers: {
+            Authorization: `Bearer ${token}`,
+        }
+    })
+    if (!response.ok)
+        throw new Error(response.statusText || String(response.status))
+    return response.json()
 }
 
 export async function deleteAccount(token: string): Promise<void> {

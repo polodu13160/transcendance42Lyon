@@ -1,4 +1,4 @@
-import type {SettingsProfile} from "@/services/settings.api";
+import type {SettingsProfile} from "@/services/settingsApi";
 import {FiCamera, FiUser} from "react-icons/fi";
 
 export default function ProfileSettings({user}: {user?: SettingsProfile["user"]}) {

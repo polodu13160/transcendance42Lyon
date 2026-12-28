@@ -1,4 +1,4 @@
-import type {SettingsProfile} from "@/services/settings.api";
+import type {SettingsProfile} from "@/services/settingsApi";
 import {FiLock} from "react-icons/fi";
 
 export default function PersonalInfo({user}: {user?: SettingsProfile["user"]}) {
