@@ -8,7 +8,7 @@ ui:
 
 alerting:
   discord:
-    webhook-url: "${DISCORD_WEB_HOOK}"
+    webhook-url: "${DISCORD_GATUS_HOOK}"
     default-alert:
       description: "health check failed"
       send-on-resolved: true
@@ -16,7 +16,7 @@ alerting:
 external-endpoints:
   - name: Backup
     group: Application
-    token: "token_gatus_api"
+    token: "${BEARER_GATUS_TOKEN}"
     heartbeat:
       interval: 390m
     alerts:
@@ -38,13 +38,16 @@ endpoints:
       - type: discord
   
   - name: Website
-    url: http://nginx:8080/health
+    url: https://nginx:8443/health
     group: Application
     interval: 60s
+    client:
+      insecure: true
     conditions:
       - "[STATUS] == 200"
       - "[BODY] == healthy"
       - "[RESPONSE_TIME] < 300"
+      - "[CERTIFICATE_EXPIRATION] > 240h"
     alerts:
       - type: discord
 

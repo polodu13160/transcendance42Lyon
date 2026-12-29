@@ -12,7 +12,7 @@ if pg_dump --format=c > "$dumpfile".tmp && pg_restore --list "$dumpfile".tmp > /
     echo OK
     mv "$dumpfile".tmp "$dumpfile"
     find /backups -name 'dumpfile_*' -mtime +7 -delete
-    wget -O - --header "Authorization: Bearer $TOKEN" --post-data "test" http://gatus:8080/api/v1/endpoints/application_backup/external?success=true
+    wget -O - --header "Authorization: Bearer $BEARER_GATUS_TOKEN" --post-data "test" http://gatus:8080/api/v1/endpoints/application_backup/external?success=true
 else
     echo ECHEC
     rm -f "$dumpfile".tmp

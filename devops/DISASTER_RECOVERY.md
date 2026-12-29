@@ -14,7 +14,7 @@ suis les étapes dans l'ordre et copie-colle les commandes.
 | Indicateur | Définition simple | Valeur |
 |---|---|---|
 | **RPO** (Recovery Point Objective) | Combien de données on accepte de perdre au maximum | **6 heures** |
-| **RTO** (Recovery Time Objective) | Combien de temps il faut pour que l'appli remarche | *à mesurer (exercice 3)* |
+| **RTO** (Recovery Time Objective) | Combien de temps il faut pour que l'appli remarche | **environ 2 minutes** |
 
 **Pourquoi 6 heures ?** Le conteneur `backup` fait une sauvegarde au démarrage
 puis toutes les 6 heures (`sleep 21600` dans `backups/backup.sh`).
