@@ -62,3 +62,5 @@ bdd/server/srcs/data
 backups/
 
 /generated_images/
+
+devops/nginx/certs

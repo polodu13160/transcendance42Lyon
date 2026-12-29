@@ -5,7 +5,12 @@ ENV_DIR = env_files/
 POSTGRE_PASS = bdd/server/srcs/secrets/secretsPostGres_Password
 DISCORD_WEBHOOK = devops/alertmanager/discord_webhook
 
-.PHONY: all dev dev_and_monitoring dev-stop dev-restart dev-logs backup restore up start stop down restart logs deleted-images deleted-container-volume setup check-setup
+CERT_DIR = devops/nginx/certs
+CERT_KEY = $(CERT_DIR)/server.key
+CERT_CRT = $(CERT_DIR)/server.crt
+CERT_SAN = DNS:localhost,IP:127.0.0.1,DNS:mygatchagames.duckdns.org
+
+.PHONY: all dev certs dev_and_monitoring dev-stop dev-restart dev-logs backup restore up start stop down restart logs deleted-images deleted-container-volume setup check-setup
 
 all: check-setup
 	$(COMPOSE) up -d --build
@@ -109,6 +114,21 @@ $(DISCORD_WEBHOOK):
 	@chmod 600 $@
 	@echo "Discord Webhook linked : $@"
 
+certs: $(CERT_CRT)
+
+$(CERT_CRT):
+	@mkdir -p $(CERT_DIR)
+	@openssl req -x509 \
+	-nodes \
+	-days 365 \
+	-newkey rsa:2048 \
+	-out $(CERT_CRT) \
+	-keyout $(CERT_KEY) \
+	-subj "/C=FR/ST=RH/L=Lyon/O=42/OU=42/CN=mygatchagames.duckdns.org" \
+	-addext "subjectAltName=$(CERT_SAN)"
+	@chmod 600 $(CERT_KEY)
+	@echo "Certificat autosigned created in $(CERT_DIR)"
+
 # copy-envs: $(ENV_DIR)backend.env $(ENV_DIR)devops.env $(ENV_DIR)blockchain.env
 
 # $(ENV_DIR)backend.env: | $(ENV_DIR)
@@ -126,8 +146,8 @@ $(DISCORD_WEBHOOK):
 # 	@chmod 600 $@
 # 	@echo "$@ cree a partir de blockchain/backend/env.example"
 
-check-setup:
-	@if [ ! -f "$(POSTGRE_PASS)" ] || [ ! -f "$(DISCORD_WEBHOOK)" ] || [ ! -f "$(ENV_DIR)/backend/.env" ] || [ ! -f "$(ENV_DIR)/devops/.env" ] || [ ! -f "$(ENV_DIR)/blockchain/.env" ] || [ ! -s "$(POSTGRE_PASS)" ]; then \
+check-setup: certs
+	@if [ ! -f "$(POSTGRE_PASS)" ] || [ ! -f "$(DISCORD_WEBHOOK)" ] || [ ! -f "$(ENV_DIR)/backend/.env" ] || [ ! -f "$(ENV_DIR)/devops/.env" ] || [ ! -f "$(ENV_DIR)/blockchain/.env" ] || [ ! -s "$(POSTGRE_PASS)" ] ; then \
 		echo "Certains fichiers de configuration manquants, lancer 'make setup' et remplissez correctement ces fichiers"; \
 		exit 1; \
 	fi
