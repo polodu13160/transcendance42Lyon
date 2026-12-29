@@ -8,7 +8,7 @@ ui:
 
 alerting:
   discord:
-    webhook-url: "${DISCORD_WEB_HOOK}"
+    webhook-url: "${DISCORD_GATUS_HOOK}"
     default-alert:
       description: "health check failed"
       send-on-resolved: true
