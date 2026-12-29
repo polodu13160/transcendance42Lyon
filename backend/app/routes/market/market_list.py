@@ -74,6 +74,13 @@ async def auctionning_card(Filters: Annotated[CollectionFilterParams, Query()],
                 await websocket.send_json(jsonable_encoder(list(cards_manager.values())))
                 init = False
             await websocket.receive_text()
-    except:
+    except WebSocketDisconnect:
         manager.disconnect(websocket)
+    except Exception as exc:
+        print("WS /ws/list error:", exc)
+        manager.disconnect(websocket)
+        try:
+            await websocket.close(code=1011, reason="Internal error")
+        except Exception:
+            pass
 

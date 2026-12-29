@@ -2,7 +2,7 @@ from typing import Annotated
 from fastapi import HTTPException, status, Depends
 from sqlalchemy import cast, select, String
 from sqlalchemy.orm import Session
-from app.models import Users, Cards, Get_Exchanges
+from app.models import Users, Cards, Get_Exchanges, UserSession
 from app.models.base import get_db
 from app.routes.collections.collections import filter, CollectionFilterParams
 from typing import Annotated
@@ -11,6 +11,8 @@ from sqlalchemy.orm import Session
 from app.schemas.Cards import Card_user_schema
 from fastapi.encoders import jsonable_encoder
 from app.auth.sessions import get_user_from_token
+from sqlalchemy.ext.asyncio import AsyncSession
+import hashlib
 
 from fastapi import APIRouter
 
@@ -31,9 +33,14 @@ class ConnectionManager:
                       cards_user: dict[int, Card_user_schema]):
         self.active_connections[websocket] = cards_user
 
-    async def user_by_token(self, websocket: WebSocket, db: Session):
+    async def user_by_token(self, websocket: WebSocket, db: AsyncSession):
         token = await websocket.receive_text()
-        user = await get_user_from_token(token, db)
+        user = await db.scalar(select(Users).join(UserSession,
+                                                  Users.id_user ==
+                                                  UserSession.user_id).where(
+            UserSession.token_hash == hashlib.sha256(token.encode())
+            .hexdigest()))
+        
         if (user is None):
             await websocket.close(code=1008, reason="Not authenticated")
             return None
