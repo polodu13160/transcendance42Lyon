@@ -37,7 +37,7 @@ The number of exports is limited: after 3 requests, the user must wait before re
 """
 )
 def request_export(db: Annotated[Session, Depends(get_db)], user: Annotated[Session, Depends(get_current_user)]):
-    if user.is_email_verified and user.nb_data_exports_today < 3 or user.nb_data_exports_today is None:
+    if user.is_email_verified and (user.nb_data_exports_today is None or user.nb_data_exports_today < 3):
         mail_export(user)
         if user.nb_data_exports_today is None:
             user.nb_data_exports_today = 1
@@ -46,7 +46,7 @@ def request_export(db: Annotated[Session, Depends(get_db)], user: Annotated[Sess
         if user.nb_data_exports_today >= 3:
             user.date_of_third_export = datetime.now(timezone.utc)
         db.commit()
-    elif user.is_email_verified and user.date_of_third_export <= datetime.now(timezone.utc) - DELTA_EXPORT:
+    elif user.is_email_verified and (user.date_of_third_export + DELTA_EXPORT) <= datetime.now(timezone.utc):
         user.nb_data_exports_today = 0
         mail_export(user)
         user.nb_data_exports_today += 1
