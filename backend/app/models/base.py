@@ -11,7 +11,7 @@ engine_assync = create_async_engine(
 )
 
 
-SessionLocalAssync = async_sessionmaker(engine, expire_on_commit=False)
+SessionLocalAssync = async_sessionmaker(engine_assync, expire_on_commit=False)
 
 SessionLocal = sessionmaker(engine)
 

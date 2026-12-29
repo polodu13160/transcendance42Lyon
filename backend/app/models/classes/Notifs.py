@@ -22,4 +22,4 @@ class Notifs(Base):
     send_front: Mapped[bool] = mapped_column(type_= Boolean, default=False)
     message: Mapped[str] = mapped_column(String(500))
     id_user: Mapped[int] = mapped_column(ForeignKey("users.id_user", name='fk_user_id_notif_ud'), nullable = False)
-    colors: Mapped[ColorsEnumNotifs] = mapped_column(Enum(ColorsEnumNotifs))       
+    color: Mapped[ColorsEnumNotifs] = mapped_column(Enum(ColorsEnumNotifs))       
