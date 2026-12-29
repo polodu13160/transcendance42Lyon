@@ -1,7 +1,33 @@
-import type {SettingsProfile} from "@/services/settings.api";
+import {changeNickname, type SettingsProfile} from "@/services/settingsApi";
 import {FiCamera, FiUser} from "react-icons/fi";
+import {useState} from "react";
 
 export default function ProfileSettings({user}: {user?: SettingsProfile["user"]}) {
+
+    const [nickname, setNickname] = useState<string | null>(null)
+    const [isSaving, setIsSaving] = useState(false)
+    const [message, setMessage] = useState("")
+
+    async function handleChangeNickname() {
+        const token = localStorage.getItem("access_token")
+        const newNickname = nickname?.trim()
+
+        if (!token || !newNickname || newNickname === user?.nick_name || isSaving)
+            return
+
+        setIsSaving(true)
+        setMessage("")
+
+        try {
+            await changeNickname(token, newNickname)
+            setNickname(newNickname)
+            setMessage("Nickname updated!")
+        } catch (error) {
+            setMessage(error instanceof Error ? error.message : "Unable to update nickname.")
+        } finally {
+            setIsSaving(false)
+        }
+    }
 
     return (
         <section className="min-w-0 rounded-2xl border border-border bg-panel p-4 md:p-6">
@@ -22,11 +48,14 @@ export default function ProfileSettings({user}: {user?: SettingsProfile["user"]}
 
             <div className="flex flex-col gap-2 border-t border-border pt-4">
                 <label htmlFor="nickname" className="text-sm font-bold text-muted">Nickname</label>
-                <input id="nickname" name="new_nickname" type="text" autoComplete="nickname" disabled
-                       value={user?.nick_name ?? ""} placeholder="New nickname" className="min-w-0 rounded-xl border border-input-border bg-surface px-3 py-2.5 text-foreground placeholder:text-muted" />
-                <button type="button" disabled className="button-primary mt-2 rounded-xl px-4 py-2.5 font-bold disabled:cursor-not-allowed sm:self-start">
+                <input id="nickname" name="new_nickname" type="text" autoComplete="nickname"
+                       value={nickname ?? user?.nick_name ?? ""}
+                       onChange={(event) => setNickname(event.target.value)} placeholder="New nickname" className="min-w-0 rounded-xl border border-input-border bg-surface px-3 py-2.5 text-foreground placeholder:text-muted" />
+                <button type="button" onClick={handleChangeNickname}
+                        disabled={isSaving || !nickname?.trim() || nickname.trim() === user?.nick_name} className="button-primary mt-2 rounded-xl px-4 py-2.5 font-bold disabled:cursor-not-allowed sm:self-start">
                     Save nickname
                 </button>
+                {message && <p role="status" className="text-sm text-accent">{message}</p>}
             </div>
         </section>
     )

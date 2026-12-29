@@ -2,7 +2,7 @@ from typing import Annotated
 from fastapi import Depends, Query, WebSocket, WebSocketDisconnect
 from sqlalchemy.orm import Session
 
-from app.models.base import get_db
+from app.models.base import SessionLocalAssync
 from app.routes.market.market import routerMarkets, select_cards
 from app.models import Users
 from fastapi import HTTPException, status
@@ -44,8 +44,7 @@ def nothing(
 @routerMarkets.websocket(
     "/ws/list")
 async def auctionning_card(Filters: Annotated[CollectionFilterParams, Query()],
-                           websocket: WebSocket,
-                           db: Annotated[Session, Depends(get_db)]):
+                           websocket: WebSocket):
     init: bool = True
 
     # if user == None:
@@ -56,23 +55,32 @@ async def auctionning_card(Filters: Annotated[CollectionFilterParams, Query()],
         while True:
             if init is True:
                 await websocket.accept()
-                user = await manager.user_by_token(websocket, db)
-                if user is None:
-                    return
-                sql = select_cards(Filters, user)
-                rows = db.execute(sql).all()
-                if not rows:
-                    await websocket.close(code=4000, reason="no data")
-                    return
-                cards_manager = {
-                    exchange.id_getexchanges: Card_user_schema(card=card,
+                async with SessionLocalAssync() as db:
+                    user = await manager.user_by_token(websocket, db)
+                    if user is None:
+                        return
+                    sql = select_cards(Filters, user)
+                    result = await db.execute(sql)
+                    rows = result.all()
+                    if not rows:
+                        await websocket.close(code=4000, reason="no data")
+                        return
+                    cards_manager = {
+                        exchange.id_getexchanges: Card_user_schema(card=card,
                                                                card_user=exchange)
-                    for exchange, card in rows
+                        for exchange, card in rows
                         }
                 await manager.connect(websocket, cards_manager)
                 await websocket.send_json(jsonable_encoder(list(cards_manager.values())))
                 init = False
             await websocket.receive_text()
-    except:
+    except WebSocketDisconnect:
         manager.disconnect(websocket)
+    except Exception as exc:
+        print("WS /ws/list error:", exc)
+        manager.disconnect(websocket)
+        try:
+            await websocket.close(code=1011, reason="Internal error")
+        except Exception:
+            pass
 

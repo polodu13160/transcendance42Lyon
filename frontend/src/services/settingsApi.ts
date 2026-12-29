@@ -32,11 +32,26 @@ async function settingsRequest(token: string, path: string, method: "PUT" | "GET
         throw new Error(response.statusText || String(response.status))
 }
 
-// export async function changeNickname(token: string, nickname: string): Promise<void> {
-//
-//     const params = new URLSearchParams({new_nickname: nickname})
-//     await settingsRequest(token, `manage/edit_nickname?${params}`, "PUT")
-// }
+export async function changeNickname(token: string, nickname: string): Promise<void> {
+
+    const params = new URLSearchParams({new_nickname: nickname})
+
+    const response = await fetch(`/api/v1/manage/edit_nickname?${params}`, {
+        method: "PUT",
+        headers: {
+            Authorization: `Bearer ${token}`,
+        },
+    })
+
+    if (response.status === 409)
+        throw new Error("Nickname already used.")
+
+    if (response.status === 403)
+        throw new Error("Please verify your email first.")
+
+    if (!response.ok)
+        throw new Error("Unable to change nickname.")
+}
 
 
 export async function changePassword(token: string, currentPassword: string, newPassword: string, confirmation: string): Promise<void> {
@@ -51,15 +66,18 @@ export async function changePassword(token: string, currentPassword: string, new
 }
 
 export async function requestDataExport(token: string): Promise<string> {
-    const response = await fetch("/api/v1/gdpr/export", {
+
+    const response = await fetch(`/api/v1/gdpr/export`, {
         method: "GET",
         headers: {
             Authorization: `Bearer ${token}`,
         }
     })
-    return await response.json()
+    if (!response.ok)
+        throw new Error(response.statusText || String(response.status))
+    return response.json()
 }
 
-// export async function deleteAccount(token: string): Promise<void> {
-//     await settingsRequest(token, "gdpr/delete", "DELETE")
-// }
+export async function deleteAccount(token: string): Promise<void> {
+    await settingsRequest(token, "gdpr/delete", "DELETE")
+}
