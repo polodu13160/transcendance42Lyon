@@ -18,20 +18,6 @@ export async function getSettingsProfile(token: string, username: string, signal
     }
 }
 
-async function settingsRequest(token: string, path: string, method: "PUT" | "GET" | "DELETE"): Promise<void> {
-
-    const response = await fetch(`/api/v1/${path}`, {
-        method,
-        headers: {
-            Authorization: `Bearer ${token}`,
-        },
-        cache: "no-store",
-    })
-
-    if (!response.ok)
-        throw new Error(response.statusText || String(response.status))
-}
-
 export async function changeNickname(token: string, nickname: string): Promise<void> {
 
     const params = new URLSearchParams({new_nickname: nickname})
@@ -89,5 +75,15 @@ export async function requestDataExport(token: string): Promise<string> {
 }
 
 export async function deleteAccount(token: string): Promise<void> {
-    await settingsRequest(token, "gdpr/delete", "DELETE")
+
+    const response = await fetch("/api/v1/gdpr/delete", {
+        method: "DELETE",
+        headers: {
+            Authorization: `Bearer ${token}`,
+        },
+        cache: "no-store",
+    })
+
+    if (!response.ok)
+        throw new Error("Unable to delete account.")
 }

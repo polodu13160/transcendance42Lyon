@@ -3,7 +3,6 @@ import type {CollectionFiltersParams} from "@/types/collection.ts";
 export function connectMarket(token: string, filters: CollectionFiltersParams): WebSocket {
     const url = new URL("/api/v1/market/ws/list", window.location.origin);
     url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
-    url.searchParams.set("token", token);
 
     for (const [name, value] of Object.entries(filters)) {
         if (value !== undefined) {
@@ -11,7 +10,13 @@ export function connectMarket(token: string, filters: CollectionFiltersParams): 
         }
     }
 
-    return new WebSocket(url);
+    const socket = new WebSocket(url)
+
+    socket.onopen = () => {
+        socket.send(token)
+    }
+
+    return socket
 }
 
 export async function placeBidApi(token: string, id_getexchange: number, value_bet: number): Promise<void> {

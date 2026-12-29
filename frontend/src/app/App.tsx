@@ -26,7 +26,7 @@ import {connectWallet} from "@/services/blockchainApi.ts";
 import ProfilePage from "../pages/ProfilePage";
 
 // Types
-type ModalType = "login" | "signup" | "passwordChanged" | null;
+type ModalType = "login" | "signup" | "passwordChanged" | "accountDeleted" | null;
 
 function saveWalletAddress(user: User) {
     if (user.address_wallet) {
@@ -109,6 +109,11 @@ export default function App() {
         setActiveModal("passwordChanged");
     }
 
+    function handleAccountDeleted() {
+        clearSession();
+        setActiveModal("accountDeleted");
+    }
+
     async function handleLogout() {
         if (isLoggingOut) return;
 
@@ -170,6 +175,14 @@ export default function App() {
                     {activeModal !== null && (
                         <Modal onClose={closeModal}>
 
+                            {activeModal === "accountDeleted" && (
+                                <div className="text-center">
+                                    <p role="status" className="mb-4 text-foreground">Your account has been deleted.</p>
+                                    <button type="button" className="button-primary rounded-xl px-4 py-2 font-bold" onClick={closeModal}>
+                                        Back to home
+                                    </button>
+                                </div>
+                            )}
                             {activeModal === "passwordChanged" && (
                                 <p role="status" className="mb-4 text-center text-accent">
                                     Password updated. Sign in again with your new password.
@@ -196,7 +209,7 @@ export default function App() {
                                     <Route path="/market" element={<MarketPage walletBalance={walletBalance} />} />
                                     <Route path="/browse-all" element={<BrowsePage />} />
                                     <Route path="/profil" element={<ProfilePage address={walletAddress} username={currentUser?.nick_name}/>} />
-                                    <Route path="/settings" element={<SettingsPage username={currentUser?.nick_name} onNicknameChange={handleNicknameChange} onPasswordChanged={handlePasswordChanged} />} />
+                                    <Route path="/settings" element={<SettingsPage username={currentUser?.nick_name} onNicknameChange={handleNicknameChange} onPasswordChanged={handlePasswordChanged} onAccountDeleted={handleAccountDeleted} />} />
                                     <Route path="/trade" element={<TradePage />} />
                                     <Route path="/play" element={<PlayPage />} />
                                     <Route path="/leaderboard" element={<LeaderboardPage />} />
