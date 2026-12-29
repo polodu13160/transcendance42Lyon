@@ -2,7 +2,12 @@ import {changeNickname, type SettingsProfile} from "@/services/settingsApi";
 import {FiCamera, FiUser} from "react-icons/fi";
 import {useState} from "react";
 
-export default function ProfileSettings({user}: {user?: SettingsProfile["user"]}) {
+interface ProfileSettingsProps {
+    user?: SettingsProfile["user"]
+    onNicknameChange: (nickname: string) => void
+}
+
+export default function ProfileSettings({user, onNicknameChange}: ProfileSettingsProps) {
 
     const [nickname, setNickname] = useState<string | null>(null)
     const [isSaving, setIsSaving] = useState(false)
@@ -20,6 +25,7 @@ export default function ProfileSettings({user}: {user?: SettingsProfile["user"]}
 
         try {
             await changeNickname(token, newNickname)
+            onNicknameChange(newNickname)
             setNickname(newNickname)
             setMessage("Nickname updated!")
         } catch (error) {
@@ -48,7 +54,7 @@ export default function ProfileSettings({user}: {user?: SettingsProfile["user"]}
 
             <div className="flex flex-col gap-2 border-t border-border pt-4">
                 <label htmlFor="nickname" className="text-sm font-bold text-muted">Nickname</label>
-                <input id="nickname" name="new_nickname" type="text" autoComplete="nickname"
+                <input id="nickname" name="new_nickname" type="text" autoComplete="nickname" disabled={isSaving}
                        value={nickname ?? user?.nick_name ?? ""}
                        onChange={(event) => setNickname(event.target.value)} placeholder="New nickname" className="min-w-0 rounded-xl border border-input-border bg-surface px-3 py-2.5 text-foreground placeholder:text-muted" />
                 <button type="button" onClick={handleChangeNickname}

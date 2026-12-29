@@ -5,7 +5,12 @@ import ProfileSettings from "./SettingsPageComponents/ProfileSettings";
 import PasswordSettings from "./SettingsPageComponents/PasswordSettings";
 import PrivacySettings from "./SettingsPageComponents/PrivacySettings";
 
-export default function SettingsPage({username}: {username?: string}) {
+interface SettingsPageProps {
+    username?: string
+    onNicknameChange: (nickname: string) => void
+}
+
+export default function SettingsPage({username, onNicknameChange}: SettingsPageProps) {
 
     const [profile, setProfile] = useState<SettingsProfile | null>(null)
     const [error, setError] = useState(false)
@@ -40,7 +45,7 @@ export default function SettingsPage({username}: {username?: string}) {
 
             {error && <p role="alert" className="text-muted">Unable to load your profile.</p>}
             <div className="grid min-w-0 gap-6 lg:grid-cols-2">
-                <ProfileSettings user={profile?.user} />
+                <ProfileSettings user={profile?.user} onNicknameChange={onNicknameChange} />
                 <PersonalInfo user={profile?.user} />
             </div>
 
