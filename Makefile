@@ -1,6 +1,6 @@
 COMPOSE = docker compose -f docker-compose.yml
 COMPOSE_DEV = docker compose -f docker-compose.dev.yml
-COMPOSE_SERV = docker compose -f docker-compose.devserv.yml
+COMPOSE_SERV = docker compose -f docker-compose.yml
 ENV_DIR = env_files/
 POSTGRE_PASS = bdd/server/srcs/secrets/secretsPostGres_Password
 DISCORD_WEBHOOK = devops/alertmanager/discord_webhook

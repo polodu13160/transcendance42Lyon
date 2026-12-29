@@ -8,3 +8,7 @@ Dans le compose j'ai exposé le port 443 et rajouté le volume pour la certif
 Rajout de la variable d'environnement FORWARDED_ALLOW_IPS: "*" pour que le back renvoie du HTTPS et pas uniquement du HTTP. (C'est possible de faire ca uniquement parce que le back ne publie aucun port).
 
 Modification de l'endpoint "Website" de gatus pour qu'il check le https et qu'il alerte en cas de certificat bientôt expiré.
+
+J'ai merge le docker du server et le principal pour qu'il y est besoin d'un seul et pas de 2.
+Le nginx.conf a aussi été merge avec celui du server.
+

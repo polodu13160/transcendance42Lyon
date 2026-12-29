@@ -31,6 +31,8 @@ services:
   db:
     image: postgres:14@sha256:c0e9c0e9bac7e4c1834b698217a03ee5c708de30d313c84a506972de0e24b059
     container_name: postgres_db
+    ports:
+      - 127.0.0.1:54321:5432
     environment:
       #do not touch the user name for the moment otherwise no database already made
       POSTGRES_PASSWORD_FILE: /run/secrets/pg_pass
@@ -91,6 +93,7 @@ services:
       - 80:8080
       - 443:8443
     volumes:
+      - ./devops/nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
       - ./devops/nginx/certs:/etc/nginx/certs:ro
     depends_on:
       backend:
