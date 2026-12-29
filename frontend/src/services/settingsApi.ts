@@ -32,18 +32,25 @@ async function settingsRequest(token: string, path: string, method: "PUT" | "GET
         throw new Error(response.statusText || String(response.status))
 }
 
-export async function changeNickname(token: string, nickname: string): Promise<string> {
+export async function changeNickname(token: string, nickname: string): Promise<void> {
 
-    const response = await fetch(`/api/v1/manage/edit_nickname`, {
+    const params = new URLSearchParams({new_nickname: nickname})
+
+    const response = await fetch(`/api/v1/manage/edit_nickname?${params}`, {
         method: "PUT",
         headers: {
             Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ nickname: nickname }),
     })
+
+    if (response.status === 409)
+        throw new Error("Nickname already used.")
+
+    if (response.status === 403)
+        throw new Error("Please verify your email first.")
+
     if (!response.ok)
-        throw new Error(response.statusText || String(response.status))
-    return await response.json()
+        throw new Error("Unable to change nickname.")
 }
 
 
