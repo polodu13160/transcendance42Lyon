@@ -56,13 +56,23 @@ export async function changeNickname(token: string, nickname: string): Promise<v
 
 export async function changePassword(token: string, currentPassword: string, newPassword: string, confirmation: string): Promise<void> {
 
-    const params = new URLSearchParams({
-        lastpass: currentPassword,
-        new_pass_1: newPassword,
-        new_pass_2: confirmation,
+    const response = await fetch(`/api/v1/manage/reset_password`, {
+        method: "PUT",
+        headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+            "lastpass": currentPassword,
+            "new_pass_1": newPassword,
+            "new_pass_2": confirmation,
+        }),
     })
+    if (response.status === 403)
+        throw new Error("Check your current password and make sure your email is verified.")
 
-    await settingsRequest(token, `manage/reset_password?${params}`, "PUT")
+    if (!response.ok)
+        throw new Error("Unable to update password.")
 }
 
 export async function requestDataExport(token: string): Promise<string> {

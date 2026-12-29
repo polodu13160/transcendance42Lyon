@@ -26,7 +26,7 @@ import {connectWallet} from "@/services/blockchainApi.ts";
 import ProfilePage from "../pages/ProfilePage";
 
 // Types
-type ModalType = "login" | "signup" | null;
+type ModalType = "login" | "signup" | "passwordChanged" | null;
 
 function saveWalletAddress(user: User) {
     if (user.address_wallet) {
@@ -95,6 +95,20 @@ export default function App() {
         closeModal()
     }
 
+    function clearSession() {
+        localStorage.removeItem("access_token");
+        localStorage.removeItem("address_wallet");
+        setCurrentUser(null);
+        setWalletBalance(null);
+        setLogoutError(null);
+        closeModal();
+    }
+
+    function handlePasswordChanged() {
+        clearSession();
+        setActiveModal("passwordChanged");
+    }
+
     async function handleLogout() {
         if (isLoggingOut) return;
 
@@ -104,11 +118,7 @@ export default function App() {
             const token = localStorage.getItem("access_token");
             if (token) await logout(token);
 
-            localStorage.removeItem("access_token");
-            localStorage.removeItem("address_wallet");
-            setCurrentUser(null);
-            setWalletBalance(null);
-            closeModal();
+            clearSession();
         } catch {
             setLogoutError("Unable to log out. Please try again.");
         } finally {
@@ -160,7 +170,12 @@ export default function App() {
                     {activeModal !== null && (
                         <Modal onClose={closeModal}>
 
-                            {activeModal === "login" && (
+                            {activeModal === "passwordChanged" && (
+                                <p role="status" className="mb-4 text-center text-accent">
+                                    Password updated. Sign in again with your new password.
+                                </p>
+                            )}
+                            {(activeModal === "login" || activeModal === "passwordChanged") && (
                                 <LoginForm onOpenSignup={() => setActiveModal("signup")} onAuthSucces={handleAuth} />
                             )}
 
@@ -181,7 +196,7 @@ export default function App() {
                                     <Route path="/market" element={<MarketPage walletBalance={walletBalance} />} />
                                     <Route path="/browse-all" element={<BrowsePage />} />
                                     <Route path="/profil" element={<ProfilePage address={walletAddress} username={currentUser?.nick_name}/>} />
-                                    <Route path="/settings" element={<SettingsPage username={currentUser?.nick_name} onNicknameChange={handleNicknameChange} />} />
+                                    <Route path="/settings" element={<SettingsPage username={currentUser?.nick_name} onNicknameChange={handleNicknameChange} onPasswordChanged={handlePasswordChanged} />} />
                                     <Route path="/trade" element={<TradePage />} />
                                     <Route path="/play" element={<PlayPage />} />
                                     <Route path="/leaderboard" element={<LeaderboardPage />} />

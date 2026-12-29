@@ -7,10 +7,11 @@ import PrivacySettings from "./SettingsPageComponents/PrivacySettings";
 
 interface SettingsPageProps {
     username?: string
+    onPasswordChanged: () => void
     onNicknameChange: (nickname: string) => void
 }
 
-export default function SettingsPage({username, onNicknameChange}: SettingsPageProps) {
+export default function SettingsPage({username, onNicknameChange, onPasswordChanged}: SettingsPageProps) {
 
     const [profile, setProfile] = useState<SettingsProfile | null>(null)
     const [error, setError] = useState(false)
@@ -49,7 +50,7 @@ export default function SettingsPage({username, onNicknameChange}: SettingsPageP
                 <PersonalInfo user={profile?.user} />
             </div>
 
-            <PasswordSettings />
+            <PasswordSettings onPasswordChanged={onPasswordChanged} />
             <PrivacySettings />
         </main>
     )
