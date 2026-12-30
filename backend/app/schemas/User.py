@@ -59,6 +59,7 @@ class Profile_schema(BaseModel):
     user: UserPost | UserPublic
     favorites_cards: list[Card_user_schema]
     is_your_profile: bool
+    follow: bool | None = None
     is_not_passwd: bool = False
     model_config = ConfigDict(from_attributes=True)
 
