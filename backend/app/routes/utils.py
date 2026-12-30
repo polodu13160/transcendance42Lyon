@@ -234,7 +234,7 @@ def search_all_username(
     current_user: Annotated[Users, Depends(get_current_user)],
     session: Annotated[Session, Depends(get_db)],
 ):
-    stmt = select(Users.nick_name).where(Users.nick_name.ilike(f"%{user}%"))
+    stmt = select(Users.nick_name).where(Users.nick_name.ilike(f"{user}%"))
     return session.scalars(stmt).all()
 
 
