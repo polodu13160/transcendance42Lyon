@@ -1,0 +1,79 @@
+from typing import Annotated
+from fastapi import HTTPException, status, Depends
+from sqlalchemy import cast, select, String
+from sqlalchemy.orm import Session
+from app.models import Users, Cards, Get_Exchanges
+from app.models.base import get_db
+from app.routes.collections.collections import filter, CollectionFilterParams
+from typing import Annotated
+from fastapi import Depends, WebSocket
+from sqlalchemy.orm import Session
+from app.schemas.Cards import Card_user_schema
+from fastapi.encoders import jsonable_encoder
+from collections import Counter
+
+from fastapi import APIRouter
+
+routerNotifs = APIRouter(
+    prefix="/notifs",
+    responses={404: {"page": "Not found"}},
+)
+
+
+
+
+class ConnectionManagerNotifsConnected:
+    def __init__(self):
+        self.userconnected: dict[WebSocket, int] = {} #int is user_id for Websocket
+        self.users_see_profiles: dict[WebSocket, int] = {}  #int is user_id that Websocket see
+
+    def see_profile(self, websocket: WebSocket, user_id):
+        self.users_see_profiles[websocket] = user_id
+
+    def disconnect_see_profile(self, websocket: WebSocket):
+        self.users_see_profiles.pop(websocket)
+
+    async def disconnect_user(self, websocket: WebSocket):
+        user_id_disconnect = self.userconnected.pop(websocket, None)
+        if None:
+            return
+        res = Counter(self.userconnected.values())
+        if user_id_disconnect in res:
+            return
+        else:
+            for ws, i in self.users_see_profiles.items():
+                if i == user_id_disconnect:
+                    try:
+                        await ws.send_json({user_id_disconnect: False})
+                    except:
+                        await websocket.close(1006, "send error")
+
+    async def all_messages()
+
+
+
+    async def update_connect_profile(self, websocket: WebSocket, user_id: int):
+        if user_id in self.userconnected.values():
+                self.userconnected[websocket] = user_id
+                return
+        else :
+            self.userconnected[websocket] = user_id
+            for ws, i in self.users_see_profiles.items():
+                if i == user_id:
+                    try:
+                        await ws.send_json({user_id: True})
+                    except:
+                        await websocket.close(1006, "send error")
+
+    async def update_new_message_profile(self, user_id: int):
+
+
+
+
+    
+
+managerNotifsConnected = ConnectionManagerNotifsConnected()
+
+
+
+

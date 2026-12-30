@@ -20,6 +20,10 @@ RUN uv sync --frozen --no-dev
 
 # On crée un utilisateur pour que le container ne soit pas lancé en non-root
 RUN useradd --create-home appuser
+
+# Création du dossier pour stocker les photos de profils.
+RUN mkdir -p /app/profil-pics && chown -R appuser /app/profil-pics
+
 USER appuser
 
 EXPOSE 8000

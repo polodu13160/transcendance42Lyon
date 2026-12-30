@@ -26,7 +26,7 @@ import {connectWallet} from "@/services/blockchainApi.ts";
 import ProfilePage from "../pages/ProfilePage";
 
 // Types
-type ModalType = "login" | "signup" | null;
+type ModalType = "login" | "signup" | "passwordChanged" | "accountDeleted" | null;
 
 function saveWalletAddress(user: User) {
     if (user.address_wallet) {
@@ -77,6 +77,15 @@ export default function App() {
         setActiveModal(null);
     }
 
+    function handleNicknameChange(nickname: string) {
+        setCurrentUser((user) => {
+            if (!user || user.id_user !== currentUser?.id_user)
+                return user
+
+            return {...user, nick_name: nickname}
+        })
+    }
+
     function handleAuth(auth: UserAuth): void {
         if (!auth.access_token)
             return
@@ -84,6 +93,25 @@ export default function App() {
         saveWalletAddress(auth.user)
         setCurrentUser(auth.user)
         closeModal()
+    }
+
+    function clearSession() {
+        localStorage.removeItem("access_token");
+        localStorage.removeItem("address_wallet");
+        setCurrentUser(null);
+        setWalletBalance(null);
+        setLogoutError(null);
+        closeModal();
+    }
+
+    function handlePasswordChanged() {
+        clearSession();
+        setActiveModal("passwordChanged");
+    }
+
+    function handleAccountDeleted() {
+        clearSession();
+        setActiveModal("accountDeleted");
     }
 
     async function handleLogout() {
@@ -95,11 +123,7 @@ export default function App() {
             const token = localStorage.getItem("access_token");
             if (token) await logout(token);
 
-            localStorage.removeItem("access_token");
-            localStorage.removeItem("address_wallet");
-            setCurrentUser(null);
-            setWalletBalance(null);
-            closeModal();
+            clearSession();
         } catch {
             setLogoutError("Unable to log out. Please try again.");
         } finally {
@@ -151,7 +175,20 @@ export default function App() {
                     {activeModal !== null && (
                         <Modal onClose={closeModal}>
 
-                            {activeModal === "login" && (
+                            {activeModal === "accountDeleted" && (
+                                <div className="text-center">
+                                    <p role="status" className="mb-4 text-foreground">Your account has been deleted.</p>
+                                    <button type="button" className="button-primary rounded-xl px-4 py-2 font-bold" onClick={closeModal}>
+                                        Back to home
+                                    </button>
+                                </div>
+                            )}
+                            {activeModal === "passwordChanged" && (
+                                <p role="status" className="mb-4 text-center text-accent">
+                                    Password updated. Sign in again with your new password.
+                                </p>
+                            )}
+                            {(activeModal === "login" || activeModal === "passwordChanged") && (
                                 <LoginForm onOpenSignup={() => setActiveModal("signup")} onAuthSucces={handleAuth} />
                             )}
 
@@ -172,7 +209,7 @@ export default function App() {
                                     <Route path="/market" element={<MarketPage walletBalance={walletBalance} />} />
                                     <Route path="/browse-all" element={<BrowsePage />} />
                                     <Route path="/profil" element={<ProfilePage address={walletAddress} username={currentUser?.nick_name}/>} />
-                                    <Route path="/settings" element={<SettingsPage />} />
+                                    <Route path="/settings" element={<SettingsPage username={currentUser?.nick_name} onNicknameChange={handleNicknameChange} onPasswordChanged={handlePasswordChanged} onAccountDeleted={handleAccountDeleted} />} />
                                     <Route path="/trade" element={<TradePage />} />
                                     <Route path="/play" element={<PlayPage />} />
                                     <Route path="/leaderboard" element={<LeaderboardPage />} />
