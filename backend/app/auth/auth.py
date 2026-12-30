@@ -14,7 +14,7 @@ from app.schemas.Wallet import WalletSchema
 ### For Tests ###
 from app.tests_back import edit_nickname
 # from app.following import follow_user
-from app.tests_back import test_follow
+# from app.tests_back import test_follow
 
 # argon2 for hash password and verify the hash 
 
