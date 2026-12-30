@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from app.models import Cards, Get_Exchanges, Users
 from app.models.base import get_db
 from app.routes.auth.auth import get_current_user
+from app.routes.utils import replace_for_research
 
 class ModelSort(StrEnum):
     franchise = "franchise"
@@ -58,6 +59,7 @@ class CollectionFilterParams(BaseModel):
     limit: int = Field(default=20, description="limit by page")
     offset: int = 0
 
+
 class CollectionFilterParamsAllCards(BaseModel):
     franchise: str | None = None
     name: str | None = None
@@ -70,9 +72,11 @@ class CollectionFilterParamsAllCards(BaseModel):
 
 def filter(sql, Filters: CollectionFilterParamsAllCards | CollectionFilterParams):
     if Filters.franchise is not None:
-        sql = sql.where(Cards.name_franchise.ilike(f"{Filters.franchise}"))
+        escaped = replace_for_research(Filters.franchise)
+        sql = sql.where(Cards.name_franchise.ilike(f"{escaped}", escape="\\"))
     if Filters.name is not None:
-        sql = sql.where(Cards.name.ilike(f"%{Filters.name}%"))
+        escaped = replace_for_research(Filters.name)
+        sql = sql.where(Cards.name.ilike(f"%{escaped}%", escape="\\"))
     if hasattr(Filters, "is_shiny") is True and Filters.is_shiny is not None:
         sql = sql.where(Get_Exchanges.is_shiny == Filters.is_shiny)
     if Filters.is_dlc is not None:
@@ -81,7 +85,8 @@ def filter(sql, Filters: CollectionFilterParamsAllCards | CollectionFilterParams
         else:
             sql = sql.where(Cards.game_type != 1)
     if Filters.genre is not None:
-        sql = sql.where(cast(Cards.genre, String).ilike(f"%{Filters.genre}%"))
+        escaped = replace_for_research(Filters.genre)
+        sql = sql.where(cast(Cards.genre, String).ilike(f"%{escaped}%", escape="\\"))
     if Filters.colors is not None:
         sql = sql.where(Cards.colors == Filters.colors)
     return sql
