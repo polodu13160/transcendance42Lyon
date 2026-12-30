@@ -216,6 +216,28 @@ def total_cards(
     return total
 
 
+@routerUtils.get(
+    "/search/all/username/{user}",
+    summary="Search username",
+    response_model=list[str],
+    description="""
+
+### Path Parameters
+- **user**: Substring to search for within  username.
+
+**Header required:**
+`Authorization: Bearer <TOKENSHASH>`
+""",
+)
+def search_all_username(
+    user: str,
+    current_user: Annotated[Users, Depends(get_current_user)],
+    session: Annotated[Session, Depends(get_db)],
+):
+    stmt = select(Users.nick_name).where(Users.nick_name.ilike(f"%{user}%"))
+    return session.scalars(stmt).all()
+
+
 
 @routerUtils.get(
     "/me/total_cards",
