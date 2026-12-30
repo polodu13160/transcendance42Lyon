@@ -8,11 +8,20 @@ from app.models import Users, Cards, Get_Exchanges
 from app.models.base import get_db
 from app.schemas.Cards import Card_schema
 from app.routes.auth.auth import get_current_user
+from app.schemas.User import UserPublic
 
 routerUtils = APIRouter(
     prefix="/utils",
     responses={404: {"page": "Not found"}},
 )
+
+
+def replace_for_research(string: str):
+    escaped = (string.replace("\\", "\\\\")
+               .replace("%", "\\%")
+               .replace("_", "\\_"))
+    return escaped
+
 
 @routerUtils.get(
     "/me/genres",
@@ -216,6 +225,28 @@ def total_cards(
     return total
 
 
+@routerUtils.get(
+    "/search/all/username/{user}",
+    summary="Search username",
+    response_model=list[UserPublic],
+    description="""
+
+### Path Parameters
+- **user**: Substring to search for within  username.
+
+**Header required:**
+`Authorization: Bearer <TOKENSHASH>`
+""",
+)
+def search_all_username(
+    user: str,
+    current_user: Annotated[Users, Depends(get_current_user)],
+    session: Annotated[Session, Depends(get_db)],
+):
+    escaped = replace_for_research(user)
+    stmt = select(Users).where(Users.nick_name.ilike(f"{escaped}%", escape="\\"))
+    return [UserPublic.model_validate(u) for u in session.scalars(stmt).all()]
+
 
 @routerUtils.get(
     "/me/total_cards",
@@ -366,5 +397,6 @@ def search_all_cards(
     current_user: Annotated[Users, Depends(get_current_user)],
     session: Annotated[Session, Depends(get_db)],
 ):
-    stmt = select(Cards).where(Cards.name.ilike(f"%{name_card}%"))
+    escaped = replace_for_research(name_card)
+    stmt = select(Cards).where(Cards.name.ilike(f"%{escaped}%", escape="\\"))
     return session.scalars(stmt).all()
