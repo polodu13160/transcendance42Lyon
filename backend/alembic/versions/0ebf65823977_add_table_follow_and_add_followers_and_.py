@@ -1,8 +1,8 @@
 """add table follow, and add followers and following in Users
 
-Revision ID: 8be1b16422f5
-Revises: 5b1d5e05b227
-Create Date: 2026-12-27 21:55:25.934004
+Revision ID: 0ebf65823977
+Revises: 3cf9a8a7a73e
+Create Date: 2026-12-30 16:09:12.898289
 
 """
 from typing import Sequence, Union
@@ -12,8 +12,8 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision: str = '8be1b16422f5'
-down_revision: Union[str, Sequence[str], None] = '5b1d5e05b227'
+revision: str = '0ebf65823977'
+down_revision: Union[str, Sequence[str], None] = '3cf9a8a7a73e'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 

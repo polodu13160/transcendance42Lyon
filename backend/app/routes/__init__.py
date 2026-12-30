@@ -38,3 +38,6 @@ from app.routes.wallet.wallet_to_name import routerWallet, wallet_to_nickname
 
 from app.routes.user_management.user_management import routerManage
 import app.routes.user_management
+
+from app.routes.following.following import routerFollowing
+import app.routes.following
