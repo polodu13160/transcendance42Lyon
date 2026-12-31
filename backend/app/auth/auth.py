@@ -14,6 +14,10 @@ from app.schemas.Wallet import WalletSchema
 
 ### For Tests ###
 from app.tests_back import edit_nickname
+from datetime import datetime, timedelta, timezone
+
+FA_TTL = timedelta(days=5)
+
 # from app.following import follow_user
 # from app.tests_back import test_follow
 
@@ -70,7 +74,7 @@ def create_user(db: Session, firstname : str, lastname : str, nickname : str, em
         wallet = create_wallet_user()
     except HTTPException as e:
         raise e
-        db.rollback()
+    db.rollback()
 
     new_user.address_wallet = wallet.address
     new_user.key_private_wallet = wallet.private_key
@@ -114,9 +118,6 @@ def create_admin_oauth(db: Session, login: str, mail: str):
         nb_data_exports_today=0,
     )
     db.add(user1)
-    # db.add(user2)
-    # db.add(user3)
-    # db.add(user4)
     db.commit()
     token = create_session(user1, db)
 
@@ -162,6 +163,9 @@ async def create_default_admin(db: Session):
         address_wallet=BACKEND_CRYPTO_WALLET,
         key_private_wallet=BACKEND_PRIVATE_KEY,
         nb_data_exports_today=0,
+        # _2fa_valid_untill = datetime.now(timezone.utc) + FA_TTL,
+        # code_sent = None,
+        # code_expire_at = None
     )
     # if db.scalar(select(Users).where(Users.nick_name == "pde-petr")) is not None:
     #         return

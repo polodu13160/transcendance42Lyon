@@ -56,7 +56,7 @@ Return the users who follow `user_id`, sorted by nickname.
     Returns an empty list if there are no followers or if the user does not exist.
 """
 )
-def get_followers(db: Annotated[Session, Depends(get_db)], current_user: Annotated[Session, Depends(get_current_user)]):
+def get_followers(db: Annotated[Session, Depends(get_db)], current_user: Annotated[Users, Depends(get_current_user)]):
     limit = 50
     offset = 0
     stmt = (
