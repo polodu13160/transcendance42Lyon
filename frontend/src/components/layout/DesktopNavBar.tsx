@@ -1,5 +1,5 @@
-import NavButton from "../ui/NavButton";
-import NavSeparator from "../ui/NavSeparator";
+import NavButton from "./NavButton";
+import NavSeparator from "./NavSeparator";
 
 // Images
 import logo_dark from "../../assets/logo/logo_dark.svg";

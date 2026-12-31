@@ -1,7 +1,7 @@
 import LoadError from "@/components/ui/LoadError"
 import {FiAward, FiShoppingBag, FiTag} from "react-icons/fi";
 import { getLeaderboard, getCurrentLeaderboard } from "@/services/blockchainApi"
-import LeaderboardPanel from "./LeaderboardPageComponents/LeaderboardPanel"
+import LeaderboardPanel from "@/features/leaderboard/LeaderboardPanel"
 import type {LeaderboardEntry} from "@/types/leaderboard"
 import { useEffect, useState } from "react"
 import {getLeaderboardNameList} from "@/services/leaderboardApi.ts";

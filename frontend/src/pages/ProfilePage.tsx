@@ -1,13 +1,13 @@
 import {useEffect, useState} from "react";
 import {getProfile, searchPlayers, ProfileNotFoundError, ProfileUnavailableError, type Profile, type PublicPlayer} from "@/services/profileApi";
-import ProfileSummary from "@/pages/ProfilePageComponents/ProfileSummary.tsx";
-import FavoritesCarousel from "@/pages/ProfilePageComponents/FavoritesCarousel.tsx";
+import ProfileSummary from "@/features/profile/ProfileSummary.tsx";
+import FavoritesCarousel from "@/features/profile/FavoritesCarousel.tsx";
 import {useParams} from "react-router"
 
-import CryptoChart from "./ProfilePageComponents/CryptoChart";
+import CryptoChart from "@/features/profile/CryptoChart";
 
-import ProfileStats from "@/pages/ProfilePageComponents/ProfileStats.tsx";
-import PlayerSearch from "@/pages/ProfilePageComponents/PlayerSearch.tsx";
+import ProfileStats from "@/features/profile/ProfileStats.tsx";
+import PlayerSearch from "@/features/profile/PlayerSearch.tsx";
 
 interface ProfilePageProps {
     username?: string

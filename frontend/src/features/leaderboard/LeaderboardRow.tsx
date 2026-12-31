@@ -1,4 +1,4 @@
-import PlayerRow from "@/components/ui/PlayerRow";
+import PlayerRow from "@/components/players/PlayerRow";
 
 interface LeaderboardRowProps {
     rank: number,

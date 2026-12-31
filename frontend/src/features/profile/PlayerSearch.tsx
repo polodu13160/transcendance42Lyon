@@ -1,7 +1,7 @@
 import {useEffect, useState, type SubmitEvent} from "react";
 import {useNavigate} from "react-router";
 import {FiChevronRight} from "react-icons/fi";
-import PlayerRow from "@/components/ui/PlayerRow";
+import PlayerRow from "@/components/players/PlayerRow";
 import {searchPlayers, type PublicPlayer} from "@/services/profileApi";
 
 export default function PlayerSearch() {

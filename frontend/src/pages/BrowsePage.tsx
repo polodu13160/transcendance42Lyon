@@ -1,7 +1,7 @@
 import LoadError from "@/components/ui/LoadError"
 import {getTotalData} from "@/services/collectionApi";
-import BrowseFilters from "@/pages/BrowsePageComponents/BrowseFilters.tsx";
-import BrowseGrid from "@/pages/BrowsePageComponents/BrowseGrid.tsx";
+import BrowseFilters from "@/features/browse/BrowseFilters.tsx";
+import BrowseGrid from "@/features/browse/BrowseGrid.tsx";
 
 
 import {useEffect, useState} from "react"
@@ -11,7 +11,7 @@ import {getBrowseCards, getBrowseCardsFranchise, getBrowseCardsGenre} from "@/se
 import {mapBrowseCard} from "@/lib/mapPackCards";
 import type {CollectionCard} from "@/types/card.ts";
 import type {BrowseFilterParams} from "@/types/browse.ts";
-import BrowseSummary from "@/pages/BrowsePageComponents/BrowseSummary.tsx";
+import BrowseSummary from "@/features/browse/BrowseSummary.tsx";
 
 export default function BrowsePage() {
 

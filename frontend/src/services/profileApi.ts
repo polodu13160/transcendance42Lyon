@@ -1,6 +1,6 @@
 import type {User} from "@/types/auth";
 import type {PackCards} from "@/types/pack";
-import type {ProfileRank} from "@/types/profil.ts"
+import type {ProfileRank} from "@/types/profile.ts"
 
 export interface PublicPlayer {
     nick_name: string

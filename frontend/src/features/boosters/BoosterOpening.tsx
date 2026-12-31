@@ -70,7 +70,7 @@ export default function BoosterOpening(props: openingProps) {
                             drag={dragIsActive(index)}
                             dragEnd={dragEnd}
                             swapFunction={changeDragActive}
-                            isActive={index === visibleIndex ? true : false}
+                            isActive={index === visibleIndex}
                         />
                 )}
             })}

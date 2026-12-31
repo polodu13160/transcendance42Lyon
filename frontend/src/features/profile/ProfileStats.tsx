@@ -1,6 +1,6 @@
 import {useEffect, useState} from "react";
 import {getProfilLeaderboard} from "@/services/profileApi.ts";
-import type {ProfileRank} from "@/types/profil.ts";
+import type {ProfileRank} from "@/types/profile.ts";
 
 interface StatsProps {
     address: string | undefined | null

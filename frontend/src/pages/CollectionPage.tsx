@@ -1,7 +1,7 @@
 import LoadError from "@/components/ui/LoadError"
-import CollectionFilters from "./CollectionPageComponents/CollectionFilters"
-import CollectionGrid from "./CollectionPageComponents/CollectionGrid"
-import CollectionSummary from "./CollectionPageComponents/CollectionSummary"
+import CollectionFilters from "@/features/collection/CollectionFilters"
+import CollectionGrid from "@/features/collection/CollectionGrid"
+import CollectionSummary from "@/features/collection/CollectionSummary"
 
 import type { CollectionEntry } from "@/types/card";
 import {useEffect, useState} from "react"
@@ -17,8 +17,8 @@ import {mapPackCards} from "@/lib/mapPackCards.ts";
 
 import type {CollectionFiltersParams } from "@/types/collection.ts";
 import CardModal from "@/features/cards/CardModal.tsx";
-import FastSellButton from "@/components/ui/FastSellButton.tsx";
-import MarketSellButton from "@/components/ui/MarketSellButton.tsx";
+import FastSellButton from "@/features/collection/FastSellButton.tsx";
+import MarketSellButton from "@/features/collection/MarketSellButton.tsx";
 
 export default function CollectionPage() {
 

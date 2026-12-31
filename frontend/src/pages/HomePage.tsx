@@ -8,7 +8,7 @@ import "../features/boosters/boosterStyle.css"
 
 import BoosterOpening from "@/features/boosters/BoosterOpening";
 import boosterImg from "../assets/Booster.svg"
-import CardsResult from "@/features/cards/CardsResult";
+import CardsResult from "@/features/boosters/CardsResult";
 import type {User} from "@/types/auth.ts";
 import {checkPackAvailability, openFreePack} from "@/services/packApi.ts";
 import {mapPackCards} from "@/lib/mapPackCards.ts";
