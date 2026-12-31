@@ -13,6 +13,7 @@ services:
       - ./env_files/backend/.env
     volumes:
       - ./backend:/backend
+      - profil-pics:/app/profil-pics
     ports:
       - 127.0.0.1:8000:8000
     networks:
@@ -118,6 +119,7 @@ services:
     image: nginxinc/nginx-unprivileged:1.27-alpine
     volumes:
       - ./devops/nginx/nginx.dev.conf:/etc/nginx/conf.d/default.conf:ro
+      - profil-pics:/var/www/profil-pics
     ports:
       - 127.0.0.1:8081:8080
     depends_on:
@@ -311,6 +313,7 @@ services:
 
 volumes:
   frontend_node_modules:
+  profil-pics:
 
 networks:
   monitoring:
