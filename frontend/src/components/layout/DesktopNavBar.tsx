@@ -18,7 +18,7 @@ interface DesktopNavBarProps {
     isAuth: boolean;
     onLogout: () => void;
     isLoggingOut: boolean;
-    walletBalance: string | null;
+    walletBalance: string;
     userName: string | undefined;
 }
 
@@ -74,8 +74,8 @@ export default function DesktopNavBar(props: DesktopNavBarProps) {
                         <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-panel p-3">
                             <div className="min-w-0">
                                 <p className="truncate text-sm text-muted">{props.userName ? props.userName + "'s" : "Your"} Wallet</p>
-                                <p className="break-all font-bold tabular-nums text-foreground">
-                                    {props.walletBalance === null ? "—" : `${props.walletBalance} GC`}
+                                <p role="status" className="break-words font-bold tabular-nums text-foreground">
+                                    {props.walletBalance}
                                 </p>
                             </div>
                             <img src={walletImg} alt="" className="size-6 shrink-0" />

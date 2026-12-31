@@ -31,6 +31,7 @@ export interface Profile {
     favorites_cards: PackCards[]
 }
 
+export class ProfileUnavailableError extends Error {}
 export class ProfileNotFoundError extends Error {}
 
 export async function getProfile(token: string, username: string): Promise<Profile> {
@@ -40,6 +41,9 @@ export async function getProfile(token: string, username: string): Promise<Profi
             Authorization: `Bearer ${token}`,
         }
     })
+
+    if (response.status === 500)
+        throw new ProfileUnavailableError("Profile unavailable.")
 
     if (response.status === 404)
         throw new ProfileNotFoundError("Player not found.")

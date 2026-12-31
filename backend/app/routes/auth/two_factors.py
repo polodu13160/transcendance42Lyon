@@ -55,7 +55,7 @@ def verify_2FA(body: VerifyMailBody, db: Annotated[Session, Depends(get_db)], us
         user.code_sent is None
         or user.code_expire_at is None
         or user.code_expire_at <= datetime.now(timezone.utc)
-        or user.code_sent != body.code
+        or user.code_sent != str(body.code)
     ):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,

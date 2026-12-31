@@ -1,5 +1,5 @@
 import {useEffect, useState} from "react";
-import {getProfile, ProfileNotFoundError, type Profile} from "@/services/profileApi";
+import {getProfile, searchPlayers, ProfileNotFoundError, ProfileUnavailableError, type Profile, type PublicPlayer} from "@/services/profileApi";
 import ProfileSummary from "@/pages/ProfilePageComponents/ProfileSummary.tsx";
 import FavoritesCarousel from "@/pages/ProfilePageComponents/FavoritesCarousel.tsx";
 import {useParams} from "react-router"
@@ -29,10 +29,11 @@ export default function ProfilePage({username: connectedUsername, address}: Prof
 function PlayerProfile({username: playerName, address}: ProfilePageProps) {
 
     const [profile, setProfile] = useState<Profile | null>(null)
+    const [publicPlayer, setPublicPlayer] = useState<PublicPlayer | null>(null)
     const [error, setError] = useState<Error | null>(null)
     const [retry, setRetry] = useState(0)
     const token = localStorage.getItem("access_token")
-    const walletAddress = profile?.user.address_wallet || address
+    const walletAddress = profile?.user.address_wallet || publicPlayer?.address_wallet || address
 
     useEffect(() => {
         if (!token || !playerName)
@@ -41,8 +42,20 @@ function PlayerProfile({username: playerName, address}: ProfilePageProps) {
         let ignore = false
 
         getProfile(token, playerName)
-            .then((data) => {
+            .catch(async (reason) => {
+                if (ignore || address !== null || !(reason instanceof ProfileUnavailableError))
+                    throw reason
+
+                const players = await searchPlayers(token, playerName)
+                const player = players.find((player) => player.nick_name === playerName)
+                if (!player)
+                    throw reason
+
                 if (!ignore)
+                    setPublicPlayer(player)
+            })
+            .then((data) => {
+                if (!ignore && data)
                     setProfile(data)
             })
             .catch((reason) => {
@@ -51,7 +64,7 @@ function PlayerProfile({username: playerName, address}: ProfilePageProps) {
             })
 
         return () => { ignore = true }
-    }, [token, playerName, retry])
+    }, [token, playerName, retry, address])
 
     if (error)
         return (
@@ -70,14 +83,14 @@ function PlayerProfile({username: playerName, address}: ProfilePageProps) {
             </p>
         )
 
-    const loading = Boolean(token && playerName && !profile)
+    const loading = Boolean(token && playerName && !profile && !publicPlayer)
 
     return (
         <>
-            <ProfileSummary username={profile?.user.nick_name || playerName} address={walletAddress} />
+            <ProfileSummary username={profile?.user.nick_name || playerName} address={walletAddress} image={publicPlayer?.image_profile_url || profile?.user.image_profile_url} />
             <ProfileStats key={walletAddress} address={walletAddress}/>
             <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-2">
-                {playerName && <FavoritesCarousel favorites={profile?.favorites_cards ?? []} loading={loading} error={false} />}
+                {playerName && <FavoritesCarousel favorites={profile?.favorites_cards ?? []} loading={loading} error={Boolean(publicPlayer)} />}
                 {walletAddress ? (
                     <CryptoChart key={walletAddress} address={walletAddress} />
                 ) : (

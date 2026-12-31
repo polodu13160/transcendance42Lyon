@@ -16,16 +16,28 @@ export default function MarketSellButton({id_getexchange, token, onListed}: Mark
     const [isEdit, setIsEdit] = useState(false);
     const [price, setPrice] = useState<string>("")
 
+    const [error, setError] = useState("")
+    const [isSelling, setIsSelling] = useState(false)
+
     async function handleSellOnMarket() {
+        if (isSelling)
+            return
+
+        const priceToNb = Number(price)
+        if (!Number.isInteger(priceToNb) || priceToNb < 1 || priceToNb > 1000000) {
+            setError("Enter a whole price between 1 and 1,000,000 GC.")
+            return
+        }
+
+        setError("")
+        setIsSelling(true)
         try {
-            const priceToNb = Number(price)
-            if (priceToNb < 1 || priceToNb > 1000000) {
-                return;
-            }
-            await sellOnMarketApi(token, id_getexchange, price);
+            await sellOnMarketApi(token, id_getexchange, price)
             onListed()
         } catch {
-            console.error()
+            setError("Unable to confirm the listing. Check the market before trying again.")
+        } finally {
+            setIsSelling(false)
         }
     }
 
@@ -38,17 +50,26 @@ export default function MarketSellButton({id_getexchange, token, onListed}: Mark
         )
     } else {
         return (
-            <div className="flex items-center gap-2">
-                <input
-                    type="number"
-                    aria-label="Price"
-                    placeholder="Price"
-                    autoFocus
-                    value={price}
-                    onChange={(event) => setPrice(event.target.value)}
-                    className="w-24 rounded-lg border border-slate-400 bg-slate-900 px-3 py-2 text-sm text-white focus:outline-none! focus:ring-0 focus:border-slate-300"
-                />
-                <button onClick={() => handleSellOnMarket()} type="button" className={classButtons}>Sell</button>
+            <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                    <input
+                        type="number"
+                        aria-label="Price"
+                        placeholder="Price"
+                        autoFocus
+                        value={price}
+                        disabled={isSelling}
+                        onChange={(event) => {
+                            setPrice(event.target.value)
+                            setError("")
+                        }}
+                        className="w-24 rounded-lg border border-slate-400 bg-slate-900 px-3 py-2 text-sm text-white focus:outline-none! focus:ring-0 focus:border-slate-300"
+                    />
+                    <button onClick={handleSellOnMarket} disabled={isSelling} type="button" className={classButtons}>
+                        {isSelling ? "Listing…" : "Sell"}
+                    </button>
+                </div>
+                {error && <p role="alert" className="mt-2 max-w-56 text-sm text-red-200">{error}</p>}
             </div>
         )
     }

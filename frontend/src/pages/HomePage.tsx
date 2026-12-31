@@ -10,11 +10,12 @@ import BoosterOpening from "@/features/boosters/BoosterOpening";
 import boosterImg from "../assets/Booster.svg"
 import CardsResult from "@/features/cards/CardsResult";
 import type {User} from "@/types/auth.ts";
-import {checkPackAvailability} from "@/services/packApi.ts";
-import { openFreePack } from "@/services/packApi.ts";
+import {checkPackAvailability, openFreePack} from "@/services/packApi.ts";
 import {mapPackCards} from "@/lib/mapPackCards.ts";
 
 
+
+const alreadyOpened = "This booster has already been opened. Check your collection for the cards."
 
 export type BoosterTiming = "idle" | "opening" | "revealed" | "resume"
 
@@ -31,6 +32,7 @@ interface HomePageProps {
 
 export default function HomePage({currentUser, isCheckingAuth}: HomePageProps) {
 
+    const sessionMissing = Boolean(currentUser && !localStorage.getItem("access_token"))
     const [boosterState, setBoosterState] = useState<BoosterTiming>("idle")
     const [boosterCards, setBoosterCards] = useState<CollectionCard[]>([]);
     const [packAvailability, setPackAvailability] = useState<PackAvailability | null>(null);
@@ -48,44 +50,37 @@ export default function HomePage({currentUser, isCheckingAuth}: HomePageProps) {
     }, [boosterState]);
 
     function applyPackAvailability(result: PackAvailability): void {
-        setPackAvailability(result)
-        setErrorPackAvailability(false)
-
-        console.log("Réponse disponibilité :", result)
-
-        if (result?.get_free_pack) {
-            setPackTiming(0);
+        if (result.get_free_pack === true) {
+            setPackAvailability(result)
+            setErrorPackAvailability(false)
+            setPackTiming(0)
             setPackDeadline(null)
-            return;
+            return
         }
 
-        const splitResult: string[] = result.date_new_pack.split(", ")
-        const splitParts = splitResult[1].split(":")
-        const splitDate = splitResult[0].split("/")
+        const date = result.date_new_pack.match(/^(\d{2})\/(\d{2})\/(\d{4}), (\d{2}):(\d{2}):(\d{2})$/)
+        if (!date || result.get_free_pack !== false)
+            throw new Error("Invalid booster availability.")
 
-        const packStamp = Date.UTC(
-            Number(splitDate[2]),
-            Number(splitDate[1]) - 1,
-            Number(splitDate[0]),
-            Number(splitParts[0]),
-            Number(splitParts[1]),
-            Number(splitParts[2])
-        )
+        const [, day, month, year, hour, minute, second] = date
+        const packStamp = Date.parse(`${year}-${month}-${day}T${hour}:${minute}:${second}Z`)
+        if (!Number.isFinite(packStamp))
+            throw new Error("Invalid booster date.")
 
+        setPackAvailability(result)
+        setErrorPackAvailability(false)
         setPackDeadline(packStamp)
         const remainingSecond = Math.max(0, Math.ceil((packStamp - Date.now()) / 1000))
         setPackTiming(remainingSecond)
-        console.log(`Date remaining = ${remainingSecond}`)
-
     }
 
     useEffect(() => {
-        if (isCheckingAuth || !currentUser)
+        if (isCheckingAuth || !currentUser || boosterState !== "idle")
             return;
 
         const token = localStorage.getItem("access_token")
         if (!token)
-            return;
+            return
 
         let cancelled = false;
 
@@ -94,6 +89,8 @@ export default function HomePage({currentUser, isCheckingAuth}: HomePageProps) {
                 const result = await checkPackAvailability(token)
                 if (cancelled) return
                 applyPackAvailability(result)
+                if (result.get_free_pack)
+                    setPackOpeningError(previous => previous === alreadyOpened ? "" : previous)
 
             } catch {
                 if (cancelled) return
@@ -105,49 +102,45 @@ export default function HomePage({currentUser, isCheckingAuth}: HomePageProps) {
             }
         }
 
-        void checkPack(token);
+        function refreshPack() {
+            if (document.visibilityState === "visible")
+                setPackRefreshCount(previous => previous + 1)
+        }
+
+        void checkPack(token)
+        window.addEventListener("online", refreshPack)
+        window.addEventListener("focus", refreshPack)
+        document.addEventListener("visibilitychange", refreshPack)
 
         return () => {
             cancelled = true;
+            window.removeEventListener("online", refreshPack)
+            window.removeEventListener("focus", refreshPack)
+            document.removeEventListener("visibilitychange", refreshPack)
         };
-    }, [currentUser, isCheckingAuth, packRefreshCount])
+    }, [currentUser, isCheckingAuth, packRefreshCount, boosterState])
 
     useEffect(() => {
-        if (packDeadline === null || isCheckingAuth || !currentUser || packAvailability?.get_free_pack !== false) {
+        if (boosterState !== "idle" || packDeadline === null || isCheckingAuth || !currentUser || packAvailability?.get_free_pack !== false) {
             return;
         }
 
+        // Avoid polling every second if the device clock is ahead of the server.
+        const delay = packDeadline < Date.now() - 5000 ? 10000 : 1000
         const interval = setInterval(() => {
             const remainingSecond = Math.max(0, Math.ceil((packDeadline - Date.now()) / 1000))
             setPackTiming(remainingSecond)
 
             if (remainingSecond === 0) {
                 clearInterval(interval)
+                setPackOpeningError("")
                 setPackRefreshCount(previous => previous + 1)
             }
-        }, 1000)
+        }, delay)
 
         return () => clearInterval(interval)
-    }, [packDeadline, isCheckingAuth, currentUser, packAvailability])
+    }, [packDeadline, isCheckingAuth, currentUser, packAvailability, boosterState])
 
-
-    // RANDOM
-
-    // function handleBoosterState() {
-    //
-    //     if (isButtonDisabled)
-    //         return;
-    //     if (boosterState === "idle") {
-    //         setBoosterState("opening")
-    //         setButtonState((prevState) => !prevState)
-    //         setTimeout(() => {
-    //             setBoosterState("revealed")
-    //             setBoosterCards(getRandomCards());
-    //             setIncrementPack(prevpack => prevpack + 1)
-    //         }, 1000)
-    //     }
-    //     return;
-    // }
 
     function showNewPack() {
         setBoosterState("idle")
@@ -166,7 +159,6 @@ export default function HomePage({currentUser, isCheckingAuth}: HomePageProps) {
     }
 
 
-    // FONCTIONS RENDU BOUTON]
 
     function timeToText(): string {
         const currentTiming = packTiming;
@@ -186,27 +178,24 @@ export default function HomePage({currentUser, isCheckingAuth}: HomePageProps) {
         if (isCheckingAuth) {
             return "Connexion ..."
         }
-        if (!currentUser) {
+        if (!currentUser || sessionMissing) {
             return "Please log in!"
         }
         if (errorPackAvailability) {
-            return "Pack unavailable"
+            return "Retry availability"
         }
-        if (packAvailability === null) {
-            return "checking pack .."
+        if (boosterState === "resume") {
+            return "Back to booster"
         }
         if (boosterState === "opening") {
-            return "opening"
+            return "Opening…"
         }
+        if (packAvailability === null || (!packAvailability.get_free_pack && !packTiming))
+            return "Checking pack…"
         if (!packAvailability.get_free_pack) {
             return timeToText()
         }
-        if (boosterState === "idle") {
-            return "Open Booster"
-        }
-        if (boosterState === "resume") {
-            return "Open another Booster"
-        }
+
         return "Open Booster"
     }
     // RENDU DE LA PAGE
@@ -251,30 +240,43 @@ export default function HomePage({currentUser, isCheckingAuth}: HomePageProps) {
         try {
             setBoosterState("opening")
             const result = await openFreePack(token)
-            console.log(result.pack)
             applyPackAvailability(result.get)
+            if (result.pack === null) {
+                setBoosterState("idle")
+                setPackOpeningError(alreadyOpened)
+                return
+            }
             const cardTab: CollectionCard[]  = result.pack.map((card) => mapPackCards(card));
-            // setBoosterState("opening")
             setTimeout(() => {
                 setBoosterState("revealed")
                 setBoosterCards(cardTab)
             }, 1000)
-            // setBoosterCards(cardTab);
-            // setBoosterState("revealed")
 
         } catch {
+            setPackAvailability(null)
             setBoosterState("idle")
-            setPackOpeningError("Unable to open your booster. Please try again in a moment.")
+            setPackOpeningError("We couldn't confirm the opening. Check your collection before trying again.")
         } finally {
             setIsOpeningPack(false);
         }
     }
 
-    // RETURN
-    const isButtonDisabled = isOpeningPack || isCheckingAuth || !currentUser ||
-        !packAvailability || !packAvailability?.get_free_pack || boosterState === "opening" ||
-        boosterState === "revealed" || errorPackAvailability
+    function handlePackButton() {
+        if (boosterState === "resume") {
+            showNewPack()
+            return
+        }
+        if (errorPackAvailability) {
+            setErrorPackAvailability(false)
+            setPackRefreshCount(previous => previous + 1)
+            return
+        }
+        void handleOpenFreePack()
+    }
 
+    const isButtonDisabled = sessionMissing || isOpeningPack || isCheckingAuth || !currentUser ||
+        boosterState === "opening" || boosterState === "revealed" ||
+        (boosterState === "idle" && !errorPackAvailability && !packAvailability?.get_free_pack)
 
     return (
         <div className={`home-page relative flex min-h-dvh flex-col items-center gap-6 overflow-visible px-4 pt-[calc(env(safe-area-inset-top)+2rem)] pb-[calc(env(safe-area-inset-bottom)+5.5rem)] md:p-8 ${boosterState === "resume" ? "home-results justify-center" : "justify-center overscroll-none"}`}>
@@ -285,14 +287,14 @@ export default function HomePage({currentUser, isCheckingAuth}: HomePageProps) {
 
             <div className="relative z-10 flex flex-col items-center gap-3 text-center">
 
-                <button disabled={isButtonDisabled} onClick={boosterState === "resume" ? showNewPack : handleOpenFreePack}
+                <button disabled={isButtonDisabled} onClick={handlePackButton}
                         className={isButtonDisabled ? disabledButtonClass : enabledButtonClass}>
                     {buttonTextInformation()}
                 </button>
                 {currentUser && (errorPackAvailability || packOpeningError) && (
                     <p role="alert" className="max-w-sm rounded-xl border border-red-400/30 bg-red-400/10 px-4 py-3 text-sm text-red-200">
                         {errorPackAvailability
-                            ? "Unable to check booster availability. Please refresh the page."
+                            ? "Unable to check booster availability. Try again."
                             : packOpeningError}
                     </p>
                 )}

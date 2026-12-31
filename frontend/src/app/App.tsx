@@ -1,8 +1,9 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { BrowserRouter, Routes, Route, Navigate, Outlet } from "react-router";
 
 // Pages
 import HomePage from "../pages/HomePage";
+import NotFoundPage from "../pages/NotFoundPage";
 import CollectionPage from "../pages/CollectionPage";
 import BrowsePage from "../pages/BrowsePage";
 import MarketPage from "../pages/MarketPage";
@@ -15,18 +16,19 @@ import LeaderboardPage from "../pages/LeaderboardPage"
 import NavBar from "../components/layout/Navbar";
 import Modal from "../components/ui/Modal";
 
-import type { User, UserAuth } from "@/types/auth";
+import type { RegisterRequest, User, UserAuth } from "@/types/auth";
 
 // Auth
 import LoginForm from "../features/auth/LoginForm";
 import RegisterForm from "../features/auth/RegisterForm";
 
-import { logout, verifyAuth } from "@/services/authApi";
-import {connectWallet} from "@/services/blockchainApi.ts";
+import TwoFactorForm from "../features/auth/TwoFactorForm";
+import { login, register, is2FAValidated, logout, verifyAuth } from "@/services/authApi";
+import useWalletBalance from "@/hooks/useWalletBalance";
 import ProfilePage from "../pages/ProfilePage";
 
 // Types
-type ModalType = "login" | "signup" | "passwordChanged" | "accountDeleted" | null;
+type ModalType = "login" | "signup" | "twoFactor" | "passwordChanged" | "accountDeleted" | null;
 
 function saveWalletAddress(user: User) {
     if (user.address_wallet) {
@@ -39,42 +41,78 @@ function saveWalletAddress(user: User) {
 export default function App() {
 
     const [activeModal, setActiveModal] = useState<ModalType>(null);
+    const [pendingAuth, setPendingAuth] = useState<UserAuth | null>(null);
+    const authAttempt = useRef(0);
     const [currentUser, setCurrentUser] = useState<User | null>(null)
     const [isCheckingAuth, setIsCheckingAuth] = useState(true);
     const [isLoggingOut, setIsLoggingOut] = useState(false);
     const [logoutError, setLogoutError] = useState<string | null>(null);
     const walletAddress = currentUser?.address_wallet;
-    const [walletBalance, setWalletBalance] = useState<string | null>(null);
+    const walletBalance = useWalletBalance(walletAddress)
 
-
-    useEffect(() => {
-        if (!walletAddress)
-            return;
-
-        const socket = connectWallet(walletAddress);
-
-        socket.onmessage = (event) => {
-            try {
-                const data = JSON.parse(event.data);
-
-                if ("error" in data) {
-                    console.error("Wallet:", data.error);
-                } else if (typeof data.balance === "string") {
-                    setWalletBalance(data.balance);
-                }
-            } catch (error) {
-                console.error("Invalid wallet message", error);
-            }
-        };
-
-        return () => {
-            socket.onmessage = null;
-            socket.close();
-        };
-    }, [walletAddress]);
+    function openModal(modal: ModalType) {
+        authAttempt.current++
+        setPendingAuth(null)
+        setActiveModal(modal)
+    }
 
     function closeModal(): void {
-        setActiveModal(null);
+        openModal(null)
+    }
+
+    function cancelSession(token: string) {
+        void logout(token).catch(() => console.log("Error closing session"))
+    }
+
+    function handleCloseModal() {
+        if (pendingAuth?.access_token)
+            cancelSession(pendingAuth.access_token)
+        closeModal()
+    }
+
+    async function handleRegister(info: RegisterRequest) {
+        const attempt = ++authAttempt.current
+        await register(info)
+        if (attempt !== authAttempt.current)
+            return
+
+        try {
+            await handleLogin(info.user_email, info.password)
+        } catch {
+            throw new Error("Account created. Please log in to finish verification.")
+        }
+    }
+
+    async function handleLogin(username: string, password: string) {
+        const attempt = ++authAttempt.current
+        const auth = await login(username, password)
+        const token = auth.access_token
+        if (!token)
+            throw new Error("Missing session token. Please log in again.")
+
+        if (attempt !== authAttempt.current) {
+            cancelSession(token)
+            return
+        }
+
+        try {
+            const validated = await is2FAValidated(token)
+            if (attempt !== authAttempt.current) {
+                cancelSession(token)
+                return
+            }
+
+            if (validated) {
+                handleAuth(auth)
+                return
+            }
+
+            setPendingAuth(auth)
+            setActiveModal("twoFactor")
+        } catch (error) {
+            cancelSession(token)
+            throw error
+        }
     }
 
     function handleNicknameChange(nickname: string) {
@@ -95,11 +133,15 @@ export default function App() {
         closeModal()
     }
 
+    function handleVerified() {
+        if (pendingAuth)
+            handleAuth(pendingAuth)
+    }
+
     function clearSession() {
         localStorage.removeItem("access_token");
         localStorage.removeItem("address_wallet");
         setCurrentUser(null);
-        setWalletBalance(null);
         setLogoutError(null);
         closeModal();
     }
@@ -164,8 +206,8 @@ export default function App() {
                 <div className="relative z-10 flex min-h-dvh">
                     <NavBar
                         userName={currentUser?.nick_name}
-                        onOpenLogin={() => setActiveModal("login")}
-                        onOpenSignup={() => setActiveModal("signup")}
+                        onOpenLogin={() => openModal("login")}
+                        onOpenSignup={() => openModal("signup")}
                         isAuth={currentUser !== null}
                         onLogout={handleLogout}
                         isLoggingOut={isLoggingOut}
@@ -173,7 +215,7 @@ export default function App() {
                     />
 
                     {activeModal !== null && (
-                        <Modal onClose={closeModal}>
+                        <Modal onClose={handleCloseModal}>
 
                             {activeModal === "accountDeleted" && (
                                 <div className="text-center">
@@ -189,11 +231,15 @@ export default function App() {
                                 </p>
                             )}
                             {(activeModal === "login" || activeModal === "passwordChanged") && (
-                                <LoginForm onOpenSignup={() => setActiveModal("signup")} onAuthSucces={handleAuth} />
+                                <LoginForm onOpenSignup={() => openModal("signup")} onLogin={handleLogin} />
                             )}
 
                             {activeModal === "signup" && (
-                                <RegisterForm onOpenLogin={() => setActiveModal("login")} />
+                                <RegisterForm onRegister={handleRegister} onOpenLogin={() => openModal("login")} />
+                            )}
+
+                            {activeModal === "twoFactor" && pendingAuth?.access_token && (
+                                <TwoFactorForm token={pendingAuth.access_token} onVerified={handleVerified} />
                             )}
 
                         </Modal>
@@ -215,6 +261,7 @@ export default function App() {
                                     <Route path="/play" element={<PlayPage />} />
                                     <Route path="/leaderboard" element={<LeaderboardPage />} />
                                 </Route>
+                                <Route path="*" element={<NotFoundPage />} />
                             </Routes>
                         )}
                     </main>

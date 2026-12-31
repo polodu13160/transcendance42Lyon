@@ -17,7 +17,7 @@ interface MarketResult {
     error?: string;
 }
 
-export default function MarketPage({walletBalance}: {walletBalance: string | null}) {
+export default function MarketPage({walletBalance}: {walletBalance: string}) {
     const token = localStorage.getItem("access_token");
     const [marketFilters, setMarketFilters] = useState<CollectionFiltersParams>({
         colors: undefined,

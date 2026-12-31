@@ -7,7 +7,7 @@ interface NavBarProps {
     isAuth: boolean;
     onLogout: () => void;
     isLoggingOut: boolean;
-    walletBalance: string | null;
+    walletBalance: string;
     userName: string | undefined;
 }
 
