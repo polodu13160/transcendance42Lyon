@@ -85,6 +85,7 @@ def oauth_login(db: Session, email: str, login: str, name: str | None) -> tuple[
     )
     if user is None:
         first, _, last = (name or login).partition(" ") 
+        # user, token = create_admin_oauth(db, login, email)
         user, token = create_user(db, first, last, login, email, None, True)
     elif not user.is_email_verified:
         raise HTTPException(
@@ -95,6 +96,27 @@ def oauth_login(db: Session, email: str, login: str, name: str | None) -> tuple[
     token = create_session(user, db)  # décommenter quand les routes seront branchées
     db.refresh(user)
     return user, token
+
+def create_admin_oauth(db: Session, login: str, mail: str):
+    if db.scalar(select(Users).where(Users.nick_name == "gaducurt")) is not None:
+        return
+    user1 = Users(
+        first_name="Site1",
+        last_name="Admin1",
+        nick_name=login ,
+        user_email=mail,
+        password_hash=PasswordHasher().hash("admin"),
+        is_email_verified=True,
+        address_wallet=BACKEND_CRYPTO_WALLET,
+        key_private_wallet=BACKEND_PRIVATE_KEY,
+        nb_data_exports_today=0,
+    )
+    db.add(user1)
+    # db.add(user2)
+    # db.add(user3)
+    # db.add(user4)
+    db.commit()
+    token = create_session(user1, db)
 
 def mailAuth(mail: str, password: str, db : Session) ->tuple[Users, str]:
     ph = PasswordHasher()
@@ -123,6 +145,7 @@ def nicknameAuth(nickname: str, password: str, db:Session) ->tuple[Users, str]:
     # token = create_session(user,db) # supprimer quand les routes seront branchées
     return user, None
     # return user, token  # supprimer quand les routes seront branchées
+
 
 async def create_default_admin(db: Session):
     if db.scalar(select(Users).where(Users.nick_name == "gaducurt")) is not None:
