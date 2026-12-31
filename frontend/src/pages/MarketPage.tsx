@@ -48,7 +48,8 @@ export default function MarketPage({walletBalance}: {walletBalance: string}) {
     }, []);
 
     useEffect(() => {
-        if (!token) return;
+        if (!token)
+            return;
 
         const socket = connectMarket(token, marketFilters);
 

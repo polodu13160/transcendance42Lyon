@@ -11,7 +11,6 @@ export interface User {
 }
 
 export interface UserAuth {
-
     user: User,
     access_token: string | null,
     token_type: string
