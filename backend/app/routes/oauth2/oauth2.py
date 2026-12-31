@@ -102,4 +102,4 @@ async def github_callback(request: Request, db: Annotated[Session, Depends(get_d
     except Exception:
         traceback.print_exc()
         raise
-    return UserAuth(user=user, access_token=session_token, token_type="bearer")
+    return UserAuth(user=user, id_user=user.id_user, access_token=session_token, token_type="bearer")

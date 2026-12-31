@@ -40,4 +40,4 @@ def login(form_data: Annotated[OAuth2PasswordRequestForm, Depends()],
             detail="nickname/mail or password error",
         )
     send_2FA_mail(db, user)
-    return UserAuth(user=user, access_token=token, token_type="bearer") # Le Frontend doit redir vers verify_2FA()
+    return UserAuth(user=user, id_user=user.id_user, access_token=token, token_type="bearer") # Le Frontend doit redir vers verify_2FA()
