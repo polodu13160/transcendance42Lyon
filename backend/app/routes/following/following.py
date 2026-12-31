@@ -25,7 +25,7 @@ Toggle the follow status between the authenticated user and `followed_id`.
     Errors: `400` when trying to follow yourself, `404` if the user does not exist.
 """
 )
-def follow_unfollow_user(db: Annotated[Session, Depends(get_db)], current_user: Annotated[Session, Depends(get_current_user)], followed_id: int) -> bool:
+def follow_unfollow_user(db: Annotated[Session, Depends(get_db)], current_user: Annotated[Users, Depends(get_current_user)], followed_id: int) -> bool:
     if current_user.id_user == followed_id:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Auto-following is forbiden")
     if db.get(Users, followed_id) is None:
@@ -56,11 +56,9 @@ Return the users who follow `user_id`, sorted by nickname.
     Returns an empty list if there are no followers or if the user does not exist.
 """
 )
-def get_followers(db: Annotated[Session, Depends(get_db)], current_user: Annotated[Session, Depends(get_current_user)]):
-    limit = 50
-    offset = 0
+def get_followers(db: Annotated[Session, Depends(get_db)], current_user: Annotated[Users, Depends(get_current_user)], id: int, limit: int = 50, offset: int = 0):
     stmt = (
-        select(Users).join(follow, follow.c.id_follower == Users.id_user).where(follow.c.id_followed == current_user.id_user).order_by(Users.nick_name).limit(limit).offset(offset)
+        select(Users).join(follow, follow.c.id_follower == Users.id_user).where(follow.c.id_followed == id).order_by(Users.nick_name).limit(limit).offset(offset)
     )
     return list(db.scalars(stmt))
 
@@ -78,11 +76,9 @@ Return the users followed by `user_id`, sorted by nickname.
     Returns an empty list if the user follows no one or does not exist.
 """
 )
-def get_followings(db: Annotated[Session, Depends(get_db)], current_user: Annotated[Session, Depends(get_current_user)]):
-    limit = 50
-    offset = 0
+def get_followings(db: Annotated[Session, Depends(get_db)], current_user: Annotated[Users, Depends(get_current_user)], id: int, limit: int = 50, offset: int = 0):
     stmt = (
-        select(Users).join(follow, follow.c.id_followed == Users.id_user).where(follow.c.id_follower == current_user.id_user).order_by(Users.nick_name).limit(limit).offset(offset)
+        select(Users).join(follow, follow.c.id_followed == Users.id_user).where(follow.c.id_follower == id).order_by(Users.nick_name).limit(limit).offset(offset)
     )
     return list(db.scalars(stmt))
 

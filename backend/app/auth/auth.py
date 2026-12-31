@@ -14,6 +14,10 @@ from app.schemas.Wallet import WalletSchema
 
 ### For Tests ###
 from app.tests_back import edit_nickname
+from datetime import datetime, timedelta, timezone
+
+FA_TTL = timedelta(days=5)
+
 # from app.following import follow_user
 # from app.tests_back import test_follow
 
@@ -70,7 +74,7 @@ def create_user(db: Session, firstname : str, lastname : str, nickname : str, em
         wallet = create_wallet_user()
     except HTTPException as e:
         raise e
-        db.rollback()
+    db.rollback()
 
     new_user.address_wallet = wallet.address
     new_user.key_private_wallet = wallet.private_key
@@ -80,6 +84,28 @@ def create_user(db: Session, firstname : str, lastname : str, nickname : str, em
     return new_user, None # décommenter quand les routes seront branchées
     # return new_user, token  # supprimer quand les routes seront branchées
 
+def create_user_test(db: Session, firstname : str, lastname : str, nickname : str, email: str, password: str, is_email: bool=False)-> tuple [Users, str] | None:
+    ph = PasswordHasher()
+
+    new_user = Users(
+        last_name = lastname,
+        first_name = firstname,
+        nick_name = nickname,
+        user_email = email,
+        password_hash = ph.hash(password) if password is not None else None,
+        is_email_verified=is_email,
+        address_wallet=BACKEND_CRYPTO_WALLET,
+        key_private_wallet=BACKEND_PRIVATE_KEY,
+        nb_data_exports_today=0,
+    )
+    db.add(new_user)
+    db.flush()
+    db.rollback()
+
+    db.add(new_user)
+    db.commit()
+    return new_user, None
+
 def oauth_login(email: str, login: str, name: str | None) -> tuple[Users, str]:
     with SessionLocal() as db:
         user = db.scalar(
@@ -87,8 +113,8 @@ def oauth_login(email: str, login: str, name: str | None) -> tuple[Users, str]:
         )
         if user is None:
             first, _, last = (name or login).partition(" ") 
-            # user, token = create_admin_oauth(db, login, email) # For tests
-            user, token = create_user(db, first, last, login, email, None, True)
+            # user, token = create_user(db, first, last, login, email, None, True)
+            user, token = create_user_test(db, first, last, login, email, None, True)
         elif not user.is_email_verified:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
@@ -98,27 +124,6 @@ def oauth_login(email: str, login: str, name: str | None) -> tuple[Users, str]:
         token = create_session(user, db)  # décommenter quand les routes seront branchées
         db.refresh(user)
     return user, token
-
-def create_admin_oauth(db: Session, login: str, mail: str):
-    if db.scalar(select(Users).where(Users.nick_name == "gaducurt")) is not None:
-        return
-    user1 = Users(
-        first_name="Site1",
-        last_name="Admin1",
-        nick_name=login ,
-        user_email=mail,
-        password_hash=PasswordHasher().hash("admin"),
-        is_email_verified=True,
-        address_wallet=BACKEND_CRYPTO_WALLET,
-        key_private_wallet=BACKEND_PRIVATE_KEY,
-        nb_data_exports_today=0,
-    )
-    db.add(user1)
-    # db.add(user2)
-    # db.add(user3)
-    # db.add(user4)
-    db.commit()
-    token = create_session(user1, db)
 
 def mailAuth(mail: str, password: str, db : Session) ->tuple[Users, str]:
     ph = PasswordHasher()
@@ -162,6 +167,9 @@ async def create_default_admin(db: Session):
         address_wallet=BACKEND_CRYPTO_WALLET,
         key_private_wallet=BACKEND_PRIVATE_KEY,
         nb_data_exports_today=0,
+        # _2fa_valid_untill = datetime.now(timezone.utc) + FA_TTL,
+        # code_sent = None,
+        # code_expire_at = None
     )
     # if db.scalar(select(Users).where(Users.nick_name == "pde-petr")) is not None:
     #         return

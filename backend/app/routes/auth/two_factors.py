@@ -30,7 +30,7 @@ Returns `true` if the 2FA validity period has not expired, `false` otherwise.
 """
 )
 def is_2FA_validated(user: Annotated[Session, Depends(get_current_user)]):
-    if (user._2fa_valid_untill <= datetime.now(timezone.utc)):
+    if (user._2fa_valid_untill is None or user._2fa_valid_untill <= datetime.now(timezone.utc)):
         return False
     return True
 
