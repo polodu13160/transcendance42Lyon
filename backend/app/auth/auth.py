@@ -5,6 +5,7 @@ from sqlalchemy import select
 from argon2 import PasswordHasher
 from sqlalchemy.orm import Session
 from app.core.env import URL_CRYPTO, PORT_CRYPTO
+from app.models.base import SessionLocal
 import requests
 import os
 from app.core.env import ENVIRONMENT, BACKEND_CRYPTO_WALLET, BACKEND_PRIVATE_KEY
@@ -59,8 +60,8 @@ def create_user(db: Session, firstname : str, lastname : str, nickname : str, em
         nick_name = nickname,
         user_email = email,
         password_hash = ph.hash(password) if password is not None else None,
-        # is_email_verified=is_email,   # décommenter quand les routes seront branchées
-        is_email_verified=True, # supprimer quand les routes seront branchées
+        is_email_verified=is_email,   # décommenter quand les routes seront branchées
+        # is_email_verified=True, # supprimer quand les routes seront branchées
         nb_data_exports_today=0,
     )
     db.add(new_user)
@@ -75,26 +76,49 @@ def create_user(db: Session, firstname : str, lastname : str, nickname : str, em
     new_user.key_private_wallet = wallet.private_key
     db.add(new_user)
     db.commit()
-    token = create_session(new_user,db) # supprimer quand les routes seront branchées
-    # return new_user, None # décommenter quand les routes seront branchées
-    return new_user, token  # supprimer quand les routes seront branchées
+    # token = create_session(new_user,db) # supprimer quand les routes seront branchées
+    return new_user, None # décommenter quand les routes seront branchées
+    # return new_user, token  # supprimer quand les routes seront branchées
 
-def oauth_login(db: Session, email: str, login: str, name: str | None) -> tuple[Users, str]:
-    user = db.scalar(
-        select(Users).where(Users.user_email == email)
-    )
-    if user is None:
-        first, _, last = (name or login).partition(" ") 
-        user, token = create_user(db, first, last, login, email, None, True)
-    elif not user.is_email_verified:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Email Is Not Verified",
+def oauth_login(email: str, login: str, name: str | None) -> tuple[Users, str]:
+    with SessionLocal() as db:
+        user = db.scalar(
+            select(Users).where(Users.user_email == email)
         )
-    db.commit()
-    # token = create_session(user, db)  # décommenter quand les routes seront branchées
-    db.refresh(user)
+        if user is None:
+            first, _, last = (name or login).partition(" ") 
+            # user, token = create_admin_oauth(db, login, email) # For tests
+            user, token = create_user(db, first, last, login, email, None, True)
+        elif not user.is_email_verified:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Email Is Not Verified",
+            )
+        db.commit()
+        token = create_session(user, db)  # décommenter quand les routes seront branchées
+        db.refresh(user)
     return user, token
+
+def create_admin_oauth(db: Session, login: str, mail: str):
+    if db.scalar(select(Users).where(Users.nick_name == "gaducurt")) is not None:
+        return
+    user1 = Users(
+        first_name="Site1",
+        last_name="Admin1",
+        nick_name=login ,
+        user_email=mail,
+        password_hash=PasswordHasher().hash("admin"),
+        is_email_verified=True,
+        address_wallet=BACKEND_CRYPTO_WALLET,
+        key_private_wallet=BACKEND_PRIVATE_KEY,
+        nb_data_exports_today=0,
+    )
+    db.add(user1)
+    # db.add(user2)
+    # db.add(user3)
+    # db.add(user4)
+    db.commit()
+    token = create_session(user1, db)
 
 def mailAuth(mail: str, password: str, db : Session) ->tuple[Users, str]:
     ph = PasswordHasher()
@@ -106,9 +130,9 @@ def mailAuth(mail: str, password: str, db : Session) ->tuple[Users, str]:
     if user is None:
         raise (VerifyMismatchError())
     ph.verify(user.password_hash, password)
-    token = create_session(user,db) # supprimer quand les routes seront branchées
-    # return user, None
-    return user, token  # supprimer quand les routes seront branchées
+    # token = create_session(user,db) # supprimer quand les routes seront branchées
+    return user, None
+    # return user, token  # supprimer quand les routes seront branchées
     
 def nicknameAuth(nickname: str, password: str, db:Session) ->tuple[Users, str]:
     ph = PasswordHasher()
@@ -120,9 +144,10 @@ def nicknameAuth(nickname: str, password: str, db:Session) ->tuple[Users, str]:
     if user is None:
         raise(VerifyMismatchError())   
     ph.verify(user.password_hash, password)
-    token = create_session(user,db) # supprimer quand les routes seront branchées
-    # return user, None
-    return user, token  # supprimer quand les routes seront branchées
+    # token = create_session(user,db) # supprimer quand les routes seront branchées
+    return user, None
+    # return user, token  # supprimer quand les routes seront branchées
+
 
 async def create_default_admin(db: Session):
     if db.scalar(select(Users).where(Users.nick_name == "gaducurt")) is not None:

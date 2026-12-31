@@ -21,6 +21,7 @@ no = Annotated[str, Field(pattern=r"^[^@]*$")]
 
 class UserPublic(BaseModel):
     model_config = ConfigDict(from_attributes=True)
+    id_user: int
     nick_name: str
     address_wallet: str
     image_profile_url: str | None
@@ -51,6 +52,7 @@ class UserRegister(BaseModel):
 
 class UserAuth(BaseModel):
       user: UserPost
+      id_user: int
       access_token: str | None = None
       token_type: str = 'bearer'
       model_config = ConfigDict(from_attributes=True)

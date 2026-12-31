@@ -1,7 +1,7 @@
 from .base import Base
 from .classes.Purchases import Purchases
 from .classes.History_cards import History_cards
-from .classes.Users import Users
+from .classes.Users import Users, follow
 from .classes.UserSession import UserSession
 from .classes.Cards import Cards
 from .classes.Buy import Buy
