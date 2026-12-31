@@ -52,7 +52,6 @@ class UserRegister(BaseModel):
 
 class UserAuth(BaseModel):
     user: UserPost
-    id_user: int
     access_token: str | None = None
     token_type: str = 'bearer'
     model_config = ConfigDict(from_attributes=True)

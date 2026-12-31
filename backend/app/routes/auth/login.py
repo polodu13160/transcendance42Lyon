@@ -1,7 +1,7 @@
 from app.routes.auth.auth import routerAuth, check_auth, Email_validator
 from pydantic import ValidationError
 from fastapi.security import OAuth2PasswordRequestForm
-from app.schemas.User import UserAuth
+# from app.schemas.User import UserAuth, UserPost
 from typing import Annotated
 from app.auth.auth import mailAuth, nicknameAuth
 from app.models.base import get_db
@@ -12,12 +12,14 @@ from fastapi import HTTPException, status
 from app.auth.two_factors.two_factors import send_2FA_mail
 from app.routes.auth.two_factors import is_2FA_validated
 from app.auth.sessions import create_session
+import json
 
 @routerAuth.post(
     "/login",
     dependencies=[Depends(check_auth)],
     summary="Authenticate user and get access token",
-    response_model=UserAuth,
+    # response_model=UserAuth,
+    response_model=None,
     description="""
 Authenticates a user using either their email address or nickname alongside their password (`OAuth2` form data), and returns a Bearer access token and user profile.
 
@@ -41,8 +43,11 @@ def login(form_data: Annotated[OAuth2PasswordRequestForm, Depends()],
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="nickname/mail or password error",
         )
-    if is_2FA_validated(user) is False:
-        send_2FA_mail(db, user)
-    else:
-        token = create_session(user, db)
-    return UserAuth(user=user, id_user=user.id_user, access_token=token, token_type="bearer") # Le Frontend doit redir vers verify_2FA()
+    # if is_2FA_validated(user) is False:
+    send_2FA_mail(db, user)
+    # else:
+    #     token = create_session(user, db)
+    return json.dumps(user.id_user)
+    # return (user.id_user)
+    # return UserAuth(user=user, access_token=token, token_type="bearer") # Le Frontend doit redir vers verify_2FA()
+    # return UserPost.model_validate(user)

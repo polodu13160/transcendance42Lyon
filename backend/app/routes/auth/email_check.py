@@ -1,12 +1,14 @@
 from fastapi import HTTPException, Depends, status
-from app.auth.sessions import create_session
+# from app.auth.sessions import create_session
 from sqlalchemy.orm import Session
 from datetime import datetime, timezone
 from app.routes.auth.auth import routerAuth
 from pydantic import BaseModel
 from typing import Annotated
 from app.models.base import get_db
-from app.routes.auth.auth import get_current_user
+# from app.routes.auth.auth import get_current_user
+from app.models import Users
+from sqlalchemy import select
 
 class VerifyMailBody(BaseModel):
     code: int
@@ -23,11 +25,12 @@ Checks the verification code received by email. On success, the email address is
 * `400`: The code is invalid or has expired.
 * `401`: The session token is missing, invalid or expired.
 
-**Header required:**
-`Authorization: Bearer <SESSION_TOKEN>`
 """
 )
-def verify_mail(body: VerifyMailBody, db: Annotated[Session, Depends(get_db)], user: Annotated[Session, Depends(get_current_user)]):
+def verify_mail(body: VerifyMailBody, db: Annotated[Session, Depends(get_db)], user_id: int):
+    user = db.scalar(
+                    select(Users).where(Users.id_user == user_id)
+                )
     if (
         user.code_sent is None
         or user.code_expire_at is None
@@ -43,5 +46,5 @@ def verify_mail(body: VerifyMailBody, db: Annotated[Session, Depends(get_db)], u
     user.code_sent = None
     user.code_expire_at = None
     db.commit()
-    create_session(user, db)
+    # create_session(user, db)
     return {"message":"email verified"}

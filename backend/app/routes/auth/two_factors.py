@@ -8,11 +8,14 @@ from typing import Annotated
 from pydantic import BaseModel
 from datetime import datetime, timedelta, timezone
 from app.routes.auth.auth import get_current_user
+from app.models import Users
+from sqlalchemy import select
+from app.schemas.User import UserAuth
 
 class VerifyMailBody(BaseModel):
     code: int
 
-FA_TTL = timedelta(days=5)
+FA_TTL = timedelta(days=1)
 
 @routerAuth.get(
         "/is_2FA_validated",
@@ -24,12 +27,9 @@ Returns `true` if the 2FA validity period has not expired, `false` otherwise.
 
 **Errors:**
 * `401`: The session token is missing, invalid or expired.
-
-**Header required:**
-`Authorization: Bearer <SESSION_TOKEN>`
 """
 )
-def is_2FA_validated(user: Annotated[Session, Depends(get_current_user)]):
+def is_2FA_validated(user: Annotated[Users, Depends(get_current_user)]):
     if (user._2fa_valid_untill is None or user._2fa_valid_untill <= datetime.now(timezone.utc)):
         return False
     return True
@@ -45,12 +45,12 @@ Checks the 2FA code received by email. On success, 2FA is considered validated f
 **Errors:**
 * `400`: The code is invalid or has expired.
 * `401`: The session token is missing, invalid or expired.
-
-**Header required:**
-`Authorization: Bearer <SESSION_TOKEN>`
 """
 )
-def verify_2FA(body: VerifyMailBody, db: Annotated[Session, Depends(get_db)], user: Annotated[Session, Depends(get_current_user)]):
+def verify_2FA(body: VerifyMailBody, db: Annotated[Session, Depends(get_db)], user_id: int):
+    user = db.scalar(
+                select(Users).where(Users.id_user == user_id)
+            )
     if (
         user.code_sent is None
         or user.code_expire_at is None
@@ -66,5 +66,6 @@ def verify_2FA(body: VerifyMailBody, db: Annotated[Session, Depends(get_db)], us
     user.code_sent = None
     user.code_expire_at = None
     db.commit()
-    create_session(user, db)
-    return {"message":"user verified"}
+    token = create_session(user, db)
+    return UserAuth(user=user, access_token=token, token_type="bearer")
+    # return {"message":"user verified"}
