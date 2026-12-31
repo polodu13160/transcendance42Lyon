@@ -41,7 +41,7 @@ def login(form_data: Annotated[OAuth2PasswordRequestForm, Depends()],
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="nickname/mail or password error",
         )
-    if is_2FA_validated() is False:
+    if is_2FA_validated(user) is False:
         send_2FA_mail(db, user)
     else:
         token = create_session(user, db)
