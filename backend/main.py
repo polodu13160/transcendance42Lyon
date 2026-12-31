@@ -38,8 +38,8 @@ async def lifespan(app: FastAPI):
             print("Bdd data cards created with success")
             # if (ENVIRONMENT != 'PROD'):
             #     createUsersFactory(10)
-        with SessionLocal() as db:
-            await create_default_admin(db)
+        # with SessionLocal() as db:
+        #     await create_default_admin(db)
         await check_market()
         yield
     except Exception as e:
