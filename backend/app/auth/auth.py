@@ -138,54 +138,54 @@ async def create_default_admin(db: Session):
         key_private_wallet=BACKEND_PRIVATE_KEY,
         nb_data_exports_today=0,
     )
-    if db.scalar(select(Users).where(Users.nick_name == "pde-petr")) is not None:
-            return
-    user2 = Users(
-        first_name="Site2",
-        last_name="Admin2",
-        nick_name="pde-petr",
-        user_email="gautier.ducurtil@test2.com",
-        password_hash=PasswordHasher().hash("admin"),
-        is_email_verified=True,
-        address_wallet=BACKEND_CRYPTO_WALLET,
-        key_private_wallet=BACKEND_PRIVATE_KEY,
-        nb_data_exports_today=0,
-    )
-    if db.scalar(select(Users).where(Users.nick_name == "jpiquet")) is not None:
-            return
-    user3 = Users(
-        first_name="Site3",
-        last_name="Admin3",
-        nick_name="jpiquet",
-        user_email="gautier.ducurtil@test3.com",
-        password_hash=PasswordHasher().hash("admin"),
-        is_email_verified=True,
-        address_wallet=BACKEND_CRYPTO_WALLET,
-        key_private_wallet=BACKEND_PRIVATE_KEY,
-        nb_data_exports_today=0,
-    )
-    if db.scalar(select(Users).where(Users.nick_name == "karamire")) is not None:
-            return
-    user4 = Users(
-        first_name="Site4",
-        last_name="Admin4",
-        nick_name="karamire",
-        user_email="gautier.ducurtil@test4.com",
-        password_hash=PasswordHasher().hash("admin"),
-        is_email_verified=True,
-        address_wallet=BACKEND_CRYPTO_WALLET,
-        key_private_wallet=BACKEND_PRIVATE_KEY,
-        nb_data_exports_today=0,
-    )
+    # if db.scalar(select(Users).where(Users.nick_name == "pde-petr")) is not None:
+    #         return
+    # user2 = Users(
+    #     first_name="Site2",
+    #     last_name="Admin2",
+    #     nick_name="pde-petr",
+    #     user_email="gautier.ducurtil@test2.com",
+    #     password_hash=PasswordHasher().hash("admin"),
+    #     is_email_verified=True,
+    #     address_wallet=BACKEND_CRYPTO_WALLET,
+    #     key_private_wallet=BACKEND_PRIVATE_KEY,
+    #     nb_data_exports_today=0,
+    # )
+    # if db.scalar(select(Users).where(Users.nick_name == "jpiquet")) is not None:
+    #         return
+    # user3 = Users(
+    #     first_name="Site3",
+    #     last_name="Admin3",
+    #     nick_name="jpiquet",
+    #     user_email="gautier.ducurtil@test3.com",
+    #     password_hash=PasswordHasher().hash("admin"),
+    #     is_email_verified=True,
+    #     address_wallet=BACKEND_CRYPTO_WALLET,
+    #     key_private_wallet=BACKEND_PRIVATE_KEY,
+    #     nb_data_exports_today=0,
+    # )
+    # if db.scalar(select(Users).where(Users.nick_name == "karamire")) is not None:
+    #         return
+    # user4 = Users(
+    #     first_name="Site4",
+    #     last_name="Admin4",
+    #     nick_name="karamire",
+    #     user_email="gautier.ducurtil@test4.com",
+    #     password_hash=PasswordHasher().hash("admin"),
+    #     is_email_verified=True,
+    #     address_wallet=BACKEND_CRYPTO_WALLET,
+    #     key_private_wallet=BACKEND_PRIVATE_KEY,
+    #     nb_data_exports_today=0,
+    # )
     db.add(user1)
-    db.add(user2)
-    db.add(user3)
-    db.add(user4)
+    # db.add(user2)
+    # db.add(user3)
+    # db.add(user4)
     db.commit()
     token = create_session(user1, db)
-    token = create_session(user2, db)
-    token = create_session(user3, db)
-    token = create_session(user4, db)
+    # token = create_session(user2, db)
+    # token = create_session(user3, db)
+    # token = create_session(user4, db)
     # test_follow(db)
     # print("token = " + token, flush=True)
     # edit_nickname("admin", db, user)

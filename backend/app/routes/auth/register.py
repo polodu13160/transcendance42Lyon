@@ -10,7 +10,7 @@ from fastapi import HTTPException, status
 from sqlalchemy.exc import IntegrityError
 from app.auth.auth import create_user
 from app.schemas.User import UserPost
-# from app.auth.two_factors.email_check import send_verification_mail
+from app.auth.two_factors.email_check import send_verification_mail
 from starlette.requests import Request
 # import asyncio
 
@@ -81,6 +81,6 @@ def register(body: UserRegister, db: Annotated[Session, Depends(get_db)], reques
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail=msg)
-    # send_verification_mail(db, user)  # décommenter quand les routes seront branchées
+    send_verification_mail(db, user)  # décommenter quand les routes seront branchées
     return UserPost.model_validate(user)
 

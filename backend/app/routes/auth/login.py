@@ -10,6 +10,8 @@ from sqlalchemy.orm import Session
 from argon2.exceptions import VerifyMismatchError
 from fastapi import HTTPException, status
 from app.auth.two_factors.two_factors import send_2FA_mail
+from app.routes.auth.two_factors import is_2FA_validated
+from app.auth.sessions import create_session
 
 @routerAuth.post(
     "/login",
@@ -39,5 +41,8 @@ def login(form_data: Annotated[OAuth2PasswordRequestForm, Depends()],
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="nickname/mail or password error",
         )
-    send_2FA_mail(db, user)
+    if is_2FA_validated() is False:
+        send_2FA_mail(db, user)
+    else:
+        token = create_session(user, db)
     return UserAuth(user=user, id_user=user.id_user, access_token=token, token_type="bearer") # Le Frontend doit redir vers verify_2FA()
