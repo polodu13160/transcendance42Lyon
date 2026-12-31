@@ -1,4 +1,5 @@
 import hashlib
+import datetime
 from typing import Annotated
 from fastapi import HTTPException, status, Depends
 from sqlalchemy import cast, select, String
@@ -13,10 +14,8 @@ from sqlalchemy.orm import Session
 from app.schemas.Cards import Card_user_schema
 from fastapi.encoders import jsonable_encoder
 from collections import Counter
-from app.models.base import SessionLocalAssync, SessionLocal
-from sqlalchemy.orm import Session
+from app.models.base import SessionLocalAssync
 from sqlalchemy.ext.asyncio import AsyncSession
-
 
 from fastapi import APIRouter
 
@@ -26,10 +25,16 @@ routerNotifs = APIRouter(
 )
 
 
-def create_notif_sync(user_id: int, message: str, colors: ColorsEnumNotifs, db :  Session):
-    
-
-
+def create_notifs(user_id: int, message: str, 
+                  colors: ColorsEnumNotifs, db: Session):
+    notif = Notifs(date_deleted=(datetime.datetime.now(datetime.timezone()) 
+                    + datetime.timedelta(days=3)),
+                    message=message,
+                    id_user=user_id,
+                    colors=colors)
+    db.add(notif)
+    db.commit(notif)
+    return notif
 
 
 
@@ -68,10 +73,13 @@ class ConnectionManagerNotifsConnected:
             if i.send_front is False:
                 i.send_front = True
                 db.add(i)
+            if i.date_deleted is not None and i.date_deleted < datetime.datetime.now(datetime.timezone()):
+                db.delete(i)
+            
         await db.commit()
         await websocket.send_json(jsonable_encoder(values))
 
-    async def user_by_token(self, websocket: WebSocket, db: AsyncSession) -> Users | None:
+    async def user_by_token(self, websocket: WebSocket, db: AsyncSession):
         token = await websocket.receive_text()
         user = await db.scalars(select(UserSession).where(
             UserSession.token_hash == hashlib.sha256(token.encode())

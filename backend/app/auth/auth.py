@@ -5,6 +5,7 @@ from sqlalchemy import select
 from argon2 import PasswordHasher
 from sqlalchemy.orm import Session
 from app.core.env import URL_CRYPTO, PORT_CRYPTO
+from app.models.base import SessionLocal
 import requests
 import os
 from app.core.env import ENVIRONMENT, BACKEND_CRYPTO_WALLET, BACKEND_PRIVATE_KEY
@@ -75,21 +76,22 @@ def create_user(db: Session, firstname : str, lastname : str, nickname : str, em
     # return new_user, None # décommenter quand les routes seront branchées
     return new_user, token  # supprimer quand les routes seront branchées
 
-def oauth_login(db: Session, email: str, login: str, name: str | None) -> tuple[Users, str]:
-    user = db.scalar(
-        select(Users).where(Users.user_email == email)
-    )
-    if user is None:
-        first, _, last = (name or login).partition(" ") 
-        user, token = create_user(db, first, last, login, email, None, True)
-    elif not user.is_email_verified:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Email Is Not Verified",
+def oauth_login(email: str, login: str, name: str | None) -> tuple[Users, str]:
+    with SessionLocal() as db:
+        user = db.scalar(
+            select(Users).where(Users.user_email == email)
         )
-    db.commit()
+        if user is None:
+            first, _, last = (name or login).partition(" ") 
+            user, token = create_user(db, first, last, login, email, None, True)
+        elif not user.is_email_verified:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Email Is Not Verified",
+            )
+        db.commit()
     # token = create_session(user, db)  # décommenter quand les routes seront branchées
-    db.refresh(user)
+        db.refresh(user)
     return user, token
 
 def mailAuth(mail: str, password: str, db : Session) ->tuple[Users, str]:

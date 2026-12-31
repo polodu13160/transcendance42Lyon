@@ -37,7 +37,6 @@ async def nothing2():
     pass
 
 
-
 @routerNotifs.websocket()
 async def notifs_and_connect(websocket: WebSocket):
     init: bool = True
