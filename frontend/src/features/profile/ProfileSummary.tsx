@@ -1,11 +1,12 @@
 import {useState} from "react";
 
 interface ProfileSummaryProps {
+    image?: string | null
     username?: string
     address?: string | null
 }
 
-export default function ProfileSummary({username, address}: ProfileSummaryProps) {
+export default function ProfileSummary({username, address, image}: ProfileSummaryProps) {
 
     const [copyLabel, setCopyLabel] = useState("Copy")
 
@@ -26,8 +27,8 @@ export default function ProfileSummary({username, address}: ProfileSummaryProps)
 
             <div className="flex min-w-0 items-center gap-4">
                 <img
-                    src="/avatar-default.png"
-                    alt="Default avatar"
+                    src={image || "/avatar-default.png"}
+                    alt="Player avatar"
                     className="size-24 shrink-0 rounded-full object-cover md:size-36"
                 />
 

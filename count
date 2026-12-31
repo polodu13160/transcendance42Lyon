@@ -1,0 +1,46 @@
+Major: Use a framework for both the frontend and backend.
+◦ Use a frontend framework (React, Vue, Angular, Svelte, etc.).
+◦ Use a backend framework (Express, NestJS, Django, Flask, Ruby on Rails,
+etc.).
+◦ Full-stack frameworks (Next.js, Nuxt.js, SvelteKit) count as both if you use
+both their frontend and backend capabilities.
+
+Major: Implement real-time features using WebSockets or similar technology.
+◦ Real-time updates across clients.
+◦ Handle connection/disconnection gracefully.
+◦ Efficient message broadcasting.
+
+
+
+• Minor: Use an ORM for the database.
+• Minor: A complete notification system for all creation, update, and deletion actions.
+• Minor: Custom-made design system with reusable components, including a proper
+color palette, typography, and icons (minimum: 10 reusable components).
+ Minor: Implement advanced search functionality with filters, sorting, and pagination.
+• Minor: Support for additional browsers.
+• Major: Standard user management and authentication.
+• Minor: Implement remote authentication with OAuth 2.0 (Google, GitHub, 42,
+Minor: Implement a complete 2FA (Two-Factor Authentication) system for the
+users.
+• Major: Monitoring system with Prometheus and Grafana.
+• Minor: Health check and status page system with automated backups and disaster
+• Minor: GDPR compliance features.
+• Major: Store tournament scores on the Blockchain.
+ Major: Implement a custom module that is not listed above.
+◦ The module must be substantial and demonstrate technical complexity.
+◦ You must provide proper justification in your README.md explaining:
+∗ Why you chose this module.
+∗ What technical challenges it addresses.
+∗ How it adds value to your project.
+∗ Why it deserves Major module status (2 points).
+◦ Taking shortcuts or implementing trivial features will result in rejection.
+◦ Be creative and think outside the box.
+◦ The module should be relevant to your project context.
+• Minor: Same as the major module but smaller in scope and less complex.
+◦ Must still demonstrate technical skill and creativity.
+◦ Should add meaningful value to your project.
+◦ Requires justification in README.md (similar to Major, but for 1 point).
+
+
+2 + 2 + 1 + 1 + 1 + 1 + 1 + 2 + 1 + 1 + 2 + 1 + 1 + 2
+(+ 2 + 1)

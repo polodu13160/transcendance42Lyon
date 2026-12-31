@@ -1,6 +1,6 @@
 import {useLocation} from "react-router";
-import NavButton from "../ui/NavButton";
-import NavSeparator from "../ui/NavSeparator";
+import NavButton from "./NavButton";
+import NavSeparator from "./NavSeparator";
 import MoreButton from "./MoreButton";
 
 // Images

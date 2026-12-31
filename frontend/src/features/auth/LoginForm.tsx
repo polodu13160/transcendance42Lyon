@@ -1,17 +1,14 @@
 import { useState } from "react";
 import type { SubmitEvent } from "react";
-import { login } from "@/services/authApi";
-
-import type { UserAuth } from "@/types/auth";
 
 interface LoginFormProps {
     onOpenSignup?: () => void
-    onAuthSucces: (auth: UserAuth) => void
+    onLogin: (username: string, password: string) => Promise<void>
 }
 
 const inputClass = "w-full rounded-xl border border-input-border bg-background/70 px-4 py-3 text-foreground placeholder:text-muted/70 transition focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20";
 
-export default function LoginForm({ onOpenSignup , onAuthSucces}: LoginFormProps) {
+export default function LoginForm({ onOpenSignup, onLogin}: LoginFormProps) {
     const [userId, setUserId] = useState("")
     const [userPass, setUserPass] = useState("")
     const [errorMsg, setErrorMsg] = useState("")
@@ -23,10 +20,9 @@ export default function LoginForm({ onOpenSignup , onAuthSucces}: LoginFormProps
         setIsSubmitting(true)
 
         try {
-            const data = await login(userId, userPass)
-            onAuthSucces(data)
-        } catch {
-            setErrorMsg("Incorrect username or password.")
+            await onLogin(userId, userPass)
+        } catch (error) {
+            setErrorMsg(error instanceof Error ? error.message : "Unable to log in.")
         } finally {
             setIsSubmitting(false)
         }
@@ -72,7 +68,7 @@ export default function LoginForm({ onOpenSignup , onAuthSucces}: LoginFormProps
 
             <p className="mt-6 text-center text-sm text-muted">
                 Don't have an account?{" "}
-                <button type="button" onClick={onOpenSignup} className="font-semibold text-accent transition hover:text-accent-soft">Sign up</button>
+                <button type="button" disabled={isSubmitting} onClick={onOpenSignup} className="font-semibold text-accent transition hover:text-accent-soft">Sign up</button>
             </p>
         </section>
     )

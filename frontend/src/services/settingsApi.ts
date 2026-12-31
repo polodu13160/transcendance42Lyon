@@ -6,9 +6,9 @@ export interface SettingsProfile {
     is_not_passwd: boolean
 }
 
-export async function getSettingsProfile(token: string, username: string, signal: AbortSignal): Promise<SettingsProfile> {
+export async function getSettingsProfile(token: string, username: string): Promise<SettingsProfile> {
 
-    const profile = await getProfile(token, username, signal)
+    const profile = await getProfile(token, username)
     if (!profile.is_your_profile || !("user_email" in profile.user))
         throw new Error("Personal information is only available on your own profile.")
 

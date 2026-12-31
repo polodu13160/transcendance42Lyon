@@ -1,15 +1,15 @@
-import { register } from "@/services/authApi";
 import type { RegisterRequest } from "@/types/auth";
 import { useState } from "react";
 import type { SubmitEvent } from "react";
 
 interface RegisterFormProps {
+    onRegister: (info: RegisterRequest) => Promise<void>
     onOpenLogin?: () => void;
 }
 
 const inputClass = "w-full rounded-xl border border-input-border bg-background/70 px-4 py-3 text-foreground placeholder:text-muted/70 transition focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20";
 
-export default function RegisterForm({ onOpenLogin }: RegisterFormProps) {
+export default function RegisterForm({ onOpenLogin, onRegister }: RegisterFormProps) {
     const [password, setPassword] = useState("")
     const [confirmPassword, setConfirmPassword] = useState("")
     const [errorMsg, setErrorMsg] = useState("")
@@ -41,9 +41,9 @@ export default function RegisterForm({ onOpenLogin }: RegisterFormProps) {
                 password: password
             }
 
-            await register(registerObj)
-        } catch {
-            setErrorMsg("Incorrect username or password.");
+            await onRegister(registerObj)
+        } catch (error) {
+            setErrorMsg(error instanceof Error ? error.message : "Unable to create your account.")
         } finally {
             setIsSubmitting(false);
         }
@@ -98,7 +98,7 @@ export default function RegisterForm({ onOpenLogin }: RegisterFormProps) {
 
             <p className="mt-5 text-center text-sm text-muted">
                 Already have an account?{" "}
-                <button type="button" onClick={onOpenLogin} className="font-semibold text-accent transition hover:text-accent-soft">Log in</button>
+                <button type="button" disabled={isSubmitting} onClick={onOpenLogin} className="font-semibold text-accent transition hover:text-accent-soft">Log in</button>
             </p>
         </section>
     );

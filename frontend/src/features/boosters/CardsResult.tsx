@@ -1,6 +1,6 @@
 // import type { GameCardProps } from "@/types/card";
 import type { GameCardProps } from "@/types/card";
-import PortraitCard from "./PortraitCard";
+import PortraitCard from "../cards/PortraitCard";
 import { motion } from "motion/react"
 
 

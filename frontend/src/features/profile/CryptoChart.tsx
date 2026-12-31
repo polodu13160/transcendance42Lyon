@@ -1,8 +1,8 @@
 import {useEffect, useState} from "react";
 import {FiActivity} from "react-icons/fi";
 import {CartesianGrid, Line, LineChart, Tooltip, XAxis, YAxis} from "recharts";
-import {getProfilTransactionByDays} from "@/services/profilApi";
-import type {userTransactions} from "@/types/profil";
+import {getProfilTransactionByDays} from "@/services/transactionsApi";
+import type {userTransactions} from "@/types/profile";
 
 const periods = [
     {label: "7 days", days: 7},

@@ -1,9 +1,9 @@
-import MarketSummary from "./MarketPageComponents/MarketSummary"
-import MarketFilters from "./MarketPageComponents/MarketFilters"
-import MarketGrid from "./MarketPageComponents/MarketGrid"
-import AuctionTimer from "./MarketPageComponents/AuctionTimer"
+import MarketSummary from "@/features/market/MarketSummary"
+import MarketFilters from "@/features/market/MarketFilters"
+import MarketGrid from "@/features/market/MarketGrid"
+import AuctionTimer from "@/features/market/AuctionTimer"
 import Pagination from "@/components/ui/Pagination"
-import MarketBidButton from "@/components/ui/MarketBidButton.tsx"
+import MarketBidButton from "@/features/market/MarketBidButton.tsx"
 import CardModal from "@/features/cards/CardModal.tsx"
 import {mapPackCards} from "@/lib/mapPackCards.ts"
 import {connectMarket} from "@/services/MarketApi.ts"
@@ -17,7 +17,7 @@ interface MarketResult {
     error?: string;
 }
 
-export default function MarketPage({walletBalance}: {walletBalance: string | null}) {
+export default function MarketPage({walletBalance}: {walletBalance: string}) {
     const token = localStorage.getItem("access_token");
     const [marketFilters, setMarketFilters] = useState<CollectionFiltersParams>({
         colors: undefined,

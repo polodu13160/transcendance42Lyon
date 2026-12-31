@@ -1,9 +1,9 @@
 import {useEffect, useState} from "react";
 import {getSettingsProfile, type SettingsProfile} from "@/services/settingsApi";
-import PersonalInfo from "./SettingsPageComponents/PersonalInfo";
-import ProfileSettings from "./SettingsPageComponents/ProfileSettings";
-import PasswordSettings from "./SettingsPageComponents/PasswordSettings";
-import PrivacySettings from "./SettingsPageComponents/PrivacySettings";
+import PersonalInfo from "@/features/settings/PersonalInfo";
+import ProfileSettings from "@/features/settings/ProfileSettings";
+import PasswordSettings from "@/features/settings/PasswordSettings";
+import PrivacySettings from "@/features/settings/PrivacySettings";
 
 interface SettingsPageProps {
     username?: string
@@ -22,19 +22,19 @@ export default function SettingsPage({username, onNicknameChange, onPasswordChan
         if (!token || !username)
             return
 
-        const controller = new AbortController()
+        let ignore = false
 
-        getSettingsProfile(token, username, controller.signal)
+        getSettingsProfile(token, username)
             .then((data) => {
-                if (!controller.signal.aborted)
+                if (!ignore)
                     setProfile(data)
             })
             .catch(() => {
-                if (!controller.signal.aborted)
+                if (!ignore)
                     setError(true)
             })
 
-        return () => controller.abort()
+        return () => { ignore = true }
     }, [token, username])
 
 
