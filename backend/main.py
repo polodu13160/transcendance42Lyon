@@ -22,6 +22,7 @@ from starlette.middleware.sessions import SessionMiddleware
 import os
 from app.auth.auth import create_default_admin
 
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
 
@@ -95,12 +96,4 @@ app.add_middleware(SessionMiddleware, secret_key=os.environ["SESSION_SECRET"], s
 app.include_router(routerOAuth)
 
 
-# @app.get("/")
-# def read_root():
-#     return {"Bravo tu t'es connecté a l'api"}
 
-
-# @app.get("/items/{item_id}")
-# def read_item(item_id: int, q: str | None = None):
-#     q = "kdfsjkdfjkdfjkjdf"
-#     return {"item_id": item_id, "q": q}

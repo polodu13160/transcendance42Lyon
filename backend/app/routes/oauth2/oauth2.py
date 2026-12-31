@@ -73,7 +73,7 @@ Exchanges the authorization code for a GitHub token, reads the user's profile an
 * `400`: The OAuth exchange failed (invalid or expired `state`/code), or the GitHub account has no verified primary email.
 """,
 )
-async def github_callback(request: Request, db: Annotated[Session, Depends(get_db)]):
+async def github_callback(request: Request):
     try:
         token = await oauth.github.authorize_access_token(request)
     except OAuthError:
@@ -97,7 +97,7 @@ async def github_callback(request: Request, db: Annotated[Session, Depends(get_d
 
     try:
         user, session_token = await run_in_threadpool(
-            oauth_login, db, email.lower(), profile["login"], profile.get("name")
+            oauth_login, email.lower(), profile["login"], profile.get("name")
         )
     except Exception:
         traceback.print_exc()

@@ -32,7 +32,7 @@ for the first connection, please Kaissot, send the token in just text okey, its 
 Available filters are identical to the collection endpoint (except `order by asc or desc ` for limit time card market).
 
 **Required first connection**
-*     token
+*     token *
 no use just, please just token
 """,
 )
