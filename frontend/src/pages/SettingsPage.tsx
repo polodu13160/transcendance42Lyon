@@ -22,19 +22,19 @@ export default function SettingsPage({username, onNicknameChange, onPasswordChan
         if (!token || !username)
             return
 
-        const controller = new AbortController()
+        let ignore = false
 
-        getSettingsProfile(token, username, controller.signal)
+        getSettingsProfile(token, username)
             .then((data) => {
-                if (!controller.signal.aborted)
+                if (!ignore)
                     setProfile(data)
             })
             .catch(() => {
-                if (!controller.signal.aborted)
+                if (!ignore)
                     setError(true)
             })
 
-        return () => controller.abort()
+        return () => { ignore = true }
     }, [token, username])
 
 

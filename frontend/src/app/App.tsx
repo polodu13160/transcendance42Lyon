@@ -208,7 +208,8 @@ export default function App() {
                                     <Route path="/collection" element={<CollectionPage />} />
                                     <Route path="/market" element={<MarketPage walletBalance={walletBalance} />} />
                                     <Route path="/browse-all" element={<BrowsePage />} />
-                                    <Route path="/profil" element={<ProfilePage address={walletAddress} username={currentUser?.nick_name}/>} />
+                                    <Route path="/profil" element={<ProfilePage address={walletAddress} username={currentUser?.nick_name} />} />
+                                    <Route path="/profil/:username" element={<ProfilePage />} />
                                     <Route path="/settings" element={<SettingsPage username={currentUser?.nick_name} onNicknameChange={handleNicknameChange} onPasswordChanged={handlePasswordChanged} onAccountDeleted={handleAccountDeleted} />} />
                                     <Route path="/trade" element={<TradePage />} />
                                     <Route path="/play" element={<PlayPage />} />

@@ -36,6 +36,7 @@ export default function HomePage({currentUser, isCheckingAuth}: HomePageProps) {
     const [packAvailability, setPackAvailability] = useState<PackAvailability | null>(null);
     const [packTiming, setPackTiming] = useState<number | null>(null);
     const [packDeadline, setPackDeadline] = useState<number | null>(null);
+    const [packOpeningError, setPackOpeningError] = useState("")
     const [errorPackAvailability, setErrorPackAvailability] = useState<boolean>(false)
     const [packRefreshCount, setPackRefreshCount] = useState<number>(0);
     const [isOpeningPack, setIsOpeningPack] = useState<boolean>(false);
@@ -189,7 +190,7 @@ export default function HomePage({currentUser, isCheckingAuth}: HomePageProps) {
             return "Please log in!"
         }
         if (errorPackAvailability) {
-            return "error pack"
+            return "Pack unavailable"
         }
         if (packAvailability === null) {
             return "checking pack .."
@@ -242,8 +243,10 @@ export default function HomePage({currentUser, isCheckingAuth}: HomePageProps) {
             return;
         const token = localStorage.getItem("access_token")
         if (!token) {
+            setPackOpeningError("Please sign in again to open your booster.")
             return
         }
+        setPackOpeningError("")
         setIsOpeningPack(true);
         try {
             setBoosterState("opening")
@@ -260,7 +263,8 @@ export default function HomePage({currentUser, isCheckingAuth}: HomePageProps) {
             // setBoosterState("revealed")
 
         } catch {
-            return;
+            setBoosterState("idle")
+            setPackOpeningError("Unable to open your booster. Please try again in a moment.")
         } finally {
             setIsOpeningPack(false);
         }
@@ -285,6 +289,13 @@ export default function HomePage({currentUser, isCheckingAuth}: HomePageProps) {
                         className={isButtonDisabled ? disabledButtonClass : enabledButtonClass}>
                     {buttonTextInformation()}
                 </button>
+                {currentUser && (errorPackAvailability || packOpeningError) && (
+                    <p role="alert" className="max-w-sm rounded-xl border border-red-400/30 bg-red-400/10 px-4 py-3 text-sm text-red-200">
+                        {errorPackAvailability
+                            ? "Unable to check booster availability. Please refresh the page."
+                            : packOpeningError}
+                    </p>
+                )}
             </div>
         </div>
     )
