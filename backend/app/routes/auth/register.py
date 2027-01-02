@@ -83,7 +83,4 @@ def register(body: UserRegister, db: Annotated[Session, Depends(get_db)], reques
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail=msg)
-    # send_verification_mail(db, user)
-    return json.dumps(user.id_user)
-    # return UserPost.model_validate(user)
-
+    return {"id_user": user.id_user}

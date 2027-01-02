@@ -43,11 +43,5 @@ def login(form_data: Annotated[OAuth2PasswordRequestForm, Depends()],
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="nickname/mail or password error",
         )
-    # if is_2FA_validated(user) is False:
     send_2FA_mail(db, user)
-    # else:
-    #     token = create_session(user, db)
-    return json.dumps(user.id_user)
-    # return (user.id_user)
-    # return UserAuth(user=user, access_token=token, token_type="bearer") # Le Frontend doit redir vers verify_2FA()
-    # return UserPost.model_validate(user)
+    return {"id_user": user.id_user}
